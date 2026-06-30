@@ -1,196 +1,171 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
-import { useState } from "react";
-
-declare global {
-  interface Window {
-    THREE: any;
-  }
-}
 
 export function ShaderAnimation() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const mountedRef = useRef(true);
+  const animationIdRef = useRef<number | null>(null);
 
-  useEffect(() => { setMounted(true); }, []); // eslint-disable-line react-hooks/set-state-in-effect
-
-  const sceneRef = useRef<{
-    camera: any;
-    scene: any;
-    renderer: any;
-    uniforms: any;
-    animationId: number | null;
-    onResize: (() => void) | null;
-  }>({
-    camera: null,
-    scene: null,
-    renderer: null,
-    uniforms: null,
-    animationId: null,
-    onResize: null,
-  });
-
-  const initThreeJS = useCallback(() => {
-    if (!containerRef.current || !window.THREE) return;
-
-    const THREE = window.THREE;
+  useEffect(() => {
     const container = containerRef.current;
-
-    // Clear any existing content
-    container.innerHTML = "";
+    if (!container) return;
+    mountedRef.current = true;
 
     // Determine color intensity based on theme
     const isDark = resolvedTheme === "dark";
     const colorIntensity = isDark ? 1.0 : 0.6;
 
-    // Initialize camera
-    const camera = new THREE.Camera();
-    camera.position.z = 1;
+    // Create canvas
+    const canvas = document.createElement("canvas");
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    canvas.style.display = "block";
+    container.appendChild(canvas);
 
-    // Initialize scene
-    const scene = new THREE.Scene();
-
-    // Create geometry
-    const geometry = new THREE.PlaneBufferGeometry(2, 2);
-
-    // Define uniforms
-    const uniforms = {
-      time: { type: "f", value: 1.0 },
-      resolution: { type: "v2", value: new THREE.Vector2() },
-      colorIntensity: { type: "f", value: colorIntensity },
-    };
+    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false });
+    if (!gl) return;
 
     // Vertex shader
-    const vertexShader = `
+    const vertSrc = `
+      attribute vec2 aPosition;
       void main() {
-        gl_Position = vec4( position, 1.0 );
+        gl_Position = vec4(aPosition, 0.0, 1.0);
       }
     `;
 
     // Fragment shader
-    const fragmentShader = `
-      #define TWO_PI 6.2831853072
-      #define PI 3.14159265359
-
+    const fragSrc = `
       precision highp float;
-      uniform vec2 resolution;
-      uniform float time;
-      uniform float colorIntensity;
+      uniform vec2 uResolution;
+      uniform float uTime;
+      uniform float uColorIntensity;
 
-      float random (in float x) {
-          return fract(sin(x)*1e4);
-      }
-      float random (vec2 st) {
-          return fract(sin(dot(st.xy,
-                               vec2(12.9898,78.233)))*
-              43758.5453123);
+      float random(float x) {
+        return fract(sin(x) * 1e4);
       }
 
       void main(void) {
-        vec2 uv = (gl_FragCoord.xy * 2.0 - resolution.xy) / min(resolution.x, resolution.y);
+        vec2 uv = (gl_FragCoord.xy * 2.0 - uResolution.xy) / min(uResolution.x, uResolution.y);
 
         vec2 fMosaicScal = vec2(4.0, 2.0);
-        vec2 vScreenSize = vec2(256,256);
+        vec2 vScreenSize = vec2(256.0, 256.0);
         uv.x = floor(uv.x * vScreenSize.x / fMosaicScal.x) / (vScreenSize.x / fMosaicScal.x);
         uv.y = floor(uv.y * vScreenSize.y / fMosaicScal.y) / (vScreenSize.y / fMosaicScal.y);
 
-        float t = time*0.06+random(uv.x)*0.4;
+        float t = uTime * 0.06 + random(uv.x) * 0.4;
         float lineWidth = 0.0008;
 
         vec3 color = vec3(0.0);
-        for(int j = 0; j < 3; j++){
-          for(int i=0; i < 5; i++){
-            color[j] += lineWidth*float(i*i) / abs(fract(t - 0.01*float(j)+float(i)*0.01)*1.0 - length(uv));
+        for (int j = 0; j < 3; j++) {
+          for (int i = 0; i < 5; i++) {
+            color[j] += lineWidth * float(i * i) / abs(
+              fract(t - 0.01 * float(j) + float(i) * 0.01) * 1.0 - length(uv)
+            );
           }
         }
 
-        gl_FragColor = vec4(color[2] * colorIntensity, color[1] * colorIntensity, color[0] * colorIntensity, 1.0);
+        gl_FragColor = vec4(
+          color[2] * uColorIntensity,
+          color[1] * uColorIntensity,
+          color[0] * uColorIntensity,
+          1.0
+        );
       }
     `;
 
-    // Create material
-    const material = new THREE.ShaderMaterial({
-      uniforms: uniforms,
-      vertexShader: vertexShader,
-      fragmentShader: fragmentShader,
-    });
+    function createShader(type: number, source: string): WebGLShader | null {
+      const shader = gl!.createShader(type);
+      if (!shader) return null;
+      gl!.shaderSource(shader, source);
+      gl!.compileShader(shader);
+      if (!gl!.getShaderParameter(shader, gl!.COMPILE_STATUS)) {
+        console.error("Shader compile error:", gl!.getShaderInfoLog(shader));
+        gl!.deleteShader(shader);
+        return null;
+      }
+      return shader;
+    }
 
-    // Create mesh and add to scene
-    const mesh = new THREE.Mesh(geometry, material);
-    scene.add(mesh);
+    const vertShader = createShader(gl.VERTEX_SHADER, vertSrc);
+    const fragShader = createShader(gl.FRAGMENT_SHADER, fragSrc);
+    if (!vertShader || !fragShader) return;
 
-    // Initialize renderer
-    const renderer = new THREE.WebGLRenderer({ alpha: true });
-    renderer.setPixelRatio(window.devicePixelRatio);
-    renderer.setClearColor(0x000000, 0);
-    container.appendChild(renderer.domElement);
+    const program = gl.createProgram();
+    if (!program) return;
+    gl.attachShader(program, vertShader);
+    gl.attachShader(program, fragShader);
+    gl.linkProgram(program);
 
-    // Store references
-    sceneRef.current = {
-      camera,
-      scene,
-      renderer,
-      uniforms,
-      animationId: null,
-      onResize: null,
-    };
-
-    // Handle resize
-    const onWindowResize = () => {
-      const rect = container.getBoundingClientRect();
-      renderer.setSize(rect.width, rect.height);
-      uniforms.resolution.value.x = renderer.domElement.width;
-      uniforms.resolution.value.y = renderer.domElement.height;
-    };
-
-    sceneRef.current.onResize = onWindowResize;
-    onWindowResize();
-    window.addEventListener("resize", onWindowResize, false);
-
-    // Animation loop
-    const animate = () => {
-      sceneRef.current.animationId = requestAnimationFrame(animate);
-      uniforms.time.value += 0.05;
-      renderer.render(camera, scene);
-    };
-
-    animate();
-  }, [resolvedTheme]);
-
-  useEffect(() => {
-    // Check if Three.js is already loaded
-    if (window.THREE) {
-      initThreeJS();
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error("Program link error:", gl.getProgramInfoLog(program));
       return;
     }
 
-    const script = document.createElement("script");
-    script.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/89/three.min.js";
-    script.onload = () => {
-      if (window.THREE) {
-        initThreeJS();
-      }
-    };
-    document.head.appendChild(script);
+    gl.useProgram(program);
 
+    // Full-screen quad vertices
+    const vertices = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+
+    const aPosition = gl.getAttribLocation(program, "aPosition");
+    gl.enableVertexAttribArray(aPosition);
+    gl.vertexAttribPointer(aPosition, 2, gl.FLOAT, false, 0, 0);
+
+    // Uniforms
+    const uResolution = gl.getUniformLocation(program, "uResolution");
+    const uTime = gl.getUniformLocation(program, "uTime");
+    const uColorIntensity = gl.getUniformLocation(program, "uColorIntensity");
+    gl.uniform1f(uColorIntensity, colorIntensity);
+
+    let time = 1.0;
+
+    // Handle resize
+    const onResize = () => {
+      const rect = container.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      gl!.viewport(0, 0, canvas.width, canvas.height);
+      gl!.uniform2f(uResolution!, canvas.width, canvas.height);
+    };
+
+    onResize();
+    window.addEventListener("resize", onResize);
+
+    // Animation loop
+    const animate = () => {
+      if (!mountedRef.current) return;
+      animationIdRef.current = requestAnimationFrame(animate);
+      time += 0.05;
+      gl!.uniform1f(uTime!, time);
+      gl!.clear(gl!.COLOR_BUFFER_BIT);
+      gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
+    };
+
+    animate();
+
+    // Cleanup
     return () => {
-      if (sceneRef.current.animationId) {
-        cancelAnimationFrame(sceneRef.current.animationId);
+      mountedRef.current = false;
+      if (animationIdRef.current) {
+        cancelAnimationFrame(animationIdRef.current);
+        animationIdRef.current = null;
       }
-      if (sceneRef.current.renderer) {
-        sceneRef.current.renderer.dispose();
-      }
-      if (sceneRef.current.onResize) {
-        window.removeEventListener("resize", sceneRef.current.onResize, false);
-      }
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
+      window.removeEventListener("resize", onResize);
+      gl!.deleteProgram(program);
+      gl!.deleteShader(vertShader);
+      gl!.deleteShader(fragShader);
+      gl!.deleteBuffer(buffer);
+      if (canvas.parentNode) {
+        canvas.parentNode.removeChild(canvas);
       }
     };
-  }, [initThreeJS]);
+  }, [resolvedTheme]);
 
   return (
     <div
