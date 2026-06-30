@@ -25,6 +25,22 @@
 
 :root {
   --radius: 0.75rem;
+  --background: #fafafa;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --muted: #f0f0f0;
+  --muted-foreground: #666666;
+  --accent: #f0f0f0;
+  --accent-foreground: #111111;
+  --border: rgba(0, 0, 0, 0.08);
+  --input: rgba(0, 0, 0, 0.08);
+  --ring: rgba(0, 0, 0, 0.15);
+}
+
+.dark {
   --background: #000000;
   --foreground: #f5f5f5;
   --card: #0a0a0a;
@@ -52,10 +68,11 @@ html {
 }
 
 body {
-  background: #000000;
-  color: #f5f5f5;
+  background: var(--background);
+  color: var(--foreground);
   font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
   overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* ─── Custom Scrollbar ─────────────────── */
@@ -63,33 +80,58 @@ body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #000;
+  background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: #333;
+  background: #ccc;
   border-radius: 3px;
 }
+.dark ::-webkit-scrollbar-thumb {
+  background: #333;
+}
 ::-webkit-scrollbar-thumb:hover {
+  background: #aaa;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
   background: #555;
 }
 
 /* ─── Glass Card ───────────────────────── */
 .glass {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  transition: background 0.3s, border-color 0.3s;
 }
 
 .glass-strong {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.dark .glass {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dark .glass-strong {
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 /* ─── Gradient Text ────────────────────── */
 .gradient-text {
+  background: linear-gradient(135deg, #111111 0%, rgba(17, 17, 17, 0.5) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark .gradient-text {
   background: linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.6) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -105,6 +147,20 @@ body {
 
 /* ─── Animated Gradient Background ─────── */
 .animated-gradient {
+  background: linear-gradient(
+    135deg,
+    #f8f9fc 0%,
+    #eef1f8 25%,
+    #f8f9fc 50%,
+    #eef0f7 75%,
+    #f8f9fc 100%
+  );
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+  transition: background 0.3s;
+}
+
+.dark .animated-gradient {
   background: linear-gradient(
     135deg,
     #000000 0%,
@@ -149,9 +205,9 @@ body {
 /* ─── Luxury Button ────────────────────── */
 .btn-luxury {
   position: relative;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: white;
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: #111;
   padding: 0.75rem 2rem;
   border-radius: 9999px;
   font-weight: 500;
@@ -165,20 +221,36 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 100%);
+  background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 100%);
   opacity: 0;
   transition: opacity 0.3s;
 }
 
 .btn-luxury:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 0, 0, 0.2);
   transform: translateY(-1px);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
 }
 
 .btn-luxury:hover::before {
   opacity: 1;
+}
+
+.dark .btn-luxury {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.dark .btn-luxury::before {
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 100%);
+}
+
+.dark .btn-luxury:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
 }
 
 .btn-primary-luxury {
@@ -195,6 +267,10 @@ body {
 /* ─── Section Divider ──────────────────── */
 .section-divider {
   height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.08) 50%, transparent 100%);
+}
+
+.dark .section-divider {
   background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
 }
 
@@ -268,6 +344,11 @@ body {
 
 /* ─── Selection ────────────────────────── */
 ::selection {
+  background: rgba(59, 130, 246, 0.2);
+  color: #111;
+}
+
+.dark ::selection {
   background: rgba(59, 130, 246, 0.3);
   color: white;
 }
