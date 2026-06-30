@@ -33,13 +33,13 @@ export default function Gallery() {
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-neutral-500 mb-4">
+          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
             Relive The Moments
           </p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
             Gallery
           </h2>
-          <p className="text-neutral-400 text-lg max-w-xl mx-auto">
+          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
             Moments from our past events across the region
           </p>
         </motion.div>

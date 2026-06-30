@@ -40,7 +40,7 @@ export default function EventsPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-white/60 mb-8"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-muted-foreground mb-8"
           >
             <Sparkles className="w-4 h-4 text-blue-400" />
             <span>{events.length} Upcoming Events Across 8 Regions</span>
@@ -48,7 +48,7 @@ export default function EventsPage() {
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
             <span className="gradient-text">Our Events</span>
           </h1>
-          <p className="text-lg sm:text-xl text-white/50 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Explore our calendar of premium banking summits across Africa and the Middle East.
             Each event is curated for maximum impact and networking.
           </p>
@@ -68,7 +68,7 @@ export default function EventsPage() {
                 className={`whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
                   activeTab === tab
                     ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                    : 'glass text-white/50 hover:text-white/80 hover:bg-white/5'
+                    : 'glass text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5'
                 }`}
               >
                 {tab}
@@ -117,7 +117,7 @@ export default function EventsPage() {
 
                       {/* Content */}
                       <div className="p-6">
-                        <div className="flex flex-wrap gap-4 mb-5 text-sm text-white/50">
+                        <div className="flex flex-wrap gap-4 mb-5 text-sm text-muted-foreground">
                           <div className="flex items-center gap-2">
                             <Calendar className="w-4 h-4 text-blue-400" />
                             <span>{formatDate(event.date)} — {formatDate(event.endDate)}</span>
@@ -127,20 +127,20 @@ export default function EventsPage() {
                             <span>{event.venue}</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <MapPin className="w-4 h-4 text-white/30" />
+                            <MapPin className="w-4 h-4 text-muted-foreground/50" />
                             <span>{event.city}, {event.country}</span>
                           </div>
                         </div>
 
-                        <p className="text-white/40 text-sm leading-relaxed mb-5">{event.description}</p>
+                        <p className="text-muted-foreground/70 text-sm leading-relaxed mb-5">{event.description}</p>
 
                         {/* Progress bar */}
                         <div className="mb-5">
-                          <div className="flex justify-between text-xs text-white/40 mb-2">
+                          <div className="flex justify-between text-xs text-muted-foreground/70 mb-2">
                             <span>{event.registered} registered</span>
                             <span>{event.capacity} capacity</span>
                           </div>
-                          <div className="w-full h-1.5 rounded-full bg-white/5">
+                          <div className="w-full h-1.5 rounded-full bg-foreground/5">
                             <motion.div
                               initial={{ width: 0 }}
                               whileInView={{ width: `${progress}%` }}
@@ -157,7 +157,7 @@ export default function EventsPage() {
                         </div>
 
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-1.5 text-sm text-white/40">
+                          <div className="flex items-center gap-1.5 text-sm text-muted-foreground/70">
                             <Users className="w-4 h-4" />
                             <span>{event.capacity - event.registered} spots remaining</span>
                           </div>
@@ -183,7 +183,7 @@ export default function EventsPage() {
               animate={{ opacity: 1 }}
               className="text-center py-20"
             >
-              <p className="text-white/30 text-lg">No events found for this filter.</p>
+              <p className="text-muted-foreground/50 text-lg">No events found for this filter.</p>
             </motion.div>
           )}
         </div>

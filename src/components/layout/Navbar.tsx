@@ -16,7 +16,7 @@ export default function Navbar() {
   const { theme, setTheme } = useTheme();
 
   // ── Prevent hydration mismatch for theme icon ──
-  useEffect(() => setMounted(true), []);
+  useEffect(() => { setMounted(true); }, []); // eslint-disable-line react-hooks/set-state-in-effect
 
   // ── Track scroll position for blur effect ──
   useEffect(() => {

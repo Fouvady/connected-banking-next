@@ -51,7 +51,7 @@ function calcTimeLeft(targetDate: string): TimeLeft {
 // ─── Agenda Type Colors ──────────────────────
 const agendaColors: Record<AgendaItem['type'], { dot: string; text: string; badge: string; badgeText: string }> = {
   keynote: { dot: 'bg-blue-500', text: 'text-blue-400', badge: 'bg-blue-500/15 border-blue-500/30', badgeText: 'text-blue-400' },
-  panel: { dot: 'bg-white', text: 'text-white', badge: 'bg-white/10 border-white/20', badgeText: 'text-white/80' },
+  panel: { dot: 'bg-foreground', text: 'text-foreground', badge: 'bg-foreground/10 border-foreground/20', badgeText: 'text-foreground/80' },
   workshop: { dot: 'bg-purple-500', text: 'text-purple-400', badge: 'bg-purple-500/15 border-purple-500/30', badgeText: 'text-purple-400' },
   break: { dot: 'bg-neutral-500', text: 'text-neutral-400', badge: 'bg-neutral-500/10 border-neutral-500/20', badgeText: 'text-neutral-500' },
   networking: { dot: 'bg-emerald-500', text: 'text-emerald-400', badge: 'bg-emerald-500/15 border-emerald-500/30', badgeText: 'text-emerald-400' },
@@ -125,7 +125,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
           className="text-center"
         >
           <h1 className="text-5xl md:text-7xl font-extralight gradient-text mb-4">Region Not Found</h1>
-          <p className="text-white/40 text-lg mb-8">
+          <p className="text-muted-foreground/70 text-lg mb-8">
             The region you&apos;re looking for doesn&apos;t exist.
           </p>
           <button
@@ -226,7 +226,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
               transition={{ duration: 0.6 }}
               className="text-center mb-8"
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-white/60 mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-muted-foreground mb-4">
                 <Timer className="w-4 h-4 text-blue-400" />
                 <span>Countdown to {region.city} Summit</span>
               </div>
@@ -255,7 +255,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
                   <div className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text tabular-nums">
                     {String(unit.value).padStart(2, '0')}
                   </div>
-                  <div className="text-xs sm:text-sm text-white/40 mt-2 tracking-wider uppercase">
+                  <div className="text-xs sm:text-sm text-muted-foreground/70 mt-2 tracking-wider uppercase">
                     {unit.label}
                   </div>
                 </motion.div>
@@ -430,7 +430,7 @@ function EventDetailsSection({ event, registrationPercent }: { event: NonNullabl
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-blue-400">Upcoming Event</span>
       </div>
 
-      <h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-white mb-6 leading-tight">
+      <h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-foreground mb-6 leading-tight">
         {event.title}
       </h2>
 
@@ -438,35 +438,35 @@ function EventDetailsSection({ event, registrationPercent }: { event: NonNullabl
         <div className="flex items-start gap-3">
           <Calendar className="w-5 h-5 text-blue-400 mt-0.5 shrink-0" />
           <div>
-            <p className="text-white/40 text-xs uppercase tracking-wider mb-1">Date</p>
-            <p className="text-white/80 text-sm sm:text-base">{formatDate(event.date)} — {formatDate(event.endDate)}</p>
+            <p className="text-muted-foreground/70 text-xs uppercase tracking-wider mb-1">Date</p>
+            <p className="text-foreground/80 text-sm sm:text-base">{formatDate(event.date)} — {formatDate(event.endDate)}</p>
           </div>
         </div>
         <div className="flex items-start gap-3">
           <MapPin className="w-5 h-5 text-blue-400 mt-0.5 shrink-0" />
           <div>
-            <p className="text-white/40 text-xs uppercase tracking-wider mb-1">Venue</p>
-            <p className="text-white/80 text-sm sm:text-base">{event.venue}</p>
+            <p className="text-muted-foreground/70 text-xs uppercase tracking-wider mb-1">Venue</p>
+            <p className="text-foreground/80 text-sm sm:text-base">{event.venue}</p>
           </div>
         </div>
         <div className="flex items-start gap-3 sm:col-span-2">
           <Sparkles className="w-5 h-5 text-blue-400 mt-0.5 shrink-0" />
           <div>
-            <p className="text-white/40 text-xs uppercase tracking-wider mb-1">Theme</p>
-            <p className="text-white/80 text-sm sm:text-base">{event.theme}</p>
+            <p className="text-muted-foreground/70 text-xs uppercase tracking-wider mb-1">Theme</p>
+            <p className="text-foreground/80 text-sm sm:text-base">{event.theme}</p>
           </div>
         </div>
       </div>
 
-      <p className="text-white/40 text-sm leading-relaxed mb-8">{event.description}</p>
+      <p className="text-muted-foreground/70 text-sm leading-relaxed mb-8">{event.description}</p>
 
       {/* Registration Progress */}
       <div className="mb-8">
-        <div className="flex justify-between text-xs text-white/40 mb-2">
+        <div className="flex justify-between text-xs text-muted-foreground/70 mb-2">
           <span>{event.registered} registered</span>
           <span>{event.capacity} capacity</span>
         </div>
-        <div className="w-full h-2 rounded-full bg-white/5">
+        <div className="w-full h-2 rounded-full bg-foreground/5">
           <motion.div
             initial={{ width: 0 }}
             animate={isVisible ? { width: `${registrationPercent}%` } : { width: 0 }}
@@ -518,7 +518,7 @@ function AboutRegionSection({ region }: { region: NonNullable<ReturnType<typeof 
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.6, delay: 0.15 }}
-        className="text-white/50 text-base md:text-lg leading-relaxed mb-12 max-w-4xl"
+        className="text-muted-foreground text-base md:text-lg leading-relaxed mb-12 max-w-4xl"
       >
         {region.description}
       </motion.p>
@@ -538,7 +538,7 @@ function AboutRegionSection({ region }: { region: NonNullable<ReturnType<typeof 
             <div className="text-3xl md:text-4xl font-extralight gradient-text">
               {countEvents}+
             </div>
-            <p className="text-white/40 text-sm mt-1">Past Events Hosted</p>
+            <p className="text-muted-foreground/70 text-sm mt-1">Past Events Hosted</p>
           </div>
         </motion.div>
 
@@ -556,7 +556,7 @@ function AboutRegionSection({ region }: { region: NonNullable<ReturnType<typeof 
             <div className="text-3xl md:text-4xl font-extralight gradient-text">
               {countDelegates.toLocaleString()}+
             </div>
-            <p className="text-white/40 text-sm mt-1">Total Delegates</p>
+            <p className="text-muted-foreground/70 text-sm mt-1">Total Delegates</p>
           </div>
         </motion.div>
       </div>
@@ -583,7 +583,7 @@ function AgendaTimelineSection() {
 
       <div className="relative">
         {/* Vertical line */}
-        <div className="absolute left-[27px] sm:left-[59px] top-0 bottom-0 w-px bg-gradient-to-b from-blue-500/40 via-white/10 to-transparent" />
+        <div className="absolute left-[27px] sm:left-[59px] top-0 bottom-0 w-px bg-gradient-to-b from-blue-500/40 via-foreground/10 to-transparent" />
 
         <div className="space-y-4">
           {defaultAgenda.map((item, i) => {
@@ -600,7 +600,7 @@ function AgendaTimelineSection() {
               >
                 {/* Time - left side */}
                 <div className="w-14 sm:w-20 shrink-0 text-right">
-                  <span className="text-sm sm:text-base font-light text-white/50 tabular-nums">
+                  <span className="text-sm sm:text-base font-light text-muted-foreground tabular-nums">
                     {item.time}
                   </span>
                 </div>
@@ -612,13 +612,13 @@ function AgendaTimelineSection() {
 
                 {/* Content - right side */}
                 <div className="flex-1 pb-2">
-                  <div className="glass rounded-xl p-4 sm:p-5 group-hover:bg-white/[0.04] transition-colors duration-300">
+                  <div className="glass rounded-xl p-4 sm:p-5 group-hover:bg-foreground/[0.04] transition-colors duration-300">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <span className={`text-xs px-2.5 py-0.5 rounded-full border ${colors.badge} ${colors.badgeText} capitalize`}>
                         {item.type}
                       </span>
                       {item.speaker && (
-                        <span className="text-xs text-white/30">{item.speaker}</span>
+                        <span className="text-xs text-muted-foreground/50">{item.speaker}</span>
                       )}
                     </div>
                     <h3 className={`text-sm sm:text-base font-medium ${colors.text} mb-1`}>
@@ -665,7 +665,7 @@ function FeaturedSpeakersSection({ regionSpeakers, regionName }: { regionSpeaker
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="text-white/30 text-center py-12"
+          className="text-muted-foreground/50 text-center py-12"
         >
           Speakers for this region will be announced soon.
         </motion.p>
@@ -705,8 +705,8 @@ function FeaturedSpeakersSection({ regionSpeakers, regionName }: { regionSpeaker
               {/* Info */}
               <div className="p-5">
                 <p className="text-blue-400 text-sm font-medium mb-1">{speaker.title}</p>
-                <p className="text-white/40 text-sm">{speaker.company}</p>
-                <p className="text-white/30 text-xs mt-3 line-clamp-2">{speaker.bio}</p>
+                <p className="text-muted-foreground/70 text-sm">{speaker.company}</p>
+                <p className="text-muted-foreground/50 text-xs mt-3 line-clamp-2">{speaker.bio}</p>
               </div>
             </motion.div>
           ))}
@@ -768,16 +768,16 @@ function SponsorsSection({ displaySponsors }: { displaySponsors: typeof sponsors
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
-              className="glass rounded-xl p-5 sm:p-6 text-center group hover:bg-white/[0.04] transition-colors duration-300"
+              className="glass rounded-xl p-5 sm:p-6 text-center group hover:bg-foreground/[0.04] transition-colors duration-300"
             >
-              <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-3">
-                <Globe className="w-5 h-5 text-white/30 group-hover:text-white/50 transition-colors" />
+              <div className="w-12 h-12 rounded-xl bg-foreground/5 flex items-center justify-center mx-auto mb-3">
+                <Globe className="w-5 h-5 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
               </div>
-              <h3 className="text-sm font-semibold text-white/80 mb-1">{sponsor.name}</h3>
+              <h3 className="text-sm font-semibold text-foreground/80 mb-1">{sponsor.name}</h3>
               <span className={`inline-block text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-full border ${tierColors[sponsor.tier]}`}>
                 {sponsor.tier}
               </span>
-              <p className="text-white/30 text-xs mt-2">{sponsor.description}</p>
+              <p className="text-muted-foreground/50 text-xs mt-2">{sponsor.description}</p>
             </motion.div>
           ))}
       </div>
@@ -890,15 +890,15 @@ function FAQAccordionSection({
                 className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left cursor-pointer group"
                 aria-expanded={isOpen}
               >
-                <span className="text-sm sm:text-base font-medium text-white/80 group-hover:text-white transition-colors">
+                <span className="text-sm sm:text-base font-medium text-foreground/80 group-hover:text-foreground transition-colors">
                   {faq.question}
                 </span>
                 <motion.div
                   animate={{ rotate: isOpen ? 45 : 0 }}
                   transition={{ duration: 0.25 }}
-                  className="shrink-0 w-7 h-7 rounded-full bg-white/5 flex items-center justify-center"
+                  className="shrink-0 w-7 h-7 rounded-full bg-foreground/5 flex items-center justify-center"
                 >
-                  <Plus className="w-4 h-4 text-white/50" />
+                  <Plus className="w-4 h-4 text-muted-foreground" />
                 </motion.div>
               </button>
               <AnimatePresence initial={false}>
@@ -911,7 +911,7 @@ function FAQAccordionSection({
                     className="overflow-hidden"
                   >
                     <div className="px-5 sm:px-6 pb-5 sm:pb-6">
-                      <p className="text-sm text-white/40 leading-relaxed">
+                      <p className="text-sm text-muted-foreground/70 leading-relaxed">
                         {faq.answer}
                       </p>
                     </div>
@@ -973,16 +973,16 @@ function ContactSection() {
                 <item.icon className="w-5 h-5 text-blue-400" />
               </div>
               <div>
-                <p className="text-white/30 text-xs uppercase tracking-wider mb-0.5">{item.label}</p>
+                <p className="text-muted-foreground/50 text-xs uppercase tracking-wider mb-0.5">{item.label}</p>
                 {item.href ? (
                   <a
                     href={item.href}
-                    className="text-white/70 text-sm hover:text-white transition-colors"
+                    className="text-foreground/70 text-sm hover:text-foreground transition-colors"
                   >
                     {item.value}
                   </a>
                 ) : (
-                  <p className="text-white/70 text-sm">{item.value}</p>
+                  <p className="text-foreground/70 text-sm">{item.value}</p>
                 )}
               </div>
             </motion.div>

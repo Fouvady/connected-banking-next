@@ -26,13 +26,13 @@ export default function UpcomingEvents() {
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-neutral-500 mb-4">
+          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
             Mark Your Calendar
           </p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
             Upcoming Events
           </h2>
-          <p className="text-neutral-400 text-lg max-w-xl mx-auto">
+          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
             Premium banking summits across Africa and the Middle East
           </p>
         </motion.div>
@@ -45,7 +45,7 @@ export default function UpcomingEvents() {
               animate={isVisible ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: i * 0.15 }}
               whileHover={{ y: -8 }}
-              className="group glass rounded-2xl overflow-hidden transition-all duration-500 hover:border-white/15 hover:shadow-2xl hover:shadow-blue-500/5"
+              className="group glass rounded-2xl overflow-hidden transition-all duration-500 hover:border-foreground/10 hover:shadow-2xl hover:shadow-blue-500/5"
             >
               <div className="relative h-48 overflow-hidden">
                 <Image
@@ -69,18 +69,18 @@ export default function UpcomingEvents() {
                   <MapPin className="w-3.5 h-3.5" />
                   <span>{event.city}, {event.country}</span>
                 </div>
-                <h3 className="text-lg font-medium text-white mb-2 line-clamp-2">
+                <h3 className="text-lg font-medium text-foreground mb-2 line-clamp-2">
                   {event.title}
                 </h3>
-                <p className="text-sm text-neutral-400 line-clamp-2 mb-4">
+                <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
                   {event.theme}
                 </p>
                 <div className="mb-4">
-                  <div className="flex justify-between text-xs text-neutral-500 mb-1.5">
+                  <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
                     <span>{event.registered} registered</span>
                     <span>{event.capacity} capacity</span>
                   </div>
-                  <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                  <div className="w-full h-1 bg-foreground/5 rounded-full overflow-hidden">
                     <motion.div
                       className="h-full bg-gradient-to-r from-blue-500 to-blue-400 rounded-full"
                       initial={{ width: 0 }}

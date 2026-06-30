@@ -28,7 +28,7 @@ function MarqueeRow({ tierSponsors, direction = 'normal', size = 'base' }: {
         {doubled.map((s, i) => (
           <div
             key={`${s.id}-${i}`}
-            className={`glass rounded-xl ${sizeClasses[size]} whitespace-nowrap text-neutral-300 hover:text-white hover:border-white/20 transition-colors duration-300 select-none`}
+            className={`glass rounded-xl ${sizeClasses[size]} whitespace-nowrap text-foreground/70 hover:text-foreground hover:border-foreground/15 transition-colors duration-300 select-none`}
           >
             {s.name}
           </div>
@@ -63,7 +63,7 @@ export default function SponsorsMarquee() {
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-neutral-500 mb-4">
+          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
             Trusted By The Best
           </p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
@@ -79,7 +79,7 @@ export default function SponsorsMarquee() {
         >
           {tiers.map((tier, i) => (
             <div key={tier.label}>
-              <p className="text-xs uppercase tracking-[0.2em] text-neutral-600 mb-4 text-center">
+              <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground/60 mb-4 text-center">
                 {tier.label}
               </p>
               <MarqueeRow

@@ -105,7 +105,7 @@ export default function RegisterPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-white/60 mb-8"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-muted-foreground mb-8"
           >
             <Sparkles className="w-4 h-4 text-blue-400" />
             <span>Secure Your Spot Today</span>
@@ -113,7 +113,7 @@ export default function RegisterPage() {
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
             <span className="gradient-text">Register Now</span>
           </h1>
-          <p className="text-lg sm:text-xl text-white/50 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Join 5,000+ banking leaders. Choose your event, complete the form, and
             secure your place at the summit.
           </p>
@@ -135,7 +135,7 @@ export default function RegisterPage() {
               className="glass rounded-2xl p-8 sm:p-10"
             >
               <h2 className="text-2xl font-bold gradient-text mb-2">Registration Form</h2>
-              <p className="text-white/40 text-sm mb-8">Complete all fields to secure your registration.</p>
+              <p className="text-muted-foreground/70 text-sm mb-8">Complete all fields to secure your registration.</p>
 
               <AnimatePresence mode="wait">
                 {isSuccess ? (
@@ -169,11 +169,11 @@ export default function RegisterPage() {
                       />
                     </motion.div>
 
-                    <h3 className="text-3xl font-bold text-white mb-2">Registration Complete!</h3>
-                    <p className="text-white/50 mb-2">
+                    <h3 className="text-3xl font-bold text-foreground mb-2">Registration Complete!</h3>
+                    <p className="text-muted-foreground mb-2">
                       You&apos;re registered for <span className="text-blue-400 font-medium">{selectedEventData?.title}</span>
                     </p>
-                    <p className="text-white/30 text-sm mb-8">
+                    <p className="text-muted-foreground/50 text-sm mb-8">
                       A confirmation email has been sent to {formData.email}
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3">
@@ -209,7 +209,7 @@ export default function RegisterPage() {
                   >
                     {/* Event selector */}
                     <div>
-                      <label className="block text-sm text-white/50 mb-2">Select Event</label>
+                      <label className="block text-sm text-muted-foreground mb-2">Select Event</label>
                       <div className="space-y-2 max-h-48 overflow-y-auto pr-2" style={{ scrollbarWidth: 'thin' }}>
                         {events.map((event) => (
                           <label
@@ -217,7 +217,7 @@ export default function RegisterPage() {
                             className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all duration-300 ${
                               selectedEvent === event.id
                                 ? 'bg-blue-400/10 border border-blue-400/20'
-                                : 'glass hover:bg-white/[0.03]'
+                                : 'glass hover:bg-foreground/[0.03]'
                             }`}
                           >
                             <input
@@ -232,7 +232,7 @@ export default function RegisterPage() {
                               className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors duration-300 ${
                                 selectedEvent === event.id
                                   ? 'border-blue-400 bg-blue-400'
-                                  : 'border-white/20'
+                                  : 'border-foreground/20'
                               }`}
                             >
                               {selectedEvent === event.id && (
@@ -240,8 +240,8 @@ export default function RegisterPage() {
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-white text-sm font-medium truncate">{event.title}</p>
-                              <div className="flex items-center gap-3 mt-1 text-xs text-white/40">
+                              <p className="text-foreground text-sm font-medium truncate">{event.title}</p>
+                              <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground/70">
                                 <span className="flex items-center gap-1">
                                   <Calendar className="w-3 h-3" />
                                   {new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
@@ -266,12 +266,12 @@ export default function RegisterPage() {
                     {/* Title, First Name, Last Name */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-sm text-white/50 mb-2">Title</label>
+                        <label className="block text-sm text-muted-foreground mb-2">Title</label>
                         <select
                           name="title"
                           value={formData.title}
                           onChange={handleChange}
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm appearance-none cursor-pointer"
+                          className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm appearance-none cursor-pointer"
                         >
                           {titles.map((t) => (
                             <option key={t} value={t} className="bg-black text-white">{t}</option>
@@ -279,7 +279,7 @@ export default function RegisterPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm text-white/50 mb-2">First Name</label>
+                        <label className="block text-sm text-muted-foreground mb-2">First Name</label>
                         <input
                           type="text"
                           name="firstName"
@@ -287,11 +287,11 @@ export default function RegisterPage() {
                           onChange={handleChange}
                           required
                           placeholder="John"
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+                          className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm text-white/50 mb-2">Last Name</label>
+                        <label className="block text-sm text-muted-foreground mb-2">Last Name</label>
                         <input
                           type="text"
                           name="lastName"
@@ -299,7 +299,7 @@ export default function RegisterPage() {
                           onChange={handleChange}
                           required
                           placeholder="Doe"
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+                          className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
                         />
                       </div>
                     </div>
@@ -307,7 +307,7 @@ export default function RegisterPage() {
                     {/* Email, Phone */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm text-white/50 mb-2">Email</label>
+                        <label className="block text-sm text-muted-foreground mb-2">Email</label>
                         <input
                           type="email"
                           name="email"
@@ -315,18 +315,18 @@ export default function RegisterPage() {
                           onChange={handleChange}
                           required
                           placeholder="john@company.com"
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+                          className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm text-white/50 mb-2">Phone</label>
+                        <label className="block text-sm text-muted-foreground mb-2">Phone</label>
                         <input
                           type="tel"
                           name="phone"
                           value={formData.phone}
                           onChange={handleChange}
                           placeholder="+20 123 456 7890"
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+                          className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
                         />
                       </div>
                     </div>
@@ -334,7 +334,7 @@ export default function RegisterPage() {
                     {/* Company, Job Title */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm text-white/50 mb-2">Company</label>
+                        <label className="block text-sm text-muted-foreground mb-2">Company</label>
                         <input
                           type="text"
                           name="company"
@@ -342,11 +342,11 @@ export default function RegisterPage() {
                           onChange={handleChange}
                           required
                           placeholder="Your company name"
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+                          className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm text-white/50 mb-2">Job Title</label>
+                        <label className="block text-sm text-muted-foreground mb-2">Job Title</label>
                         <input
                           type="text"
                           name="jobTitle"
@@ -354,7 +354,7 @@ export default function RegisterPage() {
                           onChange={handleChange}
                           required
                           placeholder="CEO, CTO, VP..."
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+                          className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
                         />
                       </div>
                     </div>
@@ -362,12 +362,12 @@ export default function RegisterPage() {
                     {/* Country, Dietary */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm text-white/50 mb-2">Country</label>
+                        <label className="block text-sm text-muted-foreground mb-2">Country</label>
                         <select
                           name="country"
                           value={formData.country}
                           onChange={handleChange}
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm appearance-none cursor-pointer"
+                          className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm appearance-none cursor-pointer"
                         >
                           {countries.map((c) => (
                             <option key={c} value={c} className="bg-black text-white">{c}</option>
@@ -375,12 +375,12 @@ export default function RegisterPage() {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm text-white/50 mb-2">Dietary Requirements</label>
+                        <label className="block text-sm text-muted-foreground mb-2">Dietary Requirements</label>
                         <select
                           name="dietary"
                           value={formData.dietary}
                           onChange={handleChange}
-                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm appearance-none cursor-pointer"
+                          className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm appearance-none cursor-pointer"
                         >
                           {dietaryOptions.map((opt) => (
                             <option key={opt} value={opt} className="bg-black text-white">{opt}</option>
@@ -391,14 +391,14 @@ export default function RegisterPage() {
 
                     {/* Special Requirements */}
                     <div>
-                      <label className="block text-sm text-white/50 mb-2">Special Requirements</label>
+                      <label className="block text-sm text-muted-foreground mb-2">Special Requirements</label>
                       <textarea
                         name="specialRequirements"
                         value={formData.specialRequirements}
                         onChange={handleChange}
                         rows={3}
                         placeholder="Any accessibility needs, dietary allergies, or special requests..."
-                        className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm resize-none"
+                        className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm resize-none"
                       />
                     </div>
 
@@ -409,9 +409,9 @@ export default function RegisterPage() {
                         id="agreeTerms"
                         checked={formData.agreeTerms}
                         onChange={handleCheckbox}
-                        className="mt-1 w-4 h-4 rounded border-white/20 bg-white/[0.03] text-blue-400 focus:ring-blue-400/30 cursor-pointer accent-blue-400"
+                        className="mt-1 w-4 h-4 rounded border-foreground/20 bg-foreground/[0.03] text-blue-400 focus:ring-blue-400/30 cursor-pointer accent-blue-400"
                       />
-                      <label htmlFor="agreeTerms" className="text-sm text-white/40 cursor-pointer">
+                      <label htmlFor="agreeTerms" className="text-sm text-muted-foreground/70 cursor-pointer">
                         I agree to the{' '}
                         <span className="text-blue-400 hover:underline">Terms and Conditions</span>
                         {' '}and{' '}
@@ -477,7 +477,7 @@ export default function RegisterPage() {
                       <div className="w-5 h-5 rounded-full bg-blue-400/10 border border-blue-400/20 flex items-center justify-center shrink-0 mt-0.5">
                         <Check className="w-3 h-3 text-blue-400" />
                       </div>
-                      <p className="text-white/60 text-sm">{item}</p>
+                      <p className="text-foreground/60 text-sm">{item}</p>
                     </motion.div>
                   ))}
                 </div>
@@ -501,19 +501,19 @@ export default function RegisterPage() {
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">
-                        <tier.icon className={`w-5 h-5 ${tier.highlight ? 'text-blue-400' : 'text-white/40'}`} />
-                        <span className={`font-semibold ${tier.highlight ? 'text-blue-400' : 'text-white/70'}`}>
+                        <tier.icon className={`w-5 h-5 ${tier.highlight ? 'text-blue-400' : 'text-muted-foreground/70'}`} />
+                        <span className={`font-semibold ${tier.highlight ? 'text-blue-400' : 'text-foreground/70'}`}>
                           {tier.name}
                         </span>
                       </div>
-                      <span className={`text-2xl font-bold ${tier.highlight ? 'gradient-text-accent' : 'text-white'}`}>
+                      <span className={`text-2xl font-bold ${tier.highlight ? 'gradient-text-accent' : 'text-foreground'}`}>
                         {tier.price}
                       </span>
                     </div>
-                    <p className="text-white/30 text-xs mb-3">{tier.description}</p>
+                    <p className="text-muted-foreground/50 text-xs mb-3">{tier.description}</p>
                     <div className="space-y-1.5">
                       {tier.features.map((feat) => (
-                        <div key={feat} className="flex items-center gap-2 text-xs text-white/40">
+                        <div key={feat} className="flex items-center gap-2 text-xs text-muted-foreground/70">
                           <Check className="w-3 h-3 text-blue-400/50 shrink-0" />
                           <span>{feat}</span>
                         </div>
@@ -528,8 +528,8 @@ export default function RegisterPage() {
                 <div className="flex items-center gap-3">
                   <Shield className="w-5 h-5 text-blue-400 shrink-0" />
                   <div>
-                    <p className="text-white/50 text-xs font-medium">Secure Registration</p>
-                    <p className="text-white/30 text-xs">Your data is encrypted and never shared.</p>
+                    <p className="text-muted-foreground text-xs font-medium">Secure Registration</p>
+                    <p className="text-muted-foreground/50 text-xs">Your data is encrypted and never shared.</p>
                   </div>
                 </div>
               </div>

@@ -34,7 +34,7 @@ export default function SectionHeading({
       className={`flex flex-col ${alignment} gap-4 mb-12 md:mb-16 ${className}`}
     >
       {label && (
-        <span className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500">
+        <span className="text-xs font-semibold tracking-[0.2em] uppercase text-muted-foreground">
           {label}
         </span>
       )}
@@ -43,7 +43,7 @@ export default function SectionHeading({
       </h2>
       {description && (
         <p
-          className={`text-neutral-400 text-base md:text-lg leading-relaxed ${
+          className={`text-muted-foreground text-base md:text-lg leading-relaxed ${
             align === 'center' ? 'max-w-2xl mx-auto' : 'max-w-2xl'
           }`}
         >

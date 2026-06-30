@@ -1,0 +1,542 @@
+     1→     1→'use client';
+     2→     2→
+     3→     3→import { useState, type FormEvent } from 'react';
+     4→     4→import { motion, AnimatePresence } from 'framer-motion';
+     5→     5→import {
+     6→     6→  CheckCircle2, Calendar, MapPin, Users, Shield, Check,
+     7→     7→  Sparkles, ArrowRight, Star, Zap, Award, Loader2
+     8→     8→} from 'lucide-react';
+     9→     9→import { useNavigation } from '@/store/navigation';
+    10→    10→import { events } from '@/lib/data';
+    11→    11→
+    12→    12→const titles = ['Mr', 'Ms', 'Dr'];
+    13→    13→const countries = ['Egypt', 'Kenya', 'Ethiopia', 'Ghana', 'South Africa', 'Oman', 'Saudi Arabia', 'Turkey'];
+    14→    14→const dietaryOptions = ['None', 'Vegetarian', 'Vegan', 'Halal', 'Kosher', 'Gluten-Free', 'Other'];
+    15→    15→
+    16→    16→const pricingTiers = [
+    17→    17→  { name: 'Early Bird', price: '$1,200', description: 'Register 60+ days before event', features: ['Full conference access', 'Networking sessions', 'Lunch & refreshments', 'Digital materials'], icon: Zap, highlight: false },
+    18→    18→  { name: 'Standard', price: '$1,800', description: 'Regular registration', features: ['Full conference access', 'Networking sessions', 'Lunch & refreshments', 'Digital materials', 'Workshop access'], icon: Star, highlight: false },
+    19→    19→  { name: 'VIP', price: '$3,500', description: 'Premium experience', features: ['Full conference access', 'VIP networking lounge', 'Gala dinner invitation', '1-on-1 with speakers', 'Priority seating', 'Exclusive after-party'], icon: Award, highlight: true },
+    20→    20→];
+    21→    21→
+    22→    22→const whyAttend = [
+    23→    23→  'Connect with 500+ C-suite banking executives',
+    24→    24→  'Learn from 20+ world-class speakers',
+    25→    25→  'Discover latest fintech innovations',
+    26→    26→  'Expand your business across Africa & MENA',
+    27→    27→];
+    28→    28→
+    29→    29→export default function RegisterPage() {
+    30→    30→  const { navigate } = useNavigation();
+    31→    31→
+    32→    32→  const [selectedEvent, setSelectedEvent] = useState(events[0]?.id || '');
+    33→    33→  const [formData, setFormData] = useState({
+    34→    34→    title: 'Mr',
+    35→    35→    firstName: '',
+    36→    36→    lastName: '',
+    37→    37→    email: '',
+    38→    38→    phone: '',
+    39→    39→    company: '',
+    40→    40→    jobTitle: '',
+    41→    41→    country: 'Egypt',
+    42→    42→    dietary: '',
+    43→    43→    specialRequirements: '',
+    44→    44→    agreeTerms: false,
+    45→    45→  });
+    46→    46→  const [isSubmitting, setIsSubmitting] = useState(false);
+    47→    47→  const [isSuccess, setIsSuccess] = useState(false);
+    48→    48→  const [error, setError] = useState('');
+    49→    49→
+    50→    50→  const handleChange = (
+    51→    51→    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    52→    52→  ) => {
+    53→    53→    const { name, value } = e.target;
+    54→    54→    setFormData((prev) => ({ ...prev, [name]: value }));
+    55→    55→  };
+    56→    56→
+    57→    57→  const handleCheckbox = (e: React.ChangeEvent<HTMLInputElement>) => {
+    58→    58→    setFormData((prev) => ({ ...prev, agreeTerms: e.target.checked }));
+    59→    59→  };
+    60→    60→
+    61→    61→  const handleSubmit = async (e: FormEvent) => {
+    62→    62→    e.preventDefault();
+    63→    63→    setError('');
+    64→    64→
+    65→    65→    if (!formData.agreeTerms) {
+    66→    66→      setError('You must agree to the Terms and Conditions to register.');
+    67→    67→      return;
+    68→    68→    }
+    69→    69→
+    70→    70→    setIsSubmitting(true);
+    71→    71→
+    72→    72→    try {
+    73→    73→      const res = await fetch('/api/register?XTransformPort=3000', {
+    74→    74→        method: 'POST',
+    75→    75→        headers: { 'Content-Type': 'application/json' },
+    76→    76→        body: JSON.stringify({ ...formData, eventId: selectedEvent }),
+    77→    77→      });
+    78→    78→
+    79→    79→      if (!res.ok) throw new Error('Registration failed');
+    80→    80→
+    81→    81→      setIsSuccess(true);
+    82→    82→    } catch {
+    83→    83→      setError('Something went wrong. Please try again or contact us directly.');
+    84→    84→    } finally {
+    85→    85→      setIsSubmitting(false);
+    86→    86→    }
+    87→    87→  };
+    88→    88→
+    89→    89→  const selectedEventData = events.find((e) => e.id === selectedEvent);
+    90→    90→
+    91→    91→  return (
+    92→    92→    <div className="min-h-screen">
+    93→    93→      {/* ─── Hero ─── */}
+    94→    94→      <section className="relative pt-32 pb-16 px-6 overflow-hidden">
+    95→    95→        <div className="absolute inset-0 bg-gradient-to-b from-blue-950/20 via-transparent to-transparent" />
+    96→    96→        <motion.div
+    97→    97→          initial={{ opacity: 0, y: 40 }}
+    98→    98→          whileInView={{ opacity: 1, y: 0 }}
+    99→    99→          viewport={{ once: true }}
+   100→   100→          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+   101→   101→          className="relative max-w-5xl mx-auto text-center"
+   102→   102→        >
+   103→   103→          <motion.div
+   104→   104→            initial={{ opacity: 0, y: 20 }}
+   105→   105→            whileInView={{ opacity: 1, y: 0 }}
+   106→   106→            viewport={{ once: true }}
+   107→   107→            transition={{ delay: 0.2, duration: 0.6 }}
+   108→   108→            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-white/60 mb-8"
+   109→   109→          >
+   110→   110→            <Sparkles className="w-4 h-4 text-blue-400" />
+   111→   111→            <span>Secure Your Spot Today</span>
+   112→   112→          </motion.div>
+   113→   113→          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
+   114→   114→            <span className="gradient-text">Register Now</span>
+   115→   115→          </h1>
+   116→   116→          <p className="text-lg sm:text-xl text-white/50 max-w-3xl mx-auto leading-relaxed">
+   117→   117→            Join 5,000+ banking leaders. Choose your event, complete the form, and
+   118→   118→            secure your place at the summit.
+   119→   119→          </p>
+   120→   120→        </motion.div>
+   121→   121→      </section>
+   122→   122→
+   123→   123→      <div className="section-divider max-w-6xl mx-auto" />
+   124→   124→
+   125→   125→      {/* ─── Two Column Layout ─── */}
+   126→   126→      <section className="py-16 px-6">
+   127→   127→        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12">
+   128→   128→          {/* ─── Left: Registration Form ─── */}
+   129→   129→          <div className="lg:col-span-3">
+   130→   130→            <motion.div
+   131→   131→              initial={{ opacity: 0, x: -40 }}
+   132→   132→              whileInView={{ opacity: 1, x: 0 }}
+   133→   133→              viewport={{ once: true }}
+   134→   134→              transition={{ duration: 0.7 }}
+   135→   135→              className="glass rounded-2xl p-8 sm:p-10"
+   136→   136→            >
+   137→   137→              <h2 className="text-2xl font-bold gradient-text mb-2">Registration Form</h2>
+   138→   138→              <p className="text-white/40 text-sm mb-8">Complete all fields to secure your registration.</p>
+   139→   139→
+   140→   140→              <AnimatePresence mode="wait">
+   141→   141→                {isSuccess ? (
+   142→   142→                  <motion.div
+   143→   143→                    key="success"
+   144→   144→                    initial={{ opacity: 0, scale: 0.9 }}
+   145→   145→                    animate={{ opacity: 1, scale: 1 }}
+   146→   146→                    exit={{ opacity: 0, scale: 0.9 }}
+   147→   147→                    className="flex flex-col items-center justify-center py-16 text-center"
+   148→   148→                  >
+   149→   149→                    <motion.div
+   150→   150→                      initial={{ scale: 0, rotate: -180 }}
+   151→   151→                      animate={{ scale: 1, rotate: 0 }}
+   152→   152→                      transition={{ delay: 0.2, type: 'spring', stiffness: 200, damping: 12 }}
+   153→   153→                      className="relative mb-6"
+   154→   154→                    >
+   155→   155→                      <div className="w-24 h-24 rounded-full bg-green-400/10 border-2 border-green-400/30 flex items-center justify-center">
+   156→   156→                        <CheckCircle2 className="w-14 h-14 text-green-400" />
+   157→   157→                      </div>
+   158→   158→                      <motion.div
+   159→   159→                        className="absolute inset-0 rounded-full border-2 border-green-400/20"
+   160→   160→                        initial={{ scale: 1, opacity: 0.5 }}
+   161→   161→                        animate={{ scale: 1.5, opacity: 0 }}
+   162→   162→                        transition={{ delay: 0.5, duration: 1.5, repeat: 2 }}
+   163→   163→                      />
+   164→   164→                      <motion.div
+   165→   165→                        className="absolute inset-0 rounded-full border-2 border-green-400/10"
+   166→   166→                        initial={{ scale: 1, opacity: 0.3 }}
+   167→   167→                        animate={{ scale: 2, opacity: 0 }}
+   168→   168→                        transition={{ delay: 0.8, duration: 1.5, repeat: 1 }}
+   169→   169→                      />
+   170→   170→                    </motion.div>
+   171→   171→
+   172→   172→                    <h3 className="text-3xl font-bold text-white mb-2">Registration Complete!</h3>
+   173→   173→                    <p className="text-white/50 mb-2">
+   174→   174→                      You&apos;re registered for <span className="text-blue-400 font-medium">{selectedEventData?.title}</span>
+   175→   175→                    </p>
+   176→   176→                    <p className="text-white/30 text-sm mb-8">
+   177→   177→                      A confirmation email has been sent to {formData.email}
+   178→   178→                    </p>
+   179→   179→                    <div className="flex flex-col sm:flex-row gap-3">
+   180→   180→                      <button
+   181→   181→                        onClick={() => {
+   182→   182→                          setIsSuccess(false);
+   183→   183→                          setFormData({
+   184→   184→                            title: 'Mr', firstName: '', lastName: '', email: '', phone: '',
+   185→   185→                            company: '', jobTitle: '', country: 'Egypt', dietary: '',
+   186→   186→                            specialRequirements: '', agreeTerms: false,
+   187→   187→                          });
+   188→   188→                        }}
+   189→   189→                        className="btn-luxury px-6 py-3 text-sm"
+   190→   190→                      >
+   191→   191→                        Register Another
+   192→   192→                      </button>
+   193→   193→                      <button
+   194→   194→                        onClick={() => navigate('events')}
+   195→   195→                        className="btn-primary-luxury btn-luxury px-6 py-3 text-sm inline-flex items-center justify-center gap-2"
+   196→   196→                      >
+   197→   197→                        View All Events
+   198→   198→                        <ArrowRight className="w-4 h-4" />
+   199→   199→                      </button>
+   200→   200→                    </div>
+   201→   201→                  </motion.div>
+   202→   202→                ) : (
+   203→   203→                  <motion.form
+   204→   204→                    key="form"
+   205→   205→                    initial={{ opacity: 1 }}
+   206→   206→                    exit={{ opacity: 0 }}
+   207→   207→                    onSubmit={handleSubmit}
+   208→   208→                    className="space-y-5"
+   209→   209→                  >
+   210→   210→                    {/* Event selector */}
+   211→   211→                    <div>
+   212→   212→                      <label className="block text-sm text-white/50 mb-2">Select Event</label>
+   213→   213→                      <div className="space-y-2 max-h-48 overflow-y-auto pr-2" style={{ scrollbarWidth: 'thin' }}>
+   214→   214→                        {events.map((event) => (
+   215→   215→                          <label
+   216→   216→                            key={event.id}
+   217→   217→                            className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all duration-300 ${
+   218→   218→                              selectedEvent === event.id
+   219→   219→                                ? 'bg-blue-400/10 border border-blue-400/20'
+   220→   220→                                : 'glass hover:bg-white/[0.03]'
+   221→   221→                            }`}
+   222→   222→                          >
+   223→   223→                            <input
+   224→   224→                              type="radio"
+   225→   225→                              name="eventId"
+   226→   226→                              value={event.id}
+   227→   227→                              checked={selectedEvent === event.id}
+   228→   228→                              onChange={(e) => setSelectedEvent(e.target.value)}
+   229→   229→                              className="sr-only"
+   230→   230→                            />
+   231→   231→                            <div
+   232→   232→                              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors duration-300 ${
+   233→   233→                                selectedEvent === event.id
+   234→   234→                                  ? 'border-blue-400 bg-blue-400'
+   235→   235→                                  : 'border-white/20'
+   236→   236→                              }`}
+   237→   237→                            >
+   238→   238→                              {selectedEvent === event.id && (
+   239→   239→                                <div className="w-2 h-2 rounded-full bg-black" />
+   240→   240→                              )}
+   241→   241→                            </div>
+   242→   242→                            <div className="flex-1 min-w-0">
+   243→   243→                              <p className="text-white text-sm font-medium truncate">{event.title}</p>
+   244→   244→                              <div className="flex items-center gap-3 mt-1 text-xs text-white/40">
+   245→   245→                                <span className="flex items-center gap-1">
+   246→   246→                                  <Calendar className="w-3 h-3" />
+   247→   247→                                  {new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+   248→   248→                                </span>
+   249→   249→                                <span className="flex items-center gap-1">
+   250→   250→                                  <MapPin className="w-3 h-3" />
+   251→   251→                                  {event.city}
+   252→   252→                                </span>
+   253→   253→                                <span className="flex items-center gap-1">
+   254→   254→                                  <Users className="w-3 h-3" />
+   255→   255→                                  {event.capacity - event.registered} spots left
+   256→   256→                                </span>
+   257→   257→                              </div>
+   258→   258→                            </div>
+   259→   259→                          </label>
+   260→   260→                        ))}
+   261→   261→                      </div>
+   262→   262→                    </div>
+   263→   263→
+   264→   264→                    <div className="section-divider" />
+   265→   265→
+   266→   266→                    {/* Title, First Name, Last Name */}
+   267→   267→                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+   268→   268→                      <div>
+   269→   269→                        <label className="block text-sm text-white/50 mb-2">Title</label>
+   270→   270→                        <select
+   271→   271→                          name="title"
+   272→   272→                          value={formData.title}
+   273→   273→                          onChange={handleChange}
+   274→   274→                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm appearance-none cursor-pointer"
+   275→   275→                        >
+   276→   276→                          {titles.map((t) => (
+   277→   277→                            <option key={t} value={t} className="bg-black text-white">{t}</option>
+   278→   278→                          ))}
+   279→   279→                        </select>
+   280→   280→                      </div>
+   281→   281→                      <div>
+   282→   282→                        <label className="block text-sm text-white/50 mb-2">First Name</label>
+   283→   283→                        <input
+   284→   284→                          type="text"
+   285→   285→                          name="firstName"
+   286→   286→                          value={formData.firstName}
+   287→   287→                          onChange={handleChange}
+   288→   288→                          required
+   289→   289→                          placeholder="John"
+   290→   290→                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+   291→   291→                        />
+   292→   292→                      </div>
+   293→   293→                      <div>
+   294→   294→                        <label className="block text-sm text-white/50 mb-2">Last Name</label>
+   295→   295→                        <input
+   296→   296→                          type="text"
+   297→   297→                          name="lastName"
+   298→   298→                          value={formData.lastName}
+   299→   299→                          onChange={handleChange}
+   300→   300→                          required
+   301→   301→                          placeholder="Doe"
+   302→   302→                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+   303→   303→                        />
+   304→   304→                      </div>
+   305→   305→                    </div>
+   306→   306→
+   307→   307→                    {/* Email, Phone */}
+   308→   308→                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+   309→   309→                      <div>
+   310→   310→                        <label className="block text-sm text-white/50 mb-2">Email</label>
+   311→   311→                        <input
+   312→   312→                          type="email"
+   313→   313→                          name="email"
+   314→   314→                          value={formData.email}
+   315→   315→                          onChange={handleChange}
+   316→   316→                          required
+   317→   317→                          placeholder="john@company.com"
+   318→   318→                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+   319→   319→                        />
+   320→   320→                      </div>
+   321→   321→                      <div>
+   322→   322→                        <label className="block text-sm text-white/50 mb-2">Phone</label>
+   323→   323→                        <input
+   324→   324→                          type="tel"
+   325→   325→                          name="phone"
+   326→   326→                          value={formData.phone}
+   327→   327→                          onChange={handleChange}
+   328→   328→                          placeholder="+20 123 456 7890"
+   329→   329→                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+   330→   330→                        />
+   331→   331→                      </div>
+   332→   332→                    </div>
+   333→   333→
+   334→   334→                    {/* Company, Job Title */}
+   335→   335→                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+   336→   336→                      <div>
+   337→   337→                        <label className="block text-sm text-white/50 mb-2">Company</label>
+   338→   338→                        <input
+   339→   339→                          type="text"
+   340→   340→                          name="company"
+   341→   341→                          value={formData.company}
+   342→   342→                          onChange={handleChange}
+   343→   343→                          required
+   344→   344→                          placeholder="Your company name"
+   345→   345→                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+   346→   346→                        />
+   347→   347→                      </div>
+   348→   348→                      <div>
+   349→   349→                        <label className="block text-sm text-white/50 mb-2">Job Title</label>
+   350→   350→                        <input
+   351→   351→                          type="text"
+   352→   352→                          name="jobTitle"
+   353→   353→                          value={formData.jobTitle}
+   354→   354→                          onChange={handleChange}
+   355→   355→                          required
+   356→   356→                          placeholder="CEO, CTO, VP..."
+   357→   357→                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+   358→   358→                        />
+   359→   359→                      </div>
+   360→   360→                    </div>
+   361→   361→
+   362→   362→                    {/* Country, Dietary */}
+   363→   363→                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+   364→   364→                      <div>
+   365→   365→                        <label className="block text-sm text-white/50 mb-2">Country</label>
+   366→   366→                        <select
+   367→   367→                          name="country"
+   368→   368→                          value={formData.country}
+   369→   369→                          onChange={handleChange}
+   370→   370→                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm appearance-none cursor-pointer"
+   371→   371→                        >
+   372→   372→                          {countries.map((c) => (
+   373→   373→                            <option key={c} value={c} className="bg-black text-white">{c}</option>
+   374→   374→                          ))}
+   375→   375→                        </select>
+   376→   376→                      </div>
+   377→   377→                      <div>
+   378→   378→                        <label className="block text-sm text-white/50 mb-2">Dietary Requirements</label>
+   379→   379→                        <select
+   380→   380→                          name="dietary"
+   381→   381→                          value={formData.dietary}
+   382→   382→                          onChange={handleChange}
+   383→   383→                          className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm appearance-none cursor-pointer"
+   384→   384→                        >
+   385→   385→                          {dietaryOptions.map((opt) => (
+   386→   386→                            <option key={opt} value={opt} className="bg-black text-white">{opt}</option>
+   387→   387→                          ))}
+   388→   388→                        </select>
+   389→   389→                      </div>
+   390→   390→                    </div>
+   391→   391→
+   392→   392→                    {/* Special Requirements */}
+   393→   393→                    <div>
+   394→   394→                      <label className="block text-sm text-white/50 mb-2">Special Requirements</label>
+   395→   395→                      <textarea
+   396→   396→                        name="specialRequirements"
+   397→   397→                        value={formData.specialRequirements}
+   398→   398→                        onChange={handleChange}
+   399→   399→                        rows={3}
+   400→   400→                        placeholder="Any accessibility needs, dietary allergies, or special requests..."
+   401→   401→                        className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm resize-none"
+   402→   402→                      />
+   403→   403→                    </div>
+   404→   404→
+   405→   405→                    {/* Terms checkbox */}
+   406→   406→                    <div className="flex items-start gap-3">
+   407→   407→                      <input
+   408→   408→                        type="checkbox"
+   409→   409→                        id="agreeTerms"
+   410→   410→                        checked={formData.agreeTerms}
+   411→   411→                        onChange={handleCheckbox}
+   412→   412→                        className="mt-1 w-4 h-4 rounded border-white/20 bg-white/[0.03] text-blue-400 focus:ring-blue-400/30 cursor-pointer accent-blue-400"
+   413→   413→                      />
+   414→   414→                      <label htmlFor="agreeTerms" className="text-sm text-white/40 cursor-pointer">
+   415→   415→                        I agree to the{' '}
+   416→   416→                        <span className="text-blue-400 hover:underline">Terms and Conditions</span>
+   417→   417→                        {' '}and{' '}
+   418→   418→                        <span className="text-blue-400 hover:underline">Privacy Policy</span>
+   419→   419→                        {' '}of Connected Banking Summit.
+   420→   420→                      </label>
+   421→   421→                    </div>
+   422→   422→
+   423→   423→                    {error && (
+   424→   424→                      <motion.p
+   425→   425→                        initial={{ opacity: 0, y: -10 }}
+   426→   426→                        animate={{ opacity: 1, y: 0 }}
+   427→   427→                        className="text-red-400 text-sm"
+   428→   428→                      >
+   429→   429→                        {error}
+   430→   430→                      </motion.p>
+   431→   431→                    )}
+   432→   432→
+   433→   433→                    <button
+   434→   434→                      type="submit"
+   435→   435→                      disabled={isSubmitting}
+   436→   436→                      className="btn-primary-luxury btn-luxury w-full flex items-center justify-center gap-2 py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+   437→   437→                    >
+   438→   438→                      {isSubmitting ? (
+   439→   439→                        <>
+   440→   440→                          <Loader2 className="w-5 h-5 animate-spin" />
+   441→   441→                          Processing Registration...
+   442→   442→                        </>
+   443→   443→                      ) : (
+   444→   444→                        <>
+   445→   445→                          Complete Registration
+   446→   446→                          <ArrowRight className="w-5 h-5" />
+   447→   447→                        </>
+   448→   448→                      )}
+   449→   449→                    </button>
+   450→   450→                  </motion.form>
+   451→   451→                )}
+   452→   452→              </AnimatePresence>
+   453→   453→            </motion.div>
+   454→   454→          </div>
+   455→   455→
+   456→   456→          {/* ─── Right: Sidebar ─── */}
+   457→   457→          <div className="lg:col-span-2 space-y-6">
+   458→   458→            <motion.div
+   459→   459→              initial={{ opacity: 0, x: 40 }}
+   460→   460→              whileInView={{ opacity: 1, x: 0 }}
+   461→   461→              viewport={{ once: true }}
+   462→   462→              transition={{ duration: 0.7 }}
+   463→   463→            >
+   464→   464→              {/* Why Attend */}
+   465→   465→              <div className="glass rounded-2xl p-6 mb-6">
+   466→   466→                <h3 className="text-lg font-bold gradient-text mb-4">Why Attend?</h3>
+   467→   467→                <div className="space-y-3">
+   468→   468→                  {whyAttend.map((item, i) => (
+   469→   469→                    <motion.div
+   470→   470→                      key={i}
+   471→   471→                      initial={{ opacity: 0, x: 20 }}
+   472→   472→                      whileInView={{ opacity: 1, x: 0 }}
+   473→   473→                      viewport={{ once: true }}
+   474→   474→                      transition={{ delay: 0.3 + i * 0.1, duration: 0.4 }}
+   475→   475→                      className="flex items-start gap-3"
+   476→   476→                    >
+   477→   477→                      <div className="w-5 h-5 rounded-full bg-blue-400/10 border border-blue-400/20 flex items-center justify-center shrink-0 mt-0.5">
+   478→   478→                        <Check className="w-3 h-3 text-blue-400" />
+   479→   479→                      </div>
+   480→   480→                      <p className="text-white/60 text-sm">{item}</p>
+   481→   481→                    </motion.div>
+   482→   482→                  ))}
+   483→   483→                </div>
+   484→   484→              </div>
+   485→   485→
+   486→   486→              {/* Pricing Tiers */}
+   487→   487→              <div className="space-y-4">
+   488→   488→                <h3 className="text-lg font-bold gradient-text">Pricing</h3>
+   489→   489→                {pricingTiers.map((tier, i) => (
+   490→   490→                  <motion.div
+   491→   491→                    key={tier.name}
+   492→   492→                    initial={{ opacity: 0, y: 20 }}
+   493→   493→                    whileInView={{ opacity: 1, y: 0 }}
+   494→   494→                    viewport={{ once: true }}
+   495→   495→                    transition={{ delay: 0.5 + i * 0.1, duration: 0.5 }}
+   496→   496→                    className={`rounded-2xl p-5 ${
+   497→   497→                      tier.highlight
+   498→   498→                        ? 'glass-strong border border-blue-400/20 glow'
+   499→   499→                        : 'glass'
+   500→   500→                    }`}
+   501→   501→                  >
+   502→   502→                    <div className="flex items-center justify-between mb-3">
+   503→   503→                      <div className="flex items-center gap-2">
+   504→   504→                        <tier.icon className={`w-5 h-5 ${tier.highlight ? 'text-blue-400' : 'text-white/40'}`} />
+   505→   505→                        <span className={`font-semibold ${tier.highlight ? 'text-blue-400' : 'text-white/70'}`}>
+   506→   506→                          {tier.name}
+   507→   507→                        </span>
+   508→   508→                      </div>
+   509→   509→                      <span className={`text-2xl font-bold ${tier.highlight ? 'gradient-text-accent' : 'text-white'}`}>
+   510→   510→                        {tier.price}
+   511→   511→                      </span>
+   512→   512→                    </div>
+   513→   513→                    <p className="text-white/30 text-xs mb-3">{tier.description}</p>
+   514→   514→                    <div className="space-y-1.5">
+   515→   515→                      {tier.features.map((feat) => (
+   516→   516→                        <div key={feat} className="flex items-center gap-2 text-xs text-white/40">
+   517→   517→                          <Check className="w-3 h-3 text-blue-400/50 shrink-0" />
+   518→   518→                          <span>{feat}</span>
+   519→   519→                        </div>
+   520→   520→                      ))}
+   521→   521→                    </div>
+   522→   522→                  </motion.div>
+   523→   523→                ))}
+   524→   524→              </div>
+   525→   525→
+   526→   526→              {/* Security note */}
+   527→   527→              <div className="glass rounded-2xl p-4 mt-6">
+   528→   528→                <div className="flex items-center gap-3">
+   529→   529→                  <Shield className="w-5 h-5 text-blue-400 shrink-0" />
+   530→   530→                  <div>
+   531→   531→                    <p className="text-white/50 text-xs font-medium">Secure Registration</p>
+   532→   532→                    <p className="text-white/30 text-xs">Your data is encrypted and never shared.</p>
+   533→   533→                  </div>
+   534→   534→                </div>
+   535→   535→              </div>
+   536→   536→            </motion.div>
+   537→   537→          </div>
+   538→   538→        </div>
+   539→   539→      </section>
+   540→   540→    </div>
+   541→   541→  );
+   542→   542→}

@@ -29,7 +29,7 @@ export default function RegionsPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-white/60 mb-8"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-muted-foreground mb-8"
           >
             <Globe className="w-4 h-4 text-blue-400" />
             <span>8 Regions Across Africa &amp; The Middle East</span>
@@ -37,7 +37,7 @@ export default function RegionsPage() {
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
             <span className="gradient-text">Our Regions</span>
           </h1>
-          <p className="text-lg sm:text-xl text-white/50 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             From Cairo to Istanbul, we bring world-class banking summits to the
             world&apos;s most dynamic financial markets.
           </p>
@@ -64,7 +64,7 @@ export default function RegionsPage() {
               className="text-center"
             >
               <div className="text-3xl sm:text-4xl font-bold gradient-text-accent">{stat.value}</div>
-              <div className="text-white/40 text-sm mt-1">{stat.label}</div>
+              <div className="text-muted-foreground/70 text-sm mt-1">{stat.label}</div>
             </motion.div>
           ))}
         </div>
@@ -83,7 +83,7 @@ export default function RegionsPage() {
             className="text-center mb-16"
           >
             <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Explore Each Market</h2>
-            <p className="text-white/50 max-w-2xl mx-auto">
+            <p className="text-muted-foreground max-w-2xl mx-auto">
               Click on any region to discover its unique banking landscape and upcoming events.
             </p>
           </motion.div>
@@ -155,7 +155,7 @@ export default function RegionsPage() {
           className="max-w-3xl mx-auto text-center"
         >
           <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Can&apos;t Decide?</h2>
-          <p className="text-white/50 mb-8 text-lg">
+          <p className="text-muted-foreground mb-8 text-lg">
             Many of our delegates attend multiple events. Contact our team for
             personalized recommendations based on your goals.
           </p>

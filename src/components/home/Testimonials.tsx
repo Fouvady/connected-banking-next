@@ -33,7 +33,7 @@ export default function Testimonials() {
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-neutral-500 mb-4">
+          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
             Testimonials
           </p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text">
@@ -57,16 +57,16 @@ export default function Testimonials() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.5 }}
               >
-                <blockquote className="text-lg md:text-xl text-neutral-200 leading-relaxed mb-8 italic">
+                <blockquote className="text-lg md:text-xl text-foreground/80 leading-relaxed mb-8 italic">
                   &ldquo;{t.quote}&rdquo;
                 </blockquote>
                 <div className="flex items-center gap-4">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden border border-white/10">
+                  <div className="relative w-12 h-12 rounded-full overflow-hidden border border-foreground/10">
                     <Image src={t.photo} alt={t.author} fill className="object-cover" unoptimized />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-white">{t.author}</p>
-                    <p className="text-xs text-neutral-400">{t.title}, {t.company}</p>
+                    <p className="text-sm font-medium text-foreground">{t.author}</p>
+                    <p className="text-xs text-muted-foreground">{t.title}, {t.company}</p>
                   </div>
                 </div>
               </motion.div>
@@ -80,7 +80,7 @@ export default function Testimonials() {
                 key={i}
                 onClick={() => setCurrent(i)}
                 className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                  i === current ? 'bg-blue-400 w-6' : 'bg-white/20 hover:bg-white/40'
+                  i === current ? 'bg-blue-400 w-6' : 'bg-foreground/20 hover:bg-foreground/40'
                 }`}
               />
             ))}

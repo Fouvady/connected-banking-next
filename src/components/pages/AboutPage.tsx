@@ -76,7 +76,7 @@ export default function AboutPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-white/60 mb-8"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-muted-foreground mb-8"
           >
             <Globe className="w-4 h-4 text-blue-400" />
             <span>Connecting Banking Leaders Since 2020</span>
@@ -86,7 +86,7 @@ export default function AboutPage() {
             <br />
             <span className="gradient-text-accent">Banking Summit</span>
           </h1>
-          <p className="text-lg sm:text-xl text-white/50 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Connecting the world&apos;s most influential banking leaders, innovators, and
             policymakers to drive the future of financial services across Africa and the Middle East.
           </p>
@@ -105,7 +105,7 @@ export default function AboutPage() {
             <Target className="w-8 h-8 text-blue-400" />
           </div>
           <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-6">Our Mission</h2>
-          <p className="text-xl sm:text-2xl text-white/70 leading-relaxed font-light">
+          <p className="text-xl sm:text-2xl text-foreground/70 leading-relaxed font-light">
             Our mission is to connect banking leaders, drive innovation, and accelerate
             digital transformation across Africa and the Middle East.
           </p>
@@ -122,7 +122,7 @@ export default function AboutPage() {
             className="text-center mb-16"
           >
             <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">What We Stand For</h2>
-            <p className="text-white/50 max-w-2xl mx-auto">
+            <p className="text-muted-foreground max-w-2xl mx-auto">
               Three pillars that define every summit we organize, every connection we facilitate, and every innovation we showcase.
             </p>
           </motion.div>
@@ -139,8 +139,8 @@ export default function AboutPage() {
                 <div className="w-14 h-14 rounded-xl glass-strong flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
                   <item.icon className="w-7 h-7 text-blue-400" />
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-4">{item.title}</h3>
-                <p className="text-white/50 leading-relaxed">{item.description}</p>
+                <h3 className="text-2xl font-bold text-foreground mb-4">{item.title}</h3>
+                <p className="text-muted-foreground leading-relaxed">{item.description}</p>
               </motion.div>
             ))}
           </div>
@@ -157,7 +157,7 @@ export default function AboutPage() {
             className="text-center mb-16"
           >
             <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Our Journey</h2>
-            <p className="text-white/50">From a single event to an industry-defining platform.</p>
+            <p className="text-muted-foreground">From a single event to an industry-defining platform.</p>
           </motion.div>
           <div className="relative">
             <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-blue-400/30 to-transparent" />
@@ -178,8 +178,8 @@ export default function AboutPage() {
                   <div className={`ml-12 md:ml-0 md:w-1/2 ${i % 2 === 0 ? 'md:pr-12' : 'md:pl-12'}`}>
                     <div className="glass rounded-xl p-6">
                       <span className="text-blue-400 font-mono text-sm font-bold">{item.year}</span>
-                      <h3 className="text-lg font-bold text-white mt-1">{item.title}</h3>
-                      <p className="text-white/50 text-sm mt-2">{item.description}</p>
+                      <h3 className="text-lg font-bold text-foreground mt-1">{item.title}</h3>
+                      <p className="text-muted-foreground text-sm mt-2">{item.description}</p>
                     </div>
                   </div>
                 </motion.div>
@@ -199,7 +199,7 @@ export default function AboutPage() {
             className="text-center mb-16"
           >
             <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Leadership Team</h2>
-            <p className="text-white/50">The visionaries behind Connected Banking Summit.</p>
+            <p className="text-muted-foreground">The visionaries behind Connected Banking Summit.</p>
           </motion.div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {teamMembers.map((member, i) => (
@@ -220,9 +220,9 @@ export default function AboutPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 </div>
                 <div className="p-6">
-                  <h3 className="text-xl font-bold text-white">{member.name}</h3>
+                  <h3 className="text-xl font-bold text-foreground">{member.name}</h3>
                   <p className="text-blue-400 text-sm mt-1">{member.role}</p>
-                  <p className="text-white/40 text-sm mt-3">{member.bio}</p>
+                  <p className="text-muted-foreground/70 text-sm mt-3">{member.bio}</p>
                 </div>
               </motion.div>
             ))}
@@ -250,7 +250,7 @@ export default function AboutPage() {
               className="text-center"
             >
               <div className="text-3xl sm:text-4xl font-bold gradient-text-accent">{stat.value}{stat.suffix}</div>
-              <div className="text-white/40 text-sm mt-2">{stat.label}</div>
+              <div className="text-muted-foreground/70 text-sm mt-2">{stat.label}</div>
             </motion.div>
           ))}
         </div>
@@ -268,7 +268,7 @@ export default function AboutPage() {
           <div className="relative z-10">
             <Award className="w-12 h-12 text-blue-400 mx-auto mb-6" />
             <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Ready to Connect?</h2>
-            <p className="text-white/50 mb-8 text-lg">
+            <p className="text-muted-foreground mb-8 text-lg">
               Join the most influential banking summit in Africa and the Middle East.
             </p>
             <button

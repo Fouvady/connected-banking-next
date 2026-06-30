@@ -64,7 +64,7 @@ export default function ContactPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-white/60 mb-8"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-muted-foreground mb-8"
           >
             <MessageSquare className="w-4 h-4 text-blue-400" />
             <span>We&apos;d Love to Hear From You</span>
@@ -72,7 +72,7 @@ export default function ContactPage() {
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
             <span className="gradient-text">Contact Us</span>
           </h1>
-          <p className="text-lg sm:text-xl text-white/50 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Have questions about our events, sponsorship, or speaking opportunities?
             Our team is ready to help.
           </p>
@@ -94,7 +94,7 @@ export default function ContactPage() {
               className="glass rounded-2xl p-8 sm:p-10"
             >
               <h2 className="text-2xl font-bold gradient-text mb-2">Send a Message</h2>
-              <p className="text-white/40 text-sm mb-8">Fill out the form and we&apos;ll respond within 24 hours.</p>
+              <p className="text-muted-foreground/70 text-sm mb-8">Fill out the form and we&apos;ll respond within 24 hours.</p>
 
               <AnimatePresence mode="wait">
                 {isSuccess ? (
@@ -112,8 +112,8 @@ export default function ContactPage() {
                     >
                       <CheckCircle2 className="w-16 h-16 text-green-400 mb-4" />
                     </motion.div>
-                    <h3 className="text-2xl font-bold text-white mb-2">Message Sent!</h3>
-                    <p className="text-white/50 mb-6">Thank you for reaching out. We&apos;ll get back to you shortly.</p>
+                    <h3 className="text-2xl font-bold text-foreground mb-2">Message Sent!</h3>
+                    <p className="text-muted-foreground mb-6">Thank you for reaching out. We&apos;ll get back to you shortly.</p>
                     <button
                       onClick={() => setIsSuccess(false)}
                       className="btn-luxury px-6 py-3 text-sm"
@@ -130,7 +130,7 @@ export default function ContactPage() {
                     className="space-y-5"
                   >
                     <div>
-                      <label className="block text-sm text-white/50 mb-2">Name</label>
+                      <label className="block text-sm text-muted-foreground mb-2">Name</label>
                       <input
                         type="text"
                         name="name"
@@ -138,12 +138,12 @@ export default function ContactPage() {
                         onChange={handleChange}
                         required
                         placeholder="Your full name"
-                        className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+                        className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm text-white/50 mb-2">Email</label>
+                      <label className="block text-sm text-muted-foreground mb-2">Email</label>
                       <input
                         type="email"
                         name="email"
@@ -151,17 +151,17 @@ export default function ContactPage() {
                         onChange={handleChange}
                         required
                         placeholder="you@company.com"
-                        className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+                        className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm text-white/50 mb-2">Subject</label>
+                      <label className="block text-sm text-muted-foreground mb-2">Subject</label>
                       <select
                         name="subject"
                         value={formData.subject}
                         onChange={handleChange}
-                        className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm appearance-none cursor-pointer"
+                        className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm appearance-none cursor-pointer"
                       >
                         {subjects.map((s) => (
                           <option key={s} value={s} className="bg-black text-white">
@@ -172,7 +172,7 @@ export default function ContactPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm text-white/50 mb-2">Message</label>
+                      <label className="block text-sm text-muted-foreground mb-2">Message</label>
                       <textarea
                         name="message"
                         value={formData.message}
@@ -180,7 +180,7 @@ export default function ContactPage() {
                         required
                         rows={5}
                         placeholder="How can we help you?"
-                        className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-white placeholder-white/20 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm resize-none"
+                        className="w-full px-4 py-3.5 rounded-xl bg-foreground/[0.03] border border-foreground/5 text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm resize-none"
                       />
                     </div>
 
@@ -204,7 +204,7 @@ export default function ContactPage() {
                           <motion.div
                             animate={{ rotate: 360 }}
                             transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                            className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
+                            className="w-5 h-5 border-2 border-foreground/30 border-t-foreground rounded-full"
                           />
                           Sending...
                         </>
@@ -236,8 +236,8 @@ export default function ContactPage() {
                     <MapPin className="w-5 h-5 text-blue-400" />
                   </div>
                   <div>
-                    <h3 className="text-white font-semibold mb-1">Headquarters</h3>
-                    <p className="text-white/40 text-sm leading-relaxed">
+                    <h3 className="text-foreground font-semibold mb-1">Headquarters</h3>
+                    <p className="text-muted-foreground/70 text-sm leading-relaxed">
                       Connected Banking Summit HQ<br />
                       Smart Village, B135<br />
                       Cairo, Egypt 12577
@@ -250,8 +250,8 @@ export default function ContactPage() {
                       <Mail className="w-5 h-5 text-blue-400" />
                     </div>
                     <div>
-                      <p className="text-white/40 text-xs mb-0.5">Email</p>
-                      <a href="mailto:info@connectedbankingsummit.com" className="text-white text-sm hover:text-blue-400 transition-colors">
+                      <p className="text-muted-foreground/70 text-xs mb-0.5">Email</p>
+                      <a href="mailto:info@connectedbankingsummit.com" className="text-foreground text-sm hover:text-blue-400 transition-colors">
                         info@connectedbankingsummit.com
                       </a>
                     </div>
@@ -261,8 +261,8 @@ export default function ContactPage() {
                       <Phone className="w-5 h-5 text-blue-400" />
                     </div>
                     <div>
-                      <p className="text-white/40 text-xs mb-0.5">Phone</p>
-                      <a href="tel:+20212345678" className="text-white text-sm hover:text-blue-400 transition-colors">
+                      <p className="text-muted-foreground/70 text-xs mb-0.5">Phone</p>
+                      <a href="tel:+20212345678" className="text-foreground text-sm hover:text-blue-400 transition-colors">
                         +20 2 1234 5678
                       </a>
                     </div>
@@ -272,8 +272,8 @@ export default function ContactPage() {
                       <Clock className="w-5 h-5 text-blue-400" />
                     </div>
                     <div>
-                      <p className="text-white/40 text-xs mb-0.5">Working Hours</p>
-                      <p className="text-white text-sm">Sun — Thu, 9:00 AM — 6:00 PM (EET)</p>
+                      <p className="text-muted-foreground/70 text-xs mb-0.5">Working Hours</p>
+                      <p className="text-foreground text-sm">Sun — Thu, 9:00 AM — 6:00 PM (EET)</p>
                     </div>
                   </div>
                 </div>
@@ -281,7 +281,7 @@ export default function ContactPage() {
 
               {/* Social Links */}
               <div className="glass rounded-2xl p-6 mb-6">
-                <h3 className="text-white font-semibold mb-4">Follow Us</h3>
+                <h3 className="text-foreground font-semibold mb-4">Follow Us</h3>
                 <div className="flex gap-3">
                   {[
                     { icon: Linkedin, label: 'LinkedIn', href: '#' },
@@ -293,7 +293,7 @@ export default function ContactPage() {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-3 rounded-xl glass hover:bg-white/5 text-white/50 hover:text-blue-400 transition-all duration-300 text-sm"
+                      className="flex items-center gap-2 px-4 py-3 rounded-xl glass hover:bg-foreground/5 text-muted-foreground hover:text-blue-400 transition-all duration-300 text-sm"
                     >
                       <link.icon className="w-4 h-4" />
                       <span className="hidden sm:inline">{link.label}</span>
@@ -311,14 +311,14 @@ export default function ContactPage() {
                       <Globe className="w-5 h-5 text-blue-400" />
                     </div>
                     <div>
-                      <h3 className="text-white font-semibold">Cairo, Egypt</h3>
-                      <p className="text-white/40 text-xs">30.0444° N, 31.2357° E</p>
+                      <h3 className="text-foreground font-semibold">Cairo, Egypt</h3>
+                      <p className="text-muted-foreground/70 text-xs">30.0444° N, 31.2357° E</p>
                     </div>
                   </div>
-                  <div className="w-full h-40 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-center">
+                  <div className="w-full h-40 rounded-xl bg-foreground/[0.02] border border-foreground/5 flex items-center justify-center">
                     <div className="text-center">
                       <MapPin className="w-8 h-8 text-blue-400/30 mx-auto mb-2" />
-                      <p className="text-white/20 text-xs">Interactive map view</p>
+                      <p className="text-muted-foreground/30 text-xs">Interactive map view</p>
                       <a
                         href="https://maps.google.com/?q=30.0444,31.2357"
                         target="_blank"

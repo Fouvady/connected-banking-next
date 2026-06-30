@@ -42,13 +42,13 @@ export default function Newsletter() {
         transition={{ duration: 0.8 }}
         className="relative max-w-2xl mx-auto text-center"
       >
-        <p className="text-xs uppercase tracking-[0.3em] text-neutral-500 mb-4">
+        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
           Stay Informed
         </p>
         <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
           Stay Connected
         </h2>
-        <p className="text-neutral-400 text-lg mb-12 max-w-xl mx-auto">
+        <p className="text-muted-foreground text-lg mb-12 max-w-xl mx-auto">
           Join 15,000+ banking professionals. Get exclusive insights, early bird access, and summit updates.
         </p>
 
@@ -59,8 +59,8 @@ export default function Newsletter() {
             className="glass rounded-2xl p-8 flex flex-col items-center gap-3"
           >
             <CheckCircle className="w-10 h-10 text-blue-400" />
-            <p className="text-lg text-white">Thank you for subscribing!</p>
-            <p className="text-sm text-neutral-400">You&apos;ll receive our next update soon.</p>
+            <p className="text-lg text-foreground">Thank you for subscribing!</p>
+            <p className="text-sm text-muted-foreground">You&apos;ll receive our next update soon.</p>
           </motion.div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
@@ -70,7 +70,7 @@ export default function Newsletter() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email address"
-              className="flex-1 glass rounded-full px-6 py-4 text-sm text-white placeholder-neutral-500 outline-none focus:border-blue-400/30 transition-colors bg-transparent"
+              className="flex-1 glass rounded-full px-6 py-4 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-blue-400/30 transition-colors bg-transparent"
             />
             <button
               type="submit"
@@ -83,7 +83,7 @@ export default function Newsletter() {
           </form>
         )}
 
-        <p className="text-xs text-neutral-600 mt-4">
+        <p className="text-xs text-muted-foreground/60 mt-4">
           By subscribing, you agree to our Privacy Policy
         </p>
       </motion.div>

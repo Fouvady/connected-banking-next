@@ -17,11 +17,11 @@ function StatItem({ stat, index }: { stat: typeof stats[0]; index: number }) {
       transition={{ duration: 0.6, delay: index * 0.1 }}
       className="text-center py-8"
     >
-      <div className="text-5xl md:text-6xl lg:text-7xl font-extralight text-white mb-3">
+      <div className="text-5xl md:text-6xl lg:text-7xl font-extralight text-foreground mb-3">
         {count}
         <span className="gradient-text-accent">{stat.suffix}</span>
       </div>
-      <p className="text-xs md:text-sm uppercase tracking-[0.25em] text-neutral-500">
+      <p className="text-xs md:text-sm uppercase tracking-[0.25em] text-muted-foreground">
         {stat.label}
       </p>
     </motion.div>
@@ -42,7 +42,7 @@ export default function Statistics() {
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-neutral-500 mb-4">
+          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
             Our Impact
           </p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text">

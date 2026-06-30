@@ -21,13 +21,13 @@ export default function FeaturedSpeakers() {
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-neutral-500 mb-4">
+          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
             World-Class Speakers
           </p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
             Featured Speakers
           </h2>
-          <p className="text-neutral-400 text-lg max-w-xl mx-auto">
+          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
             Industry leaders shaping the future of banking
           </p>
         </motion.div>
@@ -44,7 +44,7 @@ export default function FeaturedSpeakers() {
             >
               <div className="relative w-24 h-24 mx-auto mb-5">
                 <div className="absolute inset-0 rounded-full bg-gradient-to-br from-blue-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl scale-125" />
-                <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-white/10 group-hover:border-blue-400/30 transition-colors duration-500">
+                <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-foreground/10 group-hover:border-blue-400/30 transition-colors duration-500">
                   <Image
                     src={speaker.photo}
                     alt={speaker.name}
@@ -55,23 +55,23 @@ export default function FeaturedSpeakers() {
                 </div>
               </div>
 
-              <h3 className="text-lg font-medium text-white mb-1">{speaker.name}</h3>
-              <p className="text-sm text-neutral-400 mb-1">{speaker.title}</p>
+              <h3 className="text-lg font-medium text-foreground mb-1">{speaker.name}</h3>
+              <p className="text-sm text-muted-foreground mb-1">{speaker.title}</p>
               <p className="text-sm text-blue-400/70 mb-2">{speaker.company}</p>
-              <div className="flex items-center justify-center gap-1.5 text-xs text-neutral-500 mb-4">
+              <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground mb-4">
                 <MapPin className="w-3 h-3" />
                 <span>{speaker.country}</span>
               </div>
 
               <div className="flex justify-center gap-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500">
                 {speaker.social.linkedin && (
-                  <a href={speaker.social.linkedin} className="w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-white/10 transition-colors">
-                    <Linkedin className="w-3.5 h-3.5 text-neutral-400" />
+                  <a href={speaker.social.linkedin} className="w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-foreground/10 transition-colors">
+                    <Linkedin className="w-3.5 h-3.5 text-muted-foreground" />
                   </a>
                 )}
                 {speaker.social.twitter && (
-                  <a href={speaker.social.twitter} className="w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-white/10 transition-colors">
-                    <Twitter className="w-3.5 h-3.5 text-neutral-400" />
+                  <a href={speaker.social.twitter} className="w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-foreground/10 transition-colors">
+                    <Twitter className="w-3.5 h-3.5 text-muted-foreground" />
                   </a>
                 )}
               </div>

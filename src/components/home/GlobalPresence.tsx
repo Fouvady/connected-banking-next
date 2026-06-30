@@ -19,13 +19,13 @@ export default function GlobalPresence() {
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-neutral-500 mb-4">
+          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
             Where We Connect
           </p>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
             Global Presence
           </h2>
-          <p className="text-neutral-400 text-lg max-w-xl mx-auto">
+          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
             Across 8 strategic markets spanning Africa and the Middle East
           </p>
         </motion.div>
@@ -39,7 +39,7 @@ export default function GlobalPresence() {
               transition={{ duration: 0.6, delay: i * 0.1 }}
               whileHover={{ y: -8 }}
               onClick={() => navigate(region.slug)}
-              className="group relative glass rounded-2xl p-6 md:p-8 cursor-pointer overflow-hidden transition-all duration-500 hover:border-white/20"
+              className="group relative glass rounded-2xl p-6 md:p-8 cursor-pointer overflow-hidden transition-all duration-500 hover:border-foreground/15"
             >
               {/* Hover glow */}
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-blue-500/0 group-hover:from-blue-500/5 group-hover:to-transparent transition-all duration-500 rounded-2xl" />
@@ -47,17 +47,17 @@ export default function GlobalPresence() {
               <div className="relative z-10">
                 <div className="flex items-center gap-2 mb-4">
                   <MapPin className="w-4 h-4 text-blue-400/70" />
-                  <span className="text-xs uppercase tracking-widest text-neutral-500">
+                  <span className="text-xs uppercase tracking-widest text-muted-foreground">
                     {region.city}
                   </span>
                 </div>
-                <h3 className="text-2xl md:text-3xl font-light text-white mb-3">
+                <h3 className="text-2xl md:text-3xl font-light text-foreground mb-3">
                   {region.name}
                 </h3>
-                <p className="text-sm text-neutral-400 line-clamp-2 mb-4">
+                <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
                   {region.tagline}
                 </p>
-                <div className="flex gap-4 text-xs text-neutral-500">
+                <div className="flex gap-4 text-xs text-muted-foreground">
                   <span>{region.pastEvents} Events</span>
                   <span>·</span>
                   <span>{region.totalDelegates.toLocaleString()} Delegates</span>

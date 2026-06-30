@@ -26,7 +26,7 @@ export default function GlassCard({
     <motion.div
       whileHover={{ y: -4 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className={`glass rounded-2xl p-6 group cursor-default transition-colors duration-300 hover:border-white/[0.12] ${className}`}
+      className={`glass rounded-2xl p-6 group cursor-default transition-colors duration-300 hover:border-foreground/[0.12] ${className}`}
     >
       {children}
     </motion.div>

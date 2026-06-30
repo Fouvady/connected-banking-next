@@ -37,7 +37,7 @@ export default function SpeakersPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-white/60 mb-8"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-muted-foreground mb-8"
           >
             <Mic className="w-4 h-4 text-blue-400" />
             <span>{speakers.length} World-Class Speakers</span>
@@ -45,7 +45,7 @@ export default function SpeakersPage() {
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
             <span className="gradient-text">Our Speakers</span>
           </h1>
-          <p className="text-lg sm:text-xl text-white/50 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Central bank governors, CEOs, and innovation leaders shaping the future of banking.
           </p>
         </motion.div>
@@ -57,16 +57,16 @@ export default function SpeakersPage() {
       <section className="py-8 px-6">
         <div className="max-w-2xl mx-auto">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/30" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground/50" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name, company, or country..."
-              className="w-full pl-12 pr-4 py-4 rounded-2xl glass border border-white/5 bg-white/[0.02] text-white placeholder-white/30 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
+              className="w-full pl-12 pr-4 py-4 rounded-2xl glass border border-foreground/5 bg-foreground/[0.02] text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-blue-400/30 transition-colors duration-300 text-sm"
             />
           </div>
-          <div className="text-center mt-3 text-sm text-white/30">
+          <div className="text-center mt-3 text-sm text-muted-foreground/50">
             {filteredSpeakers.length} speaker{filteredSpeakers.length !== 1 ? 's' : ''} found
           </div>
         </div>
@@ -116,14 +116,14 @@ export default function SpeakersPage() {
 
                   {/* Info */}
                   <div className="p-5">
-                    <h3 className="text-lg font-bold text-white group-hover:text-blue-400 transition-colors duration-300">
+                    <h3 className="text-lg font-bold text-foreground group-hover:text-blue-400 transition-colors duration-300">
                       {speaker.name}
                     </h3>
                     <p className="text-blue-400/80 text-sm mt-0.5">{speaker.title}</p>
-                    <p className="text-white/50 text-sm mt-1">{speaker.company}</p>
+                    <p className="text-muted-foreground text-sm mt-1">{speaker.company}</p>
 
-                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-white/5">
-                      <div className="flex items-center gap-1.5 text-xs text-white/40">
+                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-foreground/5">
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground/70">
                         <MapPin className="w-3.5 h-3.5" />
                         <span>{speaker.country}</span>
                       </div>
@@ -138,7 +138,7 @@ export default function SpeakersPage() {
                           href={speaker.social.linkedin}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-8 h-8 rounded-lg glass flex items-center justify-center text-white/30 hover:text-blue-400 hover:bg-blue-400/10 transition-all duration-300"
+                          className="w-8 h-8 rounded-lg glass flex items-center justify-center text-muted-foreground/50 hover:text-blue-400 hover:bg-blue-400/10 transition-all duration-300"
                         >
                           <Linkedin className="w-4 h-4" />
                         </a>
@@ -148,7 +148,7 @@ export default function SpeakersPage() {
                           href={speaker.social.twitter}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-8 h-8 rounded-lg glass flex items-center justify-center text-white/30 hover:text-blue-400 hover:bg-blue-400/10 transition-all duration-300"
+                          className="w-8 h-8 rounded-lg glass flex items-center justify-center text-muted-foreground/50 hover:text-blue-400 hover:bg-blue-400/10 transition-all duration-300"
                         >
                           <Twitter className="w-4 h-4" />
                         </a>
@@ -166,8 +166,8 @@ export default function SpeakersPage() {
               animate={{ opacity: 1 }}
               className="text-center py-20"
             >
-              <Search className="w-12 h-12 text-white/10 mx-auto mb-4" />
-              <p className="text-white/30 text-lg">No speakers match your search.</p>
+              <Search className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4" />
+              <p className="text-muted-foreground/50 text-lg">No speakers match your search.</p>
             </motion.div>
           )}
         </div>

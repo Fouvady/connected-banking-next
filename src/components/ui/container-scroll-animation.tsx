@@ -2,6 +2,8 @@
 
 import React, { useRef } from 'react';
 import { useScroll, useTransform, motion, MotionValue } from 'framer-motion';
+import { useTheme } from 'next-themes';
+import { useState, useEffect } from 'react';
 
 export const ContainerScroll = ({
   titleComponent,
@@ -11,11 +13,11 @@ export const ContainerScroll = ({
   children: React.ReactNode;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end start'],
-  });
-  const [isMobile, setIsMobile] = React.useState(false);
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => { setMounted(true); }, []); // eslint-disable-line react-hooks/set-state-in-effect
 
   React.useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth <= 768);
@@ -23,6 +25,13 @@ export const ContainerScroll = ({
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  const isDark = mounted && resolvedTheme === 'dark';
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end start'],
+  });
 
   const rotate = useTransform(
     scrollYProgress,
@@ -60,7 +69,7 @@ export const ContainerScroll = ({
         style={{ perspective: '1200px' }}
       >
         <Header translate={titleY} opacity={titleOpacity} titleComponent={titleComponent} />
-        <Card rotate={rotate} scale={scale} opacity={cardOpacity}>
+        <Card rotate={rotate} scale={scale} opacity={cardOpacity} isDark={isDark}>
           {children}
         </Card>
       </div>
@@ -91,11 +100,13 @@ const Card = ({
   rotate,
   scale,
   opacity,
+  isDark,
   children,
 }: {
   rotate: MotionValue<number>;
   scale: MotionValue<number>;
   opacity: MotionValue<number>;
+  isDark: boolean;
   children: React.ReactNode;
 }) => {
   return (
@@ -106,9 +117,17 @@ const Card = ({
         opacity,
         willChange: 'transform, opacity',
       }}
-      className="max-w-5xl -mt-6 md:-mt-10 mx-auto h-[24rem] md:h-[36rem] w-full border border-black/10 dark:border-white/10 p-1.5 md:p-4 bg-white dark:bg-[#0a0a0a] rounded-[28px] shadow-2xl"
+      className={`max-w-5xl -mt-6 md:-mt-10 mx-auto h-[24rem] md:h-[36rem] w-full rounded-[28px] shadow-2xl p-1.5 md:p-4 ${
+        isDark
+          ? 'border border-white/[0.08] bg-[#0a0a0a]'
+          : 'border border-black/[0.08] bg-white'
+      }`}
     >
-      <div className="h-full w-full overflow-hidden rounded-[22px] bg-neutral-100 dark:bg-[#111111] md:rounded-[22px] relative">
+      <div
+        className={`h-full w-full overflow-hidden rounded-[22px] md:rounded-[22px] relative ${
+          isDark ? 'bg-[#111111]' : 'bg-neutral-100'
+        }`}
+      >
         {children}
       </div>
     </motion.div>

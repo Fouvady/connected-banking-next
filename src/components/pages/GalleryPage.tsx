@@ -142,7 +142,7 @@ export default function GalleryPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-white/60 mb-8"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-muted-foreground mb-8"
           >
             <Camera className="w-4 h-4 text-blue-400" />
             <span>{galleryItems.length} Moments Captured</span>
@@ -150,7 +150,7 @@ export default function GalleryPage() {
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
             <span className="gradient-text">Gallery</span>
           </h1>
-          <p className="text-lg sm:text-xl text-white/50 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             A visual journey through our most impactful summits, networking sessions, and celebrations.
           </p>
         </motion.div>
@@ -169,7 +169,7 @@ export default function GalleryPage() {
                 className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
                   activeFilter === categoryValues[i]
                     ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                    : 'glass text-white/50 hover:text-white/80 hover:bg-white/5'
+                    : 'glass text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5'
                 }`}
               >
                 {cat}
@@ -229,8 +229,8 @@ export default function GalleryPage() {
               animate={{ opacity: 1 }}
               className="text-center py-20"
             >
-              <Camera className="w-12 h-12 text-white/10 mx-auto mb-4" />
-              <p className="text-white/30 text-lg">No images in this category.</p>
+              <Camera className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4" />
+              <p className="text-muted-foreground/50 text-lg">No images in this category.</p>
             </motion.div>
           )}
         </div>

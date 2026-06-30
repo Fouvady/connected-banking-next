@@ -54,10 +54,10 @@ function SponsorCard({ sponsor, config }: { sponsor: Sponsor; config: typeof tie
           {sponsor.tier}
         </span>
       </div>
-      <h3 className="text-xl font-bold text-white mb-2 group-hover:text-blue-400 transition-colors duration-300">
+      <h3 className="text-xl font-bold text-foreground mb-2 group-hover:text-blue-400 transition-colors duration-300">
         {sponsor.name}
       </h3>
-      <p className="text-white/40 text-sm mb-5 leading-relaxed">{sponsor.description}</p>
+      <p className="text-muted-foreground/70 text-sm mb-5 leading-relaxed">{sponsor.description}</p>
       {sponsor.website && (
         <a
           href={sponsor.website}
@@ -100,7 +100,7 @@ function SponsorTierSection({
           </div>
           <div>
             <h2 className={`text-2xl sm:text-3xl font-bold ${config.accentColor}`}>{config.label}</h2>
-            <p className="text-white/40 text-sm">{tierSponsors.length} partners</p>
+            <p className="text-muted-foreground/70 text-sm">{tierSponsors.length} partners</p>
           </div>
         </motion.div>
 
@@ -144,7 +144,7 @@ export default function SponsorsPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-white/60 mb-8"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-muted-foreground mb-8"
           >
             <Handshake className="w-4 h-4 text-blue-400" />
             <span>20+ Industry-Leading Partners</span>
@@ -154,7 +154,7 @@ export default function SponsorsPage() {
             <br />
             <span className="gradient-text-accent">&amp; Partners</span>
           </h1>
-          <p className="text-lg sm:text-xl text-white/50 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Partnering with the world&apos;s most innovative financial technology companies
             to deliver unmatched summit experiences.
           </p>
@@ -182,10 +182,10 @@ export default function SponsorsPage() {
           <div className="relative z-10">
             <Crown className="w-12 h-12 text-blue-400 mx-auto mb-6" />
             <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Become a Sponsor</h2>
-            <p className="text-white/50 mb-4 text-lg">
+            <p className="text-muted-foreground mb-4 text-lg">
               Position your brand in front of 5,000+ banking leaders across 8 regions.
             </p>
-            <p className="text-white/30 text-sm mb-8">
+            <p className="text-muted-foreground/50 text-sm mb-8">
               Gold, Silver, Bronze, and Partner packages available. Custom packages for multi-event sponsors.
             </p>
             <a

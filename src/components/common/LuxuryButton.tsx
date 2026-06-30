@@ -23,7 +23,7 @@ const sizeClasses: Record<string, string> = {
 const variantClasses: Record<string, string> = {
   primary: 'btn-primary-luxury',
   secondary: '',
-  outline: 'bg-transparent border-white/20 hover:border-white/40',
+  outline: 'bg-transparent border-foreground/20 hover:border-foreground/40',
 };
 
 export default function LuxuryButton({
