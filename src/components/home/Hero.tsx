@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
+import Image from 'next/image';
 import { useNavigation } from '@/store/navigation';
+import { ContainerScroll } from '@/components/ui/container-scroll-animation';
 
 // Deterministic particle positions to avoid hydration mismatch
 const PARTICLE_SEEDS = [
@@ -30,121 +32,150 @@ const particles = PARTICLE_SEEDS.map(([x, y, size, duration, delay], i) => ({
 
 export default function Hero() {
   const navigate = useNavigation((s) => s.navigate);
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      setMousePos({
-        x: (e.clientX / window.innerWidth) * 100,
-        y: (e.clientY / window.innerHeight) * 100,
-      });
-    };
-    window.addEventListener('mousemove', handler);
-    return () => window.removeEventListener('mousemove', handler);
-  }, []);
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden animated-gradient">
-      {/* Radial glow following mouse */}
-      <div
-        className="absolute w-[800px] h-[800px] rounded-full pointer-events-none"
-        style={{
-          background: `radial-gradient(circle at ${mousePos.x}% ${mousePos.y}%, rgba(59,130,246,0.08) 0%, transparent 70%)`,
-          left: '50%',
-          top: '50%',
-          transform: 'translate(-50%, -50%)',
-        }}
-      />
-
-      {/* Center glow */}
-      <div className="absolute w-[600px] h-[600px] rounded-full bg-gradient-to-r from-blue-500/5 to-indigo-500/5 blur-3xl pointer-events-none" />
-
-      {/* Particles */}
-      {particles.map((p) => (
-        <motion.div
-          key={p.id}
-          className="absolute rounded-full bg-white/20"
-          style={{
-            left: `${p.x}%`,
-            top: `${p.y}%`,
-            width: p.size,
-            height: p.size,
-          }}
-          animate={{
-            y: [0, -30, 0],
-            opacity: [0.2, 0.6, 0.2],
-          }}
-          transition={{
-            duration: p.duration,
-            delay: p.delay,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-        />
-      ))}
-
-      {/* Content */}
-      <div className="relative z-10 text-center px-4 max-w-6xl mx-auto">
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="text-xs md:text-sm uppercase tracking-[0.3em] text-neutral-500 mb-6"
-        >
-          Africa & Middle East&apos;s Premier Banking Event
-        </motion.p>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.4 }}
-          className="text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-extralight tracking-tight gradient-text leading-[0.9] mb-8"
-        >
-          CONNECTED
-          <br />
-          BANKING
-          <br />
-          SUMMIT
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
-          className="text-lg md:text-xl text-neutral-400 max-w-2xl mx-auto mb-12 font-light"
-        >
-          Connecting Financial Leaders Across Africa and the Middle East
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 1.2 }}
-          className="flex flex-col sm:flex-row gap-4 justify-center"
-        >
-          <button
-            onClick={() => navigate('events')}
-            className="btn-luxury btn-primary-luxury px-8 py-4 text-base"
-          >
-            Explore Events
-          </button>
-          <button
-            onClick={() => navigate('sponsors')}
-            className="btn-luxury px-8 py-4 text-base"
-          >
-            Become a Sponsor
-          </button>
-        </motion.div>
+    <section className="relative overflow-hidden animated-gradient">
+      {/* Floating particles */}
+      <div className="absolute inset-0 pointer-events-none">
+        {particles.map((p) => (
+          <motion.div
+            key={p.id}
+            className="absolute rounded-full bg-white/20"
+            style={{
+              left: `${p.x}%`,
+              top: `${p.y}%`,
+              width: p.size,
+              height: p.size,
+            }}
+            animate={{
+              y: [0, -30, 0],
+              opacity: [0.2, 0.6, 0.2],
+            }}
+            transition={{
+              duration: p.duration,
+              delay: p.delay,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+        ))}
       </div>
 
-      {/* Scroll indicator */}
+      {/* Container Scroll Animation */}
+      <ContainerScroll
+        titleComponent={
+          <>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="text-xs md:text-sm uppercase tracking-[0.3em] text-neutral-500 mb-6"
+            >
+              Africa & Middle East&apos;s Premier Banking Event
+            </motion.p>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.4 }}
+              className="text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-extralight tracking-tight gradient-text leading-[0.9] mb-8"
+            >
+              CONNECTED
+              <br />
+              <span className="text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-light">
+                BANKING
+              </span>
+              <br />
+              SUMMIT
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.8 }}
+              className="text-lg md:text-xl text-neutral-400 max-w-2xl mx-auto mb-10 font-light"
+            >
+              Connecting Financial Leaders Across Africa and the Middle East
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 1.2 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center"
+            >
+              <button
+                onClick={() => navigate('events')}
+                className="btn-luxury btn-primary-luxury px-8 py-4 text-base"
+              >
+                Explore Events
+              </button>
+              <button
+                onClick={() => navigate('sponsors')}
+                className="btn-luxury px-8 py-4 text-base"
+              >
+                Become a Sponsor
+              </button>
+            </motion.div>
+          </>
+        }
+      >
+        {/* Card content — premium conference visual */}
+        <div className="relative w-full h-full rounded-xl overflow-hidden">
+          <Image
+            src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&q=80"
+            alt="Connected Banking Summit Conference"
+            fill
+            className="object-cover"
+            unoptimized
+          />
+          {/* Gradient overlays */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-900/20 to-transparent" />
+
+          {/* Overlay content */}
+          <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-10">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
+              <span className="text-xs uppercase tracking-widest text-blue-300/80">
+                Live Across 8 Regions
+              </span>
+            </div>
+            <h3 className="text-xl md:text-2xl font-light text-white mb-2">
+              The Future of Banking is Connected
+            </h3>
+            <p className="text-sm text-white/60 max-w-lg">
+              Join 5,000+ delegates, 300+ speakers, and 200+ sponsors at Africa & the Middle East&apos;s most prestigious banking technology summit series.
+            </p>
+          </div>
+
+          {/* Floating stats inside card */}
+          <div className="absolute top-6 right-6 flex flex-col gap-2">
+            {[
+              { value: '80+', label: 'Countries' },
+              { value: '50+', label: 'Events' },
+              { value: '2025', label: 'Season' },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="glass rounded-lg px-3 py-2 text-right"
+              >
+                <div className="text-lg font-light text-white">{stat.value}</div>
+                <div className="text-[10px] uppercase tracking-widest text-neutral-500">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </ContainerScroll>
+
+      {/* Scroll indicator at bottom */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        transition={{ delay: 2.5, duration: 1 }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
       >
-        <span className="text-xs uppercase tracking-widest text-neutral-600">Scroll</span>
+        <span className="text-xs uppercase tracking-widest text-neutral-600">Scroll to explore</span>
         <motion.div
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
