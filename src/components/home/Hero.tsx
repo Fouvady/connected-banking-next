@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import Image from 'next/image';
@@ -40,16 +39,17 @@ export default function Hero() {
         {particles.map((p) => (
           <motion.div
             key={p.id}
-            className="absolute rounded-full bg-white/20"
+            className="absolute rounded-full bg-black/10 dark:bg-white/20"
             style={{
               left: `${p.x}%`,
               top: `${p.y}%`,
               width: p.size,
               height: p.size,
+              willChange: 'transform, opacity',
             }}
             animate={{
               y: [0, -30, 0],
-              opacity: [0.2, 0.6, 0.2],
+              opacity: [0.15, 0.4, 0.15],
             }}
             transition={{
               duration: p.duration,
@@ -61,7 +61,7 @@ export default function Hero() {
         ))}
       </div>
 
-      {/* Container Scroll Animation */}
+      {/* ── Container Scroll Animation ── */}
       <ContainerScroll
         titleComponent={
           <>
@@ -69,16 +69,16 @@ export default function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-xs md:text-sm uppercase tracking-[0.3em] text-neutral-500 mb-6"
+              className="text-xs md:text-sm uppercase tracking-[0.3em] text-muted-foreground mb-5"
             >
-              Africa & Middle East&apos;s Premier Banking Event
+              Africa &amp; Middle East&apos;s Premier Banking Event
             </motion.p>
 
             <motion.h1
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.4 }}
-              className="text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-extralight tracking-tight gradient-text leading-[0.9] mb-8"
+              className="text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-extralight tracking-tight gradient-text leading-[0.9]"
             >
               CONNECTED
               <br />
@@ -93,34 +93,14 @@ export default function Hero() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
-              className="text-lg md:text-xl text-neutral-400 max-w-2xl mx-auto mb-10 font-light"
+              className="text-base md:text-lg text-muted-foreground max-w-xl mx-auto mt-6 font-light"
             >
               Connecting Financial Leaders Across Africa and the Middle East
             </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.2 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center"
-            >
-              <button
-                onClick={() => navigate('events')}
-                className="btn-luxury btn-primary-luxury px-8 py-4 text-base"
-              >
-                Explore Events
-              </button>
-              <button
-                onClick={() => navigate('sponsors')}
-                className="btn-luxury px-8 py-4 text-base"
-              >
-                Become a Sponsor
-              </button>
-            </motion.div>
           </>
         }
       >
-        {/* Card content — premium conference visual */}
+        {/* ── Card content ── */}
         <div className="relative w-full h-full rounded-xl overflow-hidden">
           <Image
             src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&q=80"
@@ -129,28 +109,27 @@ export default function Hero() {
             className="object-cover"
             unoptimized
           />
-          {/* Gradient overlays */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
           <div className="absolute inset-0 bg-gradient-to-r from-blue-900/20 to-transparent" />
 
           {/* Overlay content */}
-          <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-10">
-            <div className="flex items-center gap-3 mb-3">
+          <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-10">
+            <div className="flex items-center gap-3 mb-2">
               <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
               <span className="text-xs uppercase tracking-widest text-blue-300/80">
                 Live Across 8 Regions
               </span>
             </div>
-            <h3 className="text-xl md:text-2xl font-light text-white mb-2">
+            <h3 className="text-lg md:text-2xl font-light text-white mb-1.5">
               The Future of Banking is Connected
             </h3>
-            <p className="text-sm text-white/60 max-w-lg">
-              Join 5,000+ delegates, 300+ speakers, and 200+ sponsors at Africa & the Middle East&apos;s most prestigious banking technology summit series.
+            <p className="text-xs md:text-sm text-white/50 max-w-lg">
+              Join 5,000+ delegates, 300+ speakers, and 200+ sponsors at Africa &amp; the Middle East&apos;s most prestigious banking technology summit series.
             </p>
           </div>
 
           {/* Floating stats inside card */}
-          <div className="absolute top-6 right-6 flex flex-col gap-2">
+          <div className="absolute top-4 right-4 md:top-6 md:right-6 flex flex-col gap-1.5">
             {[
               { value: '80+', label: 'Countries' },
               { value: '50+', label: 'Events' },
@@ -158,29 +137,54 @@ export default function Hero() {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="glass rounded-lg px-3 py-2 text-right"
+                className="glass rounded-lg px-2.5 py-1.5 text-right"
               >
-                <div className="text-lg font-light text-white">{stat.value}</div>
-                <div className="text-[10px] uppercase tracking-widest text-neutral-500">{stat.label}</div>
+                <div className="text-base md:text-lg font-light text-white">{stat.value}</div>
+                <div className="text-[9px] md:text-[10px] uppercase tracking-widest text-neutral-400">{stat.label}</div>
               </div>
             ))}
           </div>
         </div>
       </ContainerScroll>
 
-      {/* Scroll indicator at bottom */}
+      {/* ── CTA Buttons — OUTSIDE scroll animation, always visible ── */}
+      <div className="relative z-10 -mt-8 md:-mt-4 mb-16 flex justify-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 1.2 }}
+          className="flex flex-col sm:flex-row gap-3"
+        >
+          <button
+            onClick={() => navigate('events')}
+            className="btn-luxury btn-primary-luxury px-8 py-3.5 text-sm"
+          >
+            Explore Events
+          </button>
+          <button
+            onClick={() => navigate('sponsors')}
+            className="btn-luxury px-8 py-3.5 text-sm"
+          >
+            Become a Sponsor
+          </button>
+        </motion.div>
+      </div>
+
+      {/* Scroll indicator */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2.5, duration: 1 }}
+        transition={{ delay: 2, duration: 1 }}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
       >
-        <span className="text-xs uppercase tracking-widest text-neutral-600">Scroll to explore</span>
+        <span className="text-xs uppercase tracking-widest text-muted-foreground/50">
+          Scroll to explore
+        </span>
         <motion.div
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <ChevronDown className="w-5 h-5 text-neutral-500" />
+          <ChevronDown className="w-5 h-5 text-muted-foreground/40" />
         </motion.div>
       </motion.div>
     </section>
