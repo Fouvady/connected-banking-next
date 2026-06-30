@@ -1,0 +1,96 @@
+'use client';
+
+import { motion } from 'framer-motion';
+import { sponsors } from '@/lib/data';
+import { useScrollReveal } from '@/hooks/use-animations';
+
+function MarqueeRow({ tierSponsors, direction = 'normal', size = 'base' }: {
+  tierSponsors: typeof sponsors;
+  direction?: 'normal' | 'reverse';
+  size?: 'lg' | 'base' | 'sm';
+}) {
+  const doubled = [...tierSponsors, ...tierSponsors];
+  const sizeClasses = {
+    lg: 'px-8 py-5 text-lg',
+    base: 'px-6 py-4 text-sm',
+    sm: 'px-5 py-3 text-xs',
+  };
+
+  return (
+    <div className="overflow-hidden mb-6">
+      <div
+        className="flex gap-4 w-max"
+        style={{
+          animation: `marquee ${tierSponsors.length * 4}s linear infinite`,
+          animationDirection: direction,
+        }}
+      >
+        {doubled.map((s, i) => (
+          <div
+            key={`${s.id}-${i}`}
+            className={`glass rounded-xl ${sizeClasses[size]} whitespace-nowrap text-neutral-300 hover:text-white hover:border-white/20 transition-colors duration-300 select-none`}
+          >
+            {s.name}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function SponsorsMarquee() {
+  const { ref, isVisible } = useScrollReveal(0.1);
+
+  const gold = sponsors.filter((s) => s.tier === 'gold');
+  const silver = sponsors.filter((s) => s.tier === 'silver');
+  const bronze = sponsors.filter((s) => s.tier === 'bronze');
+  const partners = sponsors.filter((s) => s.tier === 'partner');
+
+  const tiers = [
+    { label: 'Gold Sponsors', items: gold, size: 'lg' as const },
+    { label: 'Silver Sponsors', items: silver, size: 'base' as const },
+    { label: 'Bronze Sponsors', items: bronze, size: 'sm' as const },
+    { label: 'Partners', items: partners, size: 'sm' as const },
+  ];
+
+  return (
+    <section className="relative py-32 px-4" ref={ref}>
+      <div className="section-divider max-w-7xl mx-auto mb-32" />
+      <div className="max-w-7xl mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-20"
+        >
+          <p className="text-xs uppercase tracking-[0.3em] text-neutral-500 mb-4">
+            Trusted By The Best
+          </p>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
+            Our Sponsors & Partners
+          </h2>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={isVisible ? { opacity: 1 } : {}}
+          transition={{ duration: 1, delay: 0.3 }}
+          className="space-y-8"
+        >
+          {tiers.map((tier, i) => (
+            <div key={tier.label}>
+              <p className="text-xs uppercase tracking-[0.2em] text-neutral-600 mb-4 text-center">
+                {tier.label}
+              </p>
+              <MarqueeRow
+                tierSponsors={tier.items}
+                direction={i % 2 === 0 ? 'normal' : 'reverse'}
+                size={tier.size}
+              />
+            </div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+}

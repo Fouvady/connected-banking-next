@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,24 +13,36 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Z.ai Code Scaffold - AI-Powered Development",
-  description: "Modern Next.js scaffold optimized for AI-powered development with Z.ai. Built with TypeScript, Tailwind CSS, and shadcn/ui.",
-  keywords: ["Z.ai", "Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "AI development", "React"],
-  authors: [{ name: "Z.ai Team" }],
+  title: "Connected Banking Summit | Africa & Middle East's Premier Banking Event",
+  description:
+    "Connecting Financial Leaders Across Africa and the Middle East. Join 5,000+ delegates, 300+ speakers, and 200+ sponsors at the region's most prestigious banking technology summit.",
+  keywords: [
+    "Connected Banking Summit",
+    "banking conference",
+    "fintech",
+    "Africa banking",
+    "Middle East banking",
+    "digital banking",
+    "financial technology",
+    "banking innovation",
+  ],
+  authors: [{ name: "Connected Banking Summit" }],
   icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏦</text></svg>",
   },
   openGraph: {
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
-    url: "https://chat.z.ai",
-    siteName: "Z.ai",
+    title: "Connected Banking Summit",
+    description:
+      "Africa & Middle East's Premier Banking Event — Connecting Financial Leaders Across the Region",
     type: "website",
+    locale: "en_US",
+    siteName: "Connected Banking Summit",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Z.ai Code Scaffold",
-    description: "AI-powered development with modern React stack",
+    title: "Connected Banking Summit",
+    description:
+      "Africa & Middle East's Premier Banking Event",
   },
 };
 
@@ -41,12 +52,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black text-white min-h-screen flex flex-col`}
       >
         {children}
-        <Toaster />
       </body>
     </html>
   );
