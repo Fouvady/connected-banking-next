@@ -382,3 +382,30 @@ Stage Summary:
 - ShaderAnimation restored to Part 3 ("Where Innovation Meets Banking")
 - LampContainer removed from Hero — LineWaves provides the visual effect
 - Only on the first page (homepage hero) — no other page affected
+---
+Task ID: 15
+Agent: Main
+Task: Update MagicRings to official React Bits version with new style on Impact page only
+
+Work Log:
+- Replaced src/components/ui/MagicRings.tsx with official React Bits TypeScript+Tailwind version
+  - Same GLSL shader, uses className="w-full h-full" (Tailwind) instead of external CSS
+  - Fixed React 19 lint error: moved propsRef.current sync to useEffect
+  - Removed MagicRings.css dependency (deleted file)
+- Updated src/components/home/Statistics.tsx ("Our Impact / By The Numbers") with new style:
+  - color="#c19fe1" (lavender purple), colorTwo="#719fe7" (periwinkle blue)
+  - ringCount=10 (up from 6), speed=1.4 (up from 0.6)
+  - followMouse=true, mouseInfluence=0.2, hoverScale=1.2, parallax=0.05, clickBurst=true
+  - Removed pointer-events-none from MagicRings wrapper so mouse interaction works
+  - Added pointer-events-none to stats overlay content so text doesn't block ring interaction
+  - Kept opacity=0.35, blur=1 for subtle background effect
+- Verification:
+  - ESLint: 0 errors, 0 warnings
+  - Dev server: compiles cleanly
+  - Browser: MagicRings canvas renders at 1280x909 with WebGL2, "By The Numbers" heading confirmed, zero console errors
+
+Stage Summary:
+- MagicRings now uses official React Bits component (no external CSS)
+- New purple-blue color scheme (#c19fe1 → #719fe7) with 10 rings, mouse follow, hover scale, click burst
+- Only on the "Our Impact / By The Numbers" section of the homepage — no other page affected
+- MagicRings.css deleted (no longer needed)

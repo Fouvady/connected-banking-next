@@ -40,12 +40,12 @@ export default function Statistics() {
   return (
     <section className="relative py-32 px-4 overflow-hidden" ref={ref}>
       {/* MagicRings background effect */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
+      <div className="absolute inset-0 z-0">
         <MagicRings
-          color="#06b6d4"
-          colorTwo="#8b5cf6"
-          ringCount={6}
-          speed={0.6}
+          color="#c19fe1"
+          colorTwo="#719fe7"
+          ringCount={10}
+          speed={1.4}
           attenuation={10}
           lineThickness={2}
           baseRadius={0.35}
@@ -53,25 +53,25 @@ export default function Statistics() {
           scaleRate={0.1}
           opacity={0.35}
           blur={1}
-          noiseAmount={0.05}
+          noiseAmount={0.1}
           rotation={0}
           ringGap={1.5}
           fadeIn={0.7}
           fadeOut={0.5}
-          followMouse={true}
-          mouseInfluence={0.12}
-          hoverScale={1.15}
-          parallax={0.04}
-          clickBurst={false}
+          followMouse
+          mouseInfluence={0.2}
+          hoverScale={1.2}
+          parallax={0.05}
+          clickBurst
         />
       </div>
 
       {/* Radial vignette overlay to focus the center */}
       <div className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_30%,hsl(var(--background))_75%)]" />
 
-      <div className="section-divider max-w-7xl mx-auto mb-32 relative z-10" />
+      <div className="section-divider max-w-7xl mx-auto mb-32 relative z-10 pointer-events-none" />
 
-      <div className="relative z-10 max-w-5xl mx-auto">
+      <div className="relative z-10 max-w-5xl mx-auto pointer-events-none">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={isVisible ? { opacity: 1, y: 0 } : {}}

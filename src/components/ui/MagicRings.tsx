@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect, useRef, type MouseEvent as ReactMouseEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import './MagicRings.css';
 
-// ── Shaders ──────────────────────────────────
 const vertexShader = `
 void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -65,12 +63,11 @@ void main() {
 }
 `;
 
-// ── Props ────────────────────────────────────
 interface MagicRingsProps {
   color?: string;
   colorTwo?: string;
-  ringCount?: number;
   speed?: number;
+  ringCount?: number;
   attenuation?: number;
   lineThickness?: number;
   baseRadius?: number;
@@ -90,7 +87,6 @@ interface MagicRingsProps {
   clickBurst?: boolean;
 }
 
-// ── Component ────────────────────────────────
 export default function MagicRings({
   color = '#fc42ff',
   colorTwo = '#42fcff',
@@ -114,21 +110,22 @@ export default function MagicRings({
   parallax = 0.05,
   clickBurst = false,
 }: MagicRingsProps) {
-  const mountRef = useRef<HTMLDivElement>(null);
-  const mouseRef = useRef<[number, number]>([0, 0]);
-  const smoothMouseRef = useRef<[number, number]>([0, 0]);
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const propsRef = useRef<Required<MagicRingsProps> | null>(null);
+  const mouseRef = useRef([0, 0]);
+  const smoothMouseRef = useRef([0, 0]);
   const hoverAmountRef = useRef(0);
   const isHoveredRef = useRef(false);
   const burstRef = useRef(0);
 
-  // Keep latest props accessible in the animation loop without re-creating the effect
-  const propsRef = useRef({
-    color, colorTwo, speed, ringCount, attenuation, lineThickness,
-    baseRadius, radiusStep, scaleRate, opacity, noiseAmount,
-    rotation, ringGap, fadeIn, fadeOut, followMouse, mouseInfluence,
-    hoverScale, parallax, clickBurst,
+  useEffect(() => {
+    propsRef.current = {
+      color, colorTwo, speed, ringCount, attenuation, lineThickness,
+      baseRadius, radiusStep, scaleRate, opacity, blur, noiseAmount,
+      rotation, ringGap, fadeIn, fadeOut, followMouse, mouseInfluence,
+      hoverScale, parallax, clickBurst,
+    };
   });
-  useEffect(() => { propsRef.current = { color, colorTwo, speed, ringCount, attenuation, lineThickness, baseRadius, radiusStep, scaleRate, opacity, noiseAmount, rotation, ringGap, fadeIn, fadeOut, followMouse, mouseInfluence, hoverScale, parallax, clickBurst }; });
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -178,12 +175,7 @@ export default function MagicRings({
       uBurst: { value: 0 },
     };
 
-    const material = new THREE.ShaderMaterial({
-      vertexShader,
-      fragmentShader,
-      uniforms,
-      transparent: true,
-    });
+    const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: true });
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
     scene.add(quad);
 
@@ -201,11 +193,10 @@ export default function MagicRings({
     const ro = new ResizeObserver(resize);
     ro.observe(mount);
 
-    const onMouseMove = (e: Event) => {
-      const me = e as MouseEvent;
+    const onMouseMove = (e: MouseEvent) => {
       const rect = mount.getBoundingClientRect();
-      mouseRef.current[0] = (me.clientX - rect.left) / rect.width - 0.5;
-      mouseRef.current[1] = -((me.clientY - rect.top) / rect.height - 0.5);
+      mouseRef.current[0] = (e.clientX - rect.left) / rect.width - 0.5;
+      mouseRef.current[1] = -((e.clientY - rect.top) / rect.height - 0.5);
     };
     const onMouseEnter = () => { isHoveredRef.current = true; };
     const onMouseLeave = () => {
@@ -223,7 +214,7 @@ export default function MagicRings({
     let frameId: number;
     const animate = (t: number) => {
       frameId = requestAnimationFrame(animate);
-      const p = propsRef.current;
+      const p = propsRef.current!;
 
       smoothMouseRef.current[0] += (mouseRef.current[0] - smoothMouseRef.current[0]) * 0.08;
       smoothMouseRef.current[1] += (mouseRef.current[1] - smoothMouseRef.current[1]) * 0.08;
@@ -265,19 +256,11 @@ export default function MagicRings({
       mount.removeEventListener('mouseenter', onMouseEnter);
       mount.removeEventListener('mouseleave', onMouseLeave);
       mount.removeEventListener('click', onClick);
-      if (mount.contains(renderer.domElement)) {
-        mount.removeChild(renderer.domElement);
-      }
+      mount.removeChild(renderer.domElement);
       renderer.dispose();
       material.dispose();
     };
   }, []);
 
-  return (
-    <div
-      ref={mountRef}
-      className="magic-rings-container"
-      style={blur > 0 ? { filter: `blur(${blur}px)` } : undefined}
-    />
-  );
+  return <div ref={mountRef} className="w-full h-full" style={blur > 0 ? { filter: `blur(${blur}px)` } : undefined} />;
 }
