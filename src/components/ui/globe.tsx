@@ -59,36 +59,27 @@ export function World({ data, globeConfig: config = {} }: WorldProps) {
   const phiRef = useRef(0);
   const globeRef = useRef<ReturnType<typeof createGlobe> | null>(null);
 
-  const getSize = useCallback(() => {
+  const getCssSize = useCallback(() => {
     const el = containerRef.current;
     if (!el) return null;
     const w = el.clientWidth;
     const h = el.clientHeight;
     if (w === 0 || h === 0) return null;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    return { width: w, height: h, dpr };
-  }, []);
-
-  const applySize = useCallback((canvas: HTMLCanvasElement) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const w = el.clientWidth;
-    const h = el.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    canvas.style.width = `${w}px`;
-    canvas.style.height = `${h}px`;
+    return { width: w, height: h };
   }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const dims = getSize();
-    if (!dims) return;
+    const cssSize = getCssSize();
+    if (!cssSize) return;
 
-    applySize(canvas);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Set CSS display size
+    canvas.style.width = `${cssSize.width}px`;
+    canvas.style.height = `${cssSize.height}px`;
 
     // Convert hex config colors to RGB tuples
     const globeColorRgb = hexToRgb(config.globeColor || '#062056');
@@ -126,10 +117,11 @@ export function World({ data, globeConfig: config = {} }: WorldProps) {
     phiRef.current = (initPos.lng * Math.PI) / 180;
     const theta = (initPos.lat * Math.PI) / 180 - Math.PI / 2;
 
-    // Create the globe
+    // Create the globe — pass CSS pixel dimensions, let cobe handle DPR
     const globe = createGlobe(canvas, {
-      width: dims.width * dims.dpr,
-      height: dims.height * dims.dpr,
+      width: cssSize.width,
+      height: cssSize.height,
+      devicePixelRatio: dpr,
       phi: phiRef.current,
       theta: theta,
       mapSamples: 16000,
@@ -144,7 +136,6 @@ export function World({ data, globeConfig: config = {} }: WorldProps) {
       arcHeight: 0.4,
       markerElevation: 0.02,
       diffuse: 1.2,
-      devicePixelRatio: dims.dpr,
       dark: 1,
       opacity: 1,
     });
@@ -167,12 +158,15 @@ export function World({ data, globeConfig: config = {} }: WorldProps) {
 
     // Resize handler
     const onResize = () => {
-      const d = getSize();
-      if (d && globeRef.current && canvas) {
-        applySize(canvas);
+      const s = getCssSize();
+      if (s && globeRef.current && canvas) {
+        const d = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.style.width = `${s.width}px`;
+        canvas.style.height = `${s.height}px`;
         globeRef.current.update({
-          width: d.width * d.dpr,
-          height: d.height * d.dpr,
+          width: s.width,
+          height: s.height,
+          devicePixelRatio: d,
         });
       }
     };
@@ -184,7 +178,7 @@ export function World({ data, globeConfig: config = {} }: WorldProps) {
       globe.destroy();
       globeRef.current = null;
     };
-  }, [data, config, getSize, applySize]);
+  }, [data, config, getCssSize]);
 
   return (
     <div ref={containerRef} className="w-full h-full">

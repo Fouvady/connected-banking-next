@@ -409,3 +409,20 @@ Stage Summary:
 - New purple-blue color scheme (#c19fe1 → #719fe7) with 10 rings, mouse follow, hover scale, click burst
 - Only on the "Our Impact / By The Numbers" section of the homepage — no other page affected
 - MagicRings.css deleted (no longer needed)
+---
+Task ID: 16
+Agent: Main
+Task: Fix globe double-DPR scaling bug
+
+Work Log:
+- Identified root cause: globe.tsx passed `width: dims.width * dims.dpr` to cobe, but cobe v2 internally does `canvas.width = width * devicePixelRatio`, causing dpr² scaling (4x on 2x displays)
+- Removed manual `applySize` canvas manipulation — let cobe handle canvas pixel sizing entirely
+- Now passes CSS pixel dimensions (`width: cssSize.width`, `height: cssSize.height`) to createGlobe with `devicePixelRatio: dpr` — cobe handles the rest
+- Resize handler also passes CSS pixel dimensions with DPR, not pre-scaled values
+- Set canvas.style.width/height to pixel values for consistent rendering
+- Verification: ESLint 0 errors, dev server compiles cleanly, zero console errors
+
+Stage Summary:
+- Fixed double-DPR scaling that caused globe to render incorrectly on high-DPI screens
+- Globe now renders at correct resolution: CSS pixels passed to cobe, DPR handled internally
+- Simplified code: removed manual canvas sizing, cleaner resize logic
