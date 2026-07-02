@@ -1,152 +1,129 @@
 'use client';
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
-import { X, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
-import { galleryItems } from '@/lib/data';
+import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { useNavigation } from '@/store/navigation';
-import { useScrollReveal } from '@/hooks/use-animations';
+import {
+  ContainerScroll,
+  ContainerSticky,
+  GalleryContainer,
+  GalleryCol,
+  ContainerStagger,
+  ContainerAnimated,
+} from '@/components/ui/animated-gallery';
+
+// Summit-themed gallery images organized in 3 columns
+const IMAGES_COL_1 = [
+  'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1560439514-4e9645039924?w=800&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&auto=format&fit=crop&q=60',
+];
+
+const IMAGES_COL_2 = [
+  'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=800&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=800&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&auto=format&fit=crop&q=60',
+];
+
+const IMAGES_COL_3 = [
+  'https://images.unsplash.com/photo-1511578314322-379afb476865?w=800&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1587825140708-dfaf18c4b138?w=800&auto=format&fit=crop&q=60',
+];
 
 export default function Gallery() {
-  const [selected, setSelected] = useState<string | null>(null);
   const navigate = useNavigation((s) => s.navigate);
-  const { ref, isVisible } = useScrollReveal(0.1);
-
-  const selectedIdx = galleryItems.findIndex((g) => g.id === selected);
-  const prev = () => {
-    if (selectedIdx > 0) setSelected(galleryItems[selectedIdx - 1].id);
-    else setSelected(galleryItems[galleryItems.length - 1].id);
-  };
-  const next = () => {
-    if (selectedIdx < galleryItems.length - 1) setSelected(galleryItems[selectedIdx + 1].id);
-    else setSelected(galleryItems[0].id);
-  };
 
   return (
-    <section className="relative py-32 px-4" ref={ref}>
+    <section className="relative">
       <div className="section-divider max-w-7xl mx-auto mb-32" />
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isVisible ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-20"
-        >
+
+      {/* Header — blur-in staggered */}
+      <ContainerStagger className="relative z-[9999] -mb-12 place-self-center px-6 pb-4 text-center">
+        <ContainerAnimated>
           <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
             Relive The Moments
           </p>
+        </ContainerAnimated>
+        <ContainerAnimated>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
             Gallery
           </h2>
+        </ContainerAnimated>
+        <ContainerAnimated>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
             Moments from our past events across the region
           </p>
-        </motion.div>
+        </ContainerAnimated>
+      </ContainerStagger>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={isVisible ? { opacity: 1 } : {}}
-          transition={{ duration: 0.8, delay: 0.3 }}
+      {/* Ambient glow behind gallery */}
+      <div
+        className="pointer-events-none absolute z-10 h-[70vh] w-full"
+        style={{
+          background:
+            'linear-gradient(to right, rgba(6,182,212,0.15), rgba(37,99,235,0.15), rgba(6,182,212,0.15))',
+          filter: 'blur(84px)',
+          mixBlendMode: 'screen',
+        }}
+      />
+
+      {/* ── 3D Scroll-Driven Gallery ── */}
+      <ContainerScroll className="relative h-[350vh]">
+        <ContainerSticky className="h-svh px-4 md:px-12">
+          <GalleryContainer className="p-2">
+            <GalleryCol yRange={['-10%', '2%']} className="-mt-2">
+              {IMAGES_COL_1.map((imageUrl, index) => (
+                <img
+                  key={index}
+                  className="aspect-video block h-auto max-h-full w-full rounded-md object-cover shadow-2xl"
+                  src={imageUrl}
+                  alt={`Summit moment ${index + 1}`}
+                />
+              ))}
+            </GalleryCol>
+            <GalleryCol className="mt-[-50%]" yRange={['15%', '5%']}>
+              {IMAGES_COL_2.map((imageUrl, index) => (
+                <img
+                  key={index}
+                  className="aspect-video block h-auto max-h-full w-full rounded-md object-cover shadow-2xl"
+                  src={imageUrl}
+                  alt={`Summit moment ${index + 5}`}
+                />
+              ))}
+            </GalleryCol>
+            <GalleryCol yRange={['-10%', '2%']} className="-mt-2">
+              {IMAGES_COL_3.map((imageUrl, index) => (
+                <img
+                  key={index}
+                  className="aspect-video block h-auto max-h-full w-full rounded-md object-cover shadow-2xl"
+                  src={imageUrl}
+                  alt={`Summit moment ${index + 9}`}
+                />
+              ))}
+            </GalleryCol>
+          </GalleryContainer>
+        </ContainerSticky>
+      </ContainerScroll>
+
+      {/* View All CTA */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="relative z-20 text-center py-16"
+      >
+        <button
+          onClick={() => navigate('gallery')}
+          className="btn-luxury inline-flex items-center gap-2 px-8 py-3"
         >
-          <div className="masonry-grid">
-            {galleryItems.slice(0, 9).map((item, i) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={isVisible ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: i * 0.08 }}
-                whileHover={{ scale: 1.02 }}
-                onClick={() => setSelected(item.id)}
-                className="group relative rounded-xl overflow-hidden cursor-pointer"
-              >
-                <div className="relative" style={{ aspectRatio: `${item.width}/${item.height}` }}>
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-110"
-                    unoptimized
-                  />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors duration-500" />
-                  <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500">
-                    <p className="text-sm font-medium text-white">{item.event}</p>
-                    <p className="text-xs text-white/60 capitalize">{item.category}</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={isVisible ? { opacity: 1 } : {}}
-          transition={{ delay: 1 }}
-          className="text-center mt-12"
-        >
-          <button
-            onClick={() => navigate('gallery')}
-            className="btn-luxury inline-flex items-center gap-2 px-8 py-3"
-          >
-            View All
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </motion.div>
-      </div>
-
-      {/* Lightbox */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4"
-            onClick={() => setSelected(null)}
-          >
-            <button
-              onClick={() => setSelected(null)}
-              className="absolute top-6 right-6 w-10 h-10 rounded-full glass flex items-center justify-center hover:bg-white/10 transition-colors z-10"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); prev(); }}
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full glass flex items-center justify-center hover:bg-white/10 transition-colors z-10"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); next(); }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full glass flex items-center justify-center hover:bg-white/10 transition-colors z-10"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-            <motion.div
-              key={selected}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.3 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-w-5xl w-full max-h-[85vh]"
-            >
-              <Image
-                src={galleryItems[selectedIdx].src}
-                alt={galleryItems[selectedIdx].alt}
-                width={1200}
-                height={800}
-                className="w-full h-full object-contain rounded-xl"
-                unoptimized
-              />
-              <div className="absolute bottom-4 left-4 right-4 text-center">
-                <p className="text-sm text-white/70">{galleryItems[selectedIdx].event}</p>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          View Full Gallery
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </motion.div>
     </section>
   );
 }

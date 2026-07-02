@@ -491,3 +491,28 @@ Stage Summary:
 - animated-gallery.tsx updated with user exact SPRING_CONFIG
 - Both Hero ContainerScroll and Gallery page verified in browser with zero errors
 
+
+---
+Task ID: home-gallery-replace
+Agent: Main
+Task: Replace home page Gallery section with 3D animated-gallery component
+
+Work Log:
+- User reported gallery still showing old masonry grid on home page (screenshot confirmed)
+- Identified that Gallery.tsx (home section) still used old masonry grid while GalleryPage.tsx had the new components
+- Rewrote /src/components/home/Gallery.tsx to use animated-gallery components:
+  - ContainerStagger + ContainerAnimated for blur-in header ("Relive The Moments" / "Gallery")
+  - Ambient glow effect (cyan/blue gradient blur)
+  - ContainerScroll (350vh) → ContainerSticky → GalleryContainer (3D rotateX 75°→0°) → 3 GalleryCol columns with 4 images each
+  - "View Full Gallery" CTA button navigating to gallery page
+- Ran lint — zero errors
+- Browser verification:
+  - VLM confirmed 3D scroll-driven perspective animation (NOT flat masonry grid)
+  - "View Full Gallery" button navigates to GalleryPage correctly
+  - Zero console errors
+
+Stage Summary:
+- Home page gallery now uses the 3D scroll-driven animated-gallery component
+- Old masonry grid completely removed from home page
+- Both home gallery and dedicated Gallery page verified working
+
