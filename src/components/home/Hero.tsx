@@ -3,60 +3,88 @@
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import Image from 'next/image';
-import { useTheme } from 'next-themes';
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { useNavigation } from '@/store/navigation';
 import { ContainerScroll } from '@/components/ui/container-scroll-animation';
-import { LampContainer } from '@/components/ui/lamp-container';
+import { ShaderAnimation } from '@/components/ui/shader-animation';
 
 const LineWaves = dynamic(() => import('@/components/ui/LineWaves'), { ssr: false });
 
 export default function Hero() {
   const navigate = useNavigation((s) => s.navigate);
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []); // eslint-disable-line react-hooks/set-state-in-effect
-  const isDark = mounted && resolvedTheme === 'dark';
 
   return (
     <section className="relative overflow-hidden">
-      {/* ── Part 1: Lamp Animation ── */}
-      <LampContainer>
-        <motion.p
-          initial={{ opacity: 0.5, y: 100 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{
-            delay: 0.3,
-            duration: 0.8,
-            ease: 'easeInOut',
-          }}
-          className={`mt-8 py-4 text-center text-4xl font-medium tracking-tight md:text-7xl ${
-            isDark
-              ? 'bg-gradient-to-br from-slate-300 to-slate-500 bg-clip-text text-transparent'
-              : 'bg-gradient-to-br from-slate-600 to-slate-900 bg-clip-text text-transparent'
-          }`}
-        >
-          CONNECTED
-          <br />
-          <span className="text-5xl md:text-7xl lg:text-8xl font-light">
-            BANKING
-          </span>
-          <br />
-          SUMMIT
-        </motion.p>
+      {/* ── Part 1: LineWaves Background ── */}
+      <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
+        <div className="absolute inset-0 z-0">
+          <LineWaves
+            speed={0.3}
+            innerLineCount={32}
+            outerLineCount={36}
+            warpIntensity={1.0}
+            rotation={-45}
+            edgeFadeWidth={0.0}
+            colorCycleSpeed={1.0}
+            brightness={0.2}
+            color1="#003bff"
+            color2="#06B6D4"
+            color3="#e6e1eb"
+            enableMouseInteraction={true}
+            mouseInfluence={2.0}
+          />
+        </div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
-          className={`text-base md:text-lg max-w-xl mx-auto mt-6 font-light text-center ${
-            isDark ? 'text-slate-400' : 'text-slate-500'
-          }`}
+        {/* Content overlay */}
+        <div className="relative z-10 flex flex-col items-center px-5">
+          <motion.p
+            initial={{ opacity: 0.5, y: 100 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{
+              delay: 0.3,
+              duration: 0.8,
+              ease: 'easeInOut',
+            }}
+            className="py-4 text-center text-4xl font-medium tracking-tight md:text-7xl bg-gradient-to-br from-slate-200 via-slate-100 to-slate-300 bg-clip-text text-transparent"
+          >
+            CONNECTED
+            <br />
+            <span className="text-5xl md:text-7xl lg:text-8xl font-light">
+              BANKING
+            </span>
+            <br />
+            SUMMIT
+          </motion.p>
+
+          <motion.p
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.8 }}
+            className="text-base md:text-lg max-w-xl mx-auto mt-6 font-light text-center text-slate-400"
+          >
+            Africa &amp; Middle East&apos;s Premier Banking Event
+          </motion.p>
+        </div>
+
+        {/* Bottom scroll indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          transition={{ delay: 1.2, duration: 1 }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
         >
-          Africa &amp; Middle East&apos;s Premier Banking Event
-        </motion.p>
-      </LampContainer>
+          <span className="text-xs uppercase tracking-widest text-white/30">
+            Scroll to explore
+          </span>
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <ChevronDown className="w-5 h-5 text-white/20" />
+          </motion.div>
+        </motion.div>
+      </div>
 
       {/* ── Part 2: Container Scroll Animation ── */}
       <div className="animated-gradient">
@@ -166,23 +194,9 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      {/* ── Part 3: LineWaves Background ── */}
+      {/* ── Part 3: Shader Lines Background ── */}
       <div className="relative h-[600px] md:h-[800px] overflow-hidden bg-black">
-        <LineWaves
-          speed={0.3}
-          innerLineCount={32}
-          outerLineCount={36}
-          warpIntensity={1.0}
-          rotation={-45}
-          edgeFadeWidth={0.0}
-          colorCycleSpeed={1.0}
-          brightness={0.2}
-          color1="#003bff"
-          color2="#06B6D4"
-          color3="#e6e1eb"
-          enableMouseInteraction={true}
-          mouseInfluence={2.0}
-        />
+        <ShaderAnimation />
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6">
           <motion.p
             initial={{ opacity: 0, y: 30 }}

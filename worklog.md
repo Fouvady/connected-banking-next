@@ -359,3 +359,26 @@ Stage Summary:
 - LineWaves WebGL wave animation replaces ShaderAnimation as Hero Part 3 background
 - Blue-cyan-lavender color scheme (#003bff / #06B6D4 / #e6e1eb) with mouse-interactive wave distortion
 - Only used on the first page (Hero) as requested — no other page affected
+---
+Task ID: 14
+Agent: Main
+Task: Move LineWaves from Part 3 to Part 1 (Lamp hero section) and restore ShaderAnimation
+
+Work Log:
+- User clarified via screenshot: LineWaves should be on the FIRST visible section (Lamp hero with "CONNECTED BANKING SUMMIT"), not Part 3
+- Reverted Part 3 back to ShaderAnimation ("Where Innovation Meets Banking")
+- Replaced LampContainer in Part 1 with LineWaves as full-viewport background
+- Part 1 now: `min-h-screen` black bg → absolute LineWaves canvas (z-0) → centered text overlay (z-10)
+- Text: "CONNECTED BANKING SUMMIT" in light gradient, subtitle below, scroll indicator at bottom
+- Removed LampContainer import and useTheme dependency from Hero (no longer needed)
+- Verification:
+  - ESLint: 0 errors
+  - Dev server: compiles cleanly
+  - Browser: LineWaves canvas 1280x577 in Part 1, ShaderAnimation canvas 1280x800 in Part 3, both WebGL active
+  - Zero console errors
+
+Stage Summary:
+- LineWaves is now the background of the very first hero section (full viewport, "CONNECTED BANKING SUMMIT")
+- ShaderAnimation restored to Part 3 ("Where Innovation Meets Banking")
+- LampContainer removed from Hero — LineWaves provides the visual effect
+- Only on the first page (homepage hero) — no other page affected
