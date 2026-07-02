@@ -281,3 +281,38 @@ Stage Summary:
 - Cyan-to-purple ring pulses with mouse-follow parallax and hover scale
 - Subtle at 35% opacity with blur + radial vignette — doesn't overpower the stats
 - Only used in "Our Impact By The Numbers" section as requested
+
+---
+Task ID: 12
+Agent: Main
+Task: Integrate InfiniteMenu (3D image sphere) into Gallery page only
+
+Work Log:
+- Installed gl-matrix@3.4.4 + @types/gl-matrix@3.2.0
+- Created src/components/ui/InfiniteMenu.tsx (1068 lines): Full TypeScript port
+  - WebGL2 with GLSL 300 es vertex/fragment shaders
+  - IcosahedronGeometry subdivided and spherized as image disc positions
+  - DiscGeometry for each image panel, instanced rendering (drawElementsInstanced)
+  - Texture atlas built from item images (512px cells, power-of-2 grid)
+  - ArcballControl: drag-to-rotate with pointer events, snap-to-nearest, velocity tracking
+  - Camera auto-zooms out during drag, zooms back on release
+  - Overlay: active item title (h2), description (p), cyan navigation button
+  - All private class fields (#init, #animate, #render, etc.) properly typed
+- Rewrote src/components/pages/GalleryPage.tsx:
+  - Removed masonry grid, lightbox, filter tabs (replaced by InfiniteMenu)
+  - Hero section with "Gallery" heading + "12 Moments Captured" badge
+  - "Drag to explore" instruction text
+  - InfiniteMenu with all 12 gallery items mapped to menu format
+  - scale=1.1 for comfortable viewing, 600px height container
+  - Dynamic import with ssr: false for WebGL2
+- Verification:
+  - ESLint: 0 errors, 0 warnings
+  - Dev server: compiles cleanly
+  - Browser: Gallery page renders with hero + instruction (3D sphere requires GPU)
+  - Zero console errors
+
+Stage Summary:
+- Gallery page now features an interactive 3D sphere of 12 event photos
+- Drag to rotate, release to snap to nearest image
+- Active image title and event name shown in overlay
+- Only used on Gallery page as requested
