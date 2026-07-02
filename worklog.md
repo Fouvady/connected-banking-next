@@ -248,3 +248,36 @@ Stage Summary:
 - Desaturated-to-color hover effect adds luxury feel
 - Each card shows: large portrait photo, name, title, country
 - 8 speakers in responsive flex-wrap layout
+
+---
+Task ID: 11
+Agent: Main
+Task: Integrate MagicRings component into Statistics ("By The Numbers") section
+
+Work Log:
+- Installed three@0.185.1 + @types/three@0.185.0
+- Created src/components/ui/MagicRings.tsx: Full TypeScript port of React Bits MagicRings
+  - WebGL2 fullscreen-quad shader (vertex + fragment) via Three.js
+  - Custom GLSL fragment shader with concentric ring rendering, angular cutaways, fade cycles
+  - Mouse-follow with smooth interpolation, hover scale, parallax per-ring, click burst
+  - Props ref synced via useEffect (React 19 compatible)
+  - ResizeObserver + window resize, proper cleanup
+- Created src/components/ui/MagicRings.css: Container full-width/height styles
+- Updated src/components/home/Statistics.tsx:
+  - MagicRings as absolute background layer (z-0, pointer-events-none)
+  - Colors: cyan (#06b6d4) → purple (#8b5cf6) matching CBS design system
+  - Opacity 0.35 + 1px blur for subtle ambient glow
+  - Radial vignette overlay focuses attention on center stats
+  - Stats grid elevated to z-10 for readability
+  - Dynamic import with ssr: false for WebGL
+- Verification:
+  - ESLint: 0 errors, 0 warnings
+  - Dev server: compiles cleanly
+  - Browser: Blue glowing ring animations confirmed in background, all 6 stats visible
+  - Zero console errors
+
+Stage Summary:
+- MagicRings WebGL shader effect integrated as ambient background in Statistics section
+- Cyan-to-purple ring pulses with mouse-follow parallax and hover scale
+- Subtle at 35% opacity with blur + radial vignette — doesn't overpower the stats
+- Only used in "Our Impact By The Numbers" section as requested

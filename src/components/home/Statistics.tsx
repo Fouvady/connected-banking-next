@@ -1,9 +1,15 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import dynamic from 'next/dynamic';
 import { stats } from '@/lib/data';
 import { useCountUp } from '@/hooks/use-animations';
 import { useScrollReveal } from '@/hooks/use-animations';
+
+const MagicRings = dynamic(
+  () => import('@/components/ui/MagicRings'),
+  { ssr: false }
+);
 
 function StatItem({ stat, index }: { stat: typeof stats[0]; index: number }) {
   const { count, ref } = useCountUp(stat.value, 2500);
@@ -32,10 +38,40 @@ export default function Statistics() {
   const { ref, isVisible } = useScrollReveal(0.1);
 
   return (
-    <section className="relative py-32 px-4" ref={ref}>
-      <div className="section-divider max-w-7xl mx-auto mb-32" />
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-950/5 to-transparent pointer-events-none" />
-      <div className="relative max-w-7xl mx-auto">
+    <section className="relative py-32 px-4 overflow-hidden" ref={ref}>
+      {/* MagicRings background effect */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <MagicRings
+          color="#06b6d4"
+          colorTwo="#8b5cf6"
+          ringCount={6}
+          speed={0.6}
+          attenuation={10}
+          lineThickness={2}
+          baseRadius={0.35}
+          radiusStep={0.1}
+          scaleRate={0.1}
+          opacity={0.35}
+          blur={1}
+          noiseAmount={0.05}
+          rotation={0}
+          ringGap={1.5}
+          fadeIn={0.7}
+          fadeOut={0.5}
+          followMouse={true}
+          mouseInfluence={0.12}
+          hoverScale={1.15}
+          parallax={0.04}
+          clickBurst={false}
+        />
+      </div>
+
+      {/* Radial vignette overlay to focus the center */}
+      <div className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_30%,hsl(var(--background))_75%)]" />
+
+      <div className="section-divider max-w-7xl mx-auto mb-32 relative z-10" />
+
+      <div className="relative z-10 max-w-5xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={isVisible ? { opacity: 1, y: 0 } : {}}
