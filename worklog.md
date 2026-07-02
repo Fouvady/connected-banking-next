@@ -215,3 +215,36 @@ Stage Summary:
 - 21 arc connections between 8 CBS regions (Cairo, Nairobi, Addis Ababa, Accra, Johannesburg, Muscat, Riyadh, Istanbul)
 - Smooth auto-rotation centered on Africa/Middle East (initialPosition: lat 20, lng 30)
 - Dark navy globe with cyan/blue accent styling matching site design system
+
+---
+Task ID: 10
+Agent: Main
+Task: Featured Speakers — Comet Card (3D tilt) implementation
+
+Work Log:
+- Created src/components/ui/comet-card.tsx: Perspective 3D tilt card component
+  - Mouse-tracking rotation (max ±15deg) with rAF-throttled updates
+  - Radial gradient glare overlay following mouse position
+  - Smooth exit animation (600ms cubic-bezier spring-back)
+  - 1200px perspective for natural depth
+  - transformStyle: preserve-3d for child 3D transforms
+- Rewrote src/components/home/FeaturedSpeakers.tsx:
+  - 8 featured speakers displayed as CometCards
+  - Dark card (#141414) with subtle border, rounded-[16px]
+  - Portrait aspect-[3/4] speaker photos with deep box-shadow
+  - saturate-0 by default, hover:saturate-100 color reveal (700ms transition)
+  - Bottom info bar: speaker name + title (left), country code (right, mono, muted)
+  - Card sizes: w-72 sm:w-80 matching Perplexity Comet proportions
+  - flex-wrap centered layout with responsive gaps
+  - Staggered scroll-reveal entrance animation (120ms per card)
+- Verification:
+  - ESLint: 0 errors
+  - Dev server: compiles cleanly, no runtime errors
+  - Browser: 3 cards visible in 1280px viewport, dark bg + portrait photos + info bar confirmed
+  - 3D tilt effect requires real browser with mouse (headless can't hover)
+
+Stage Summary:
+- Featured Speakers now uses premium 3D CometCards matching Perplexity's design language
+- Desaturated-to-color hover effect adds luxury feel
+- Each card shows: large portrait photo, name, title, country
+- 8 speakers in responsive flex-wrap layout

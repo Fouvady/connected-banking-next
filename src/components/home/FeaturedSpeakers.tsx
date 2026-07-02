@@ -1,10 +1,10 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Linkedin, Twitter, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import { speakers } from '@/lib/data';
 import { useScrollReveal } from '@/hooks/use-animations';
+import { CometCard } from '@/components/ui/comet-card';
 
 const featuredSpeakers = speakers.filter((s) => s.featured);
 
@@ -32,49 +32,54 @@ export default function FeaturedSpeakers() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="flex flex-wrap justify-center gap-6 md:gap-8 lg:gap-10">
           {featuredSpeakers.map((speaker, i) => (
             <motion.div
               key={speaker.id}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 40 }}
               animate={isVisible ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: i * 0.1 }}
-              whileHover={{ y: -8 }}
-              className="group glass rounded-2xl p-6 text-center relative overflow-hidden"
+              transition={{ duration: 0.7, delay: i * 0.12 }}
             >
-              <div className="relative w-24 h-24 mx-auto mb-5">
-                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-blue-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl scale-125" />
-                <div className="relative w-24 h-24 rounded-full overflow-hidden border-2 border-foreground/10 group-hover:border-blue-400/30 transition-colors duration-500">
-                  <Image
-                    src={speaker.photo}
-                    alt={speaker.name}
-                    fill
-                    className="object-cover"
-                    unoptimized
-                  />
+              <CometCard className="my-6 md:my-10">
+                <div
+                  className="flex w-72 sm:w-80 cursor-pointer flex-col items-stretch rounded-[16px] border border-foreground/[0.06] bg-[#141414] p-2 sm:p-2.5 saturate-0 hover:saturate-100 transition-[filter] duration-700"
+                  style={{
+                    transformStyle: 'preserve-3d',
+                  }}
+                >
+                  {/* Photo */}
+                  <div className="mx-1.5 sm:mx-2 flex-1">
+                    <div className="relative mt-1 sm:mt-2 aspect-[3/4] w-full">
+                      <Image
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full rounded-[12px] bg-[#0a0a0a] object-cover"
+                        alt={speaker.name}
+                        src={speaker.photo}
+                        fill
+                        unoptimized
+                        style={{
+                          boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Info bar */}
+                  <div className="mt-2 sm:mt-2.5 flex flex-shrink-0 items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5">
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-foreground leading-tight">
+                        {speaker.name}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
+                        {speaker.title}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-muted-foreground/50 font-mono uppercase">
+                      {speaker.country}
+                    </span>
+                  </div>
                 </div>
-              </div>
-
-              <h3 className="text-lg font-medium text-foreground mb-1">{speaker.name}</h3>
-              <p className="text-sm text-muted-foreground mb-1">{speaker.title}</p>
-              <p className="text-sm text-blue-400/70 mb-2">{speaker.company}</p>
-              <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground mb-4">
-                <MapPin className="w-3 h-3" />
-                <span>{speaker.country}</span>
-              </div>
-
-              <div className="flex justify-center gap-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500">
-                {speaker.social.linkedin && (
-                  <a href={speaker.social.linkedin} className="w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-foreground/10 transition-colors">
-                    <Linkedin className="w-3.5 h-3.5 text-muted-foreground" />
-                  </a>
-                )}
-                {speaker.social.twitter && (
-                  <a href={speaker.social.twitter} className="w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-foreground/10 transition-colors">
-                    <Twitter className="w-3.5 h-3.5 text-muted-foreground" />
-                  </a>
-                )}
-              </div>
+              </CometCard>
             </motion.div>
           ))}
         </div>
