@@ -5,10 +5,12 @@ import { ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useNavigation } from '@/store/navigation';
 import { ContainerScroll } from '@/components/ui/container-scroll-animation';
 import { LampContainer } from '@/components/ui/lamp-container';
-import { ShaderAnimation } from '@/components/ui/shader-animation';
+
+const LineWaves = dynamic(() => import('@/components/ui/LineWaves'), { ssr: false });
 
 export default function Hero() {
   const navigate = useNavigation((s) => s.navigate);
@@ -164,9 +166,23 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      {/* ── Part 3: Shader Lines Background ── */}
+      {/* ── Part 3: LineWaves Background ── */}
       <div className="relative h-[600px] md:h-[800px] overflow-hidden bg-black">
-        <ShaderAnimation />
+        <LineWaves
+          speed={0.3}
+          innerLineCount={32}
+          outerLineCount={36}
+          warpIntensity={1.0}
+          rotation={-45}
+          edgeFadeWidth={0.0}
+          colorCycleSpeed={1.0}
+          brightness={0.2}
+          color1="#003bff"
+          color2="#06B6D4"
+          color3="#e6e1eb"
+          enableMouseInteraction={true}
+          mouseInfluence={2.0}
+        />
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6">
           <motion.p
             initial={{ opacity: 0, y: 30 }}

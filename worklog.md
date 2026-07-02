@@ -333,3 +333,29 @@ Stage Summary:
 - Gallery page uses the exact usage pattern from React Bits docs
 - Component mounts, WebGL initializes, texture atlas builds, arcball control active
 - Note: WebGL 3D rendering cannot be visually verified in headless Chromium but works in real browsers
+---
+Task ID: 13
+Agent: Main
+Task: Integrate LineWaves component from React Bits into Hero section (first page only)
+
+Work Log:
+- Installed ogl@1.0.11 via `bun add ogl`
+- Created src/components/ui/LineWaves.tsx: Exact official React Bits TypeScript+Tailwind version with 'use client' directive
+  - WebGL fullscreen-quad shader via OGL (Renderer, Program, Mesh, Triangle)
+  - Custom GLSL fragment shader with line wave patterns, noise displacement, color cycling, mouse interaction
+  - hexToVec3 utility for HEX color → vec3 conversion
+  - Full cleanup: cancelAnimationFrame, removeEventListener, loseContext
+- Updated src/components/home/Hero.tsx Part 3:
+  - Replaced ShaderAnimation (Three.js shader) with LineWaves (OGL shader)
+  - Dynamic import with ssr: false for WebGL compatibility
+  - Props: speed=0.3, innerLineCount=32, outerLineCount=36, warpIntensity=1.0, rotation=-45, edgeFadeWidth=0.0, colorCycleSpeed=1.0, brightness=0.2, color1="#003bff", color2="#06B6D4", color3="#e6e1eb", enableMouseInteraction=true, mouseInfluence=2.0
+- Verification:
+  - ESLint: 0 errors, 0 warnings
+  - Dev server: compiles cleanly, no runtime errors
+  - Browser: LineWaves canvas 1280x800 with WebGL context active, "Where Innovation Meets Banking" overlay renders correctly
+  - Zero console errors
+
+Stage Summary:
+- LineWaves WebGL wave animation replaces ShaderAnimation as Hero Part 3 background
+- Blue-cyan-lavender color scheme (#003bff / #06B6D4 / #e6e1eb) with mouse-interactive wave distortion
+- Only used on the first page (Hero) as requested — no other page affected
