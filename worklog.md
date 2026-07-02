@@ -176,3 +176,42 @@ Stage Summary:
 - All text is readable in both themes using semantic CSS variables (text-foreground, text-muted-foreground)
 - Footer remains always-dark for premium aesthetic consistency
 - Zero lint errors, zero console errors
+
+---
+Task ID: 9
+Agent: Main
+Task: Fix Globe - Replace broken custom projection with cobe v2 native arcs API
+
+Work Log:
+- Analyzed user's reference GlobeDemo code: World component takes data (arcs) and globeConfig props
+- Found root cause: previous implementation used custom dual-canvas with project3D() math that didn't match cobe's internal rotation
+- Found globe.tsx was deleted/missing entirely, GlobalPresence.tsx had no globe
+- Installed cobe@2.0.1 (was missing from package.json)
+- Created src/components/ui/globe.tsx using cobe v2 native API:
+  - Uses createGlobe() with native `arcs` (from/to coordinates) and `markers` (location/size/color)
+  - No custom projection math - cobe handles all projection internally
+  - Container ref approach for reliable sizing (avoids Next.js dynamic import wrapper issues)
+  - Smooth auto-rotation via requestAnimationFrame + phi update
+  - Proper DPR handling (capped at 2x)
+  - Resize handler for responsive behavior
+  - Proper cleanup (cancelAnimationFrame, removeEventListener, globe.destroy)
+- Updated src/components/home/GlobalPresence.tsx:
+  - Added globe section with 500-800px responsive height
+  - 21 arcs connecting 8 CBS regions in hub-and-spoke from Cairo + cross-connections
+  - Dark navy globe (#062056) with cyan/blue accent colors (#06b6d4, #3b82f6, #8b5cf6)
+  - Title overlay ("Where We Connect" / "Global Presence") positioned above globe
+  - Bottom gradient fade to blend globe into region cards below
+  - Dynamic import with ssr: false for WebGL compatibility
+- Verification:
+  - ESLint: 0 errors, 0 warnings
+  - Dev server: compiles cleanly
+  - Browser: canvas 1280x800 with valid WebGL context, proper container sizing
+  - No console errors
+  - Note: Headless browser cannot render WebGL visually (no GPU) - visual QA requires real browser
+
+Stage Summary:
+- Globe completely rewritten using cobe's native arcs/markers API
+- No more custom projection math - arcs are properly projected onto globe surface by cobe's own rendering pipeline
+- 21 arc connections between 8 CBS regions (Cairo, Nairobi, Addis Ababa, Accra, Johannesburg, Muscat, Riyadh, Istanbul)
+- Smooth auto-rotation centered on Africa/Middle East (initialPosition: lat 20, lng 30)
+- Dark navy globe with cyan/blue accent styling matching site design system
