@@ -44,15 +44,15 @@ export default function Statistics() {
         <MagicRings
           color="#c19fe1"
           colorTwo="#719fe7"
-          ringCount={10}
-          speed={1.4}
+          ringCount={6}
+          speed={1.0}
           attenuation={10}
           lineThickness={2}
           baseRadius={0.35}
           radiusStep={0.1}
           scaleRate={0.1}
-          opacity={0.35}
-          blur={1}
+          opacity={0.3}
+          blur={0}
           noiseAmount={0.1}
           rotation={0}
           ringGap={1.5}

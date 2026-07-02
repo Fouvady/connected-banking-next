@@ -42,9 +42,14 @@ const FloatingCardGallery = ({
       setMousePosition({ x, y });
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    const currentRef = containerRef.current;
+    if (currentRef) {
+      currentRef.addEventListener('mousemove', handleMouseMove);
+    }
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
+      if (currentRef) {
+        currentRef.removeEventListener('mousemove', handleMouseMove);
+      }
     };
   }, []);
 
@@ -69,7 +74,7 @@ const FloatingCardGallery = ({
     >
       {/* Ambient background particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {Array.from({ length: 20 }).map((_, i) => (
+        {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
             className="absolute rounded-full bg-white opacity-10"
@@ -90,6 +95,7 @@ const FloatingCardGallery = ({
         style={{
           transform: `rotateX(${-mousePosition.y}deg) rotateY(${mousePosition.x}deg)`,
           transformStyle: 'preserve-3d',
+          willChange: 'transform',
         }}
       >
         {displayCards.map((card, index) => (

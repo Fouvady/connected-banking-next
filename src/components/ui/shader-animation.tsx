@@ -137,10 +137,19 @@ export function ShaderAnimation() {
     onResize();
     window.addEventListener("resize", onResize);
 
+    // Pause animation when off-screen
+    let isVisible = true;
+    const observer = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting; },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
+
     // Animation loop
     const animate = () => {
       if (!mountedRef.current) return;
       animationIdRef.current = requestAnimationFrame(animate);
+      if (!isVisible) return;
       time += 0.05;
       gl!.uniform1f(uTime!, time);
       gl!.clear(gl!.COLOR_BUFFER_BIT);
@@ -156,6 +165,7 @@ export function ShaderAnimation() {
         cancelAnimationFrame(animationIdRef.current);
         animationIdRef.current = null;
       }
+      observer.disconnect();
       window.removeEventListener("resize", onResize);
       gl!.deleteProgram(program);
       gl!.deleteShader(vertShader);

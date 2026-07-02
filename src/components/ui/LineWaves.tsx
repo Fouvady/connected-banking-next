@@ -149,8 +149,8 @@ void main() {
 
 export default function LineWaves({
   speed = 0.3,
-  innerLineCount = 32.0,
-  outerLineCount = 36.0,
+  innerLineCount = 24.0,
+  outerLineCount = 28.0,
   warpIntensity = 1.0,
   rotation = -45,
   edgeFadeWidth = 0.0,
@@ -236,10 +236,19 @@ export default function LineWaves({
       gl.canvas.addEventListener('mouseleave', handleMouseLeave);
     }
 
+    // Pause animation when off-screen
+    let isVisible = true;
+    const observer = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting; },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
+
     let animationFrameId: number;
 
     function update(time: number) {
       animationFrameId = requestAnimationFrame(update);
+      if (!isVisible) return;
       program.uniforms.uTime.value = time * 0.001;
 
       if (enableMouseInteraction) {
@@ -258,6 +267,7 @@ export default function LineWaves({
 
     return () => {
       cancelAnimationFrame(animationFrameId);
+      observer.disconnect();
       window.removeEventListener('resize', resize);
       if (enableMouseInteraction) {
         gl.canvas.removeEventListener('mousemove', handleMouseMove);

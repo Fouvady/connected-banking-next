@@ -516,3 +516,36 @@ Stage Summary:
 - Old masonry grid completely removed from home page
 - Both home gallery and dedicated Gallery page verified working
 
+
+---
+Task ID: performance-optimization
+Agent: Main + 3 Subagents
+Task: Optimize entire website for smooth 90-120fps performance
+
+Work Log:
+- Audited all components: 5 WebGL rAF loops, noise overlay, animated gradient, glass blur, floating particles
+- globals.css optimizations (frontend-styling-expert agent):
+  - Removed .noise-overlay::before SVG feTurbulence filter (fixed-position full-viewport composited every frame)
+  - Simplified dark .animated-gradient from 400% animated to static gradient
+  - Reduced .glass backdrop-filter blur from 20px to 8px, .glass-strong from 40px to 12px
+  - Added will-change: transform to .animate-marquee
+  - Added @media (prefers-reduced-motion: reduce) block
+- WebGL IntersectionObserver pause (general-purpose agent):
+  - LineWaves.tsx: Added IO, reduced innerLineCount 32→24, outerLineCount 36→28
+  - MagicRings.tsx: Added IO, skips render when off-screen
+  - shader-animation.tsx: Added IO, skips time+draw when off-screen
+  - globe.tsx: Added IO, reduced mapSamples 16000→6000, mapBrightness 1.8→1.2
+- FloatingCardGallery optimizations (general-purpose agent):
+  - Scoped mousemove from window to container element
+  - Reduced CSS particles from 20 to 6
+  - Added will-change: transform to 3D grid container
+- Statistics.tsx: Reduced MagicRings ringCount 10→6, speed 1.4→1.0, removed blur
+- Hero.tsx: Reduced LineWaves innerLineCount 32→24, outerLineCount 36→28
+- Verification: lint clean, compiled ~65ms, zero console errors on home + gallery pages, full scroll stress test passed, VLM confirms visual quality maintained
+
+Stage Summary:
+- 4 WebGL components now pause rendering when scrolled off-screen (biggest perf win)
+- SVG noise overlay eliminated (second biggest win)
+- GPU compositing reduced: lower blur, fewer particles, static gradient, fewer globe samples
+- All optimizations verified: zero errors, visual quality confirmed by VLM
+

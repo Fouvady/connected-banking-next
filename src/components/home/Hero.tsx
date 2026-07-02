@@ -21,8 +21,8 @@ export default function Hero() {
         <div className="absolute inset-0 z-0">
           <LineWaves
             speed={0.3}
-            innerLineCount={32}
-            outerLineCount={36}
+            innerLineCount={24}
+            outerLineCount={28}
             warpIntensity={1.0}
             rotation={-45}
             edgeFadeWidth={0.0}

@@ -124,8 +124,8 @@ export function World({ data, globeConfig: config = {} }: WorldProps) {
       devicePixelRatio: dpr,
       phi: phiRef.current,
       theta: theta,
-      mapSamples: 16000,
-      mapBrightness: 1.8,
+      mapSamples: 6000,
+      mapBrightness: 1.2,
       baseColor: globeColorRgb,
       markerColor: ambientRgb,
       glowColor: [0.15, 0.35, 0.65],
@@ -147,12 +147,22 @@ export function World({ data, globeConfig: config = {} }: WorldProps) {
     const autoRotate = config.autoRotate !== false;
     const speed = config.autoRotateSpeed || 0.5;
 
+    // Pause animation when off-screen
+    let isVisible = true;
+    const container = containerRef.current;
+    const observer = new IntersectionObserver(
+      ([entry]) => { isVisible = entry.isIntersecting; },
+      { threshold: 0.05 }
+    );
+    if (container) observer.observe(container);
+
     const animate = () => {
+      frameId = requestAnimationFrame(animate);
+      if (!isVisible) return;
       if (autoRotate) {
         phiRef.current += speed * 0.002;
         globe.update({ phi: phiRef.current });
       }
-      frameId = requestAnimationFrame(animate);
     };
     frameId = requestAnimationFrame(animate);
 
@@ -174,6 +184,7 @@ export function World({ data, globeConfig: config = {} }: WorldProps) {
 
     return () => {
       cancelAnimationFrame(frameId);
+      observer.disconnect();
       window.removeEventListener('resize', onResize);
       globe.destroy();
       globeRef.current = null;
