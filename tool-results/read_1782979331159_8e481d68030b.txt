@@ -1,0 +1,1068 @@
+     1→     1→'use client';
+     2→     2→
+     3→     3→import { useEffect, useRef, useState } from 'react';
+     4→     4→import { mat4, quat, vec2, vec3 } from 'gl-matrix';
+     5→     5→
+     6→     6→// --- Types ---
+     7→     7→
+     8→     8→interface InfiniteMenuItem {
+     9→     9→  image: string;
+    10→    10→  link?: string;
+    11→    11→  title?: string;
+    12→    12→  description?: string;
+    13→    13→}
+    14→    14→
+    15→    15→interface InfiniteMenuProps {
+    16→    16→  items?: InfiniteMenuItem[];
+    17→    17→  scale?: number;
+    18→    18→}
+    19→    19→
+    20→    20→interface GeometryData {
+    21→    21→  vertices: Float32Array;
+    22→    22→  indices: Uint16Array;
+    23→    23→  normals: Float32Array;
+    24→    24→  uvs: Float32Array;
+    25→    25→}
+    26→    26→
+    27→    27→// --- Shaders ---
+    28→    28→
+    29→    29→const discVertShaderSource = `#version 300 es
+    30→    30→
+    31→    31→uniform mat4 uWorldMatrix;
+    32→    32→uniform mat4 uViewMatrix;
+    33→    33→uniform mat4 uProjectionMatrix;
+    34→    34→uniform vec3 uCameraPosition;
+    35→    35→uniform vec4 uRotationAxisVelocity;
+    36→    36→
+    37→    37→in vec3 aModelPosition;
+    38→    38→in vec3 aModelNormal;
+    39→    39→in vec2 aModelUvs;
+    40→    40→in mat4 aInstanceMatrix;
+    41→    41→
+    42→    42→out vec2 vUvs;
+    43→    43→out float vAlpha;
+    44→    44→flat out int vInstanceId;
+    45→    45→
+    46→    46→#define PI 3.141593
+    47→    47→
+    48→    48→void main() {
+    49→    49→    vec4 worldPosition = uWorldMatrix * aInstanceMatrix * vec4(aModelPosition, 1.);
+    50→    50→
+    51→    51→    vec3 centerPos = (uWorldMatrix * aInstanceMatrix * vec4(0., 0., 0., 1.)).xyz;
+    52→    52→    float radius = length(centerPos.xyz);
+    53→    53→
+    54→    54→    if (gl_VertexID > 0) {
+    55→    55→        vec3 rotationAxis = uRotationAxisVelocity.xyz;
+    56→    56→        float rotationVelocity = min(.15, uRotationAxisVelocity.w * 15.);
+    57→    57→        vec3 stretchDir = normalize(cross(centerPos, rotationAxis));
+    58→    58→        vec3 relativeVertexPos = normalize(worldPosition.xyz - centerPos);
+    59→    59→        float strength = dot(stretchDir, relativeVertexPos);
+    60→    60→        float invAbsStrength = min(0., abs(strength) - 1.);
+    61→    61→        strength = rotationVelocity * sign(strength) * abs(invAbsStrength * invAbsStrength * invAbsStrength + 1.);
+    62→    62→        worldPosition.xyz += stretchDir * strength;
+    63→    63→    }
+    64→    64→
+    65→    65→    worldPosition.xyz = radius * normalize(worldPosition.xyz);
+    66→    66→
+    67→    67→    gl_Position = uProjectionMatrix * uViewMatrix * worldPosition;
+    68→    68→
+    69→    69→    vAlpha = smoothstep(0.5, 1., normalize(worldPosition.xyz).z) * .9 + .1;
+    70→    70→    vUvs = aModelUvs;
+    71→    71→    vInstanceId = gl_InstanceID;
+    72→    72→}
+    73→    73→`;
+    74→    74→
+    75→    75→const discFragShaderSource = `#version 300 es
+    76→    76→precision highp float;
+    77→    77→
+    78→    78→uniform sampler2D uTex;
+    79→    79→uniform int uItemCount;
+    80→    80→uniform int uAtlasSize;
+    81→    81→
+    82→    82→out vec4 outColor;
+    83→    83→
+    84→    84→in vec2 vUvs;
+    85→    85→in float vAlpha;
+    86→    86→flat in int vInstanceId;
+    87→    87→
+    88→    88→void main() {
+    89→    89→    int itemIndex = vInstanceId % uItemCount;
+    90→    90→    int cellsPerRow = uAtlasSize;
+    91→    91→    int cellX = itemIndex % cellsPerRow;
+    92→    92→    int cellY = itemIndex / cellsPerRow;
+    93→    93→    vec2 cellSize = vec2(1.0) / vec2(float(cellsPerRow));
+    94→    94→    vec2 cellOffset = vec2(float(cellX), float(cellY)) * cellSize;
+    95→    95→
+    96→    96→    ivec2 texSize = textureSize(uTex, 0);
+    97→    97→    float imageAspect = float(texSize.x) / float(texSize.y);
+    98→    98→    float containerAspect = 1.0;
+    99→    99→
+   100→   100→    float scale = max(imageAspect / containerAspect,
+   101→   101→                     containerAspect / imageAspect);
+   102→   102→
+   103→   103→    vec2 st = vec2(vUvs.x, 1.0 - vUvs.y);
+   104→   104→    st = (st - 0.5) * scale + 0.5;
+   105→   105→
+   106→   106→    st = clamp(st, 0.0, 1.0);
+   107→   107→
+   108→   108→    st = st * cellSize + cellOffset;
+   109→   109→
+   110→   110→    outColor = texture(uTex, st);
+   111→   111→    outColor.a *= vAlpha;
+   112→   112→}
+   113→   113→`;
+   114→   114→
+   115→   115→// --- Geometry classes ---
+   116→   116→
+   117→   117→class Face {
+   118→   118→  a: number;
+   119→   119→  b: number;
+   120→   120→  c: number;
+   121→   121→
+   122→   122→  constructor(a: number, b: number, c: number) {
+   123→   123→    this.a = a;
+   124→   124→    this.b = b;
+   125→   125→    this.c = c;
+   126→   126→  }
+   127→   127→}
+   128→   128→
+   129→   129→class Vertex {
+   130→   130→  position: vec3;
+   131→   131→  normal: vec3;
+   132→   132→  uv: vec2;
+   133→   133→
+   134→   134→  constructor(x: number, y: number, z: number) {
+   135→   135→    this.position = vec3.fromValues(x, y, z);
+   136→   136→    this.normal = vec3.create();
+   137→   137→    this.uv = vec2.create();
+   138→   138→  }
+   139→   139→}
+   140→   140→
+   141→   141→class Geometry {
+   142→   142→  vertices: Vertex[] = [];
+   143→   143→  faces: Face[] = [];
+   144→   144→
+   145→   145→  constructor() {}
+   146→   146→
+   147→   147→  addVertex(...args: number[]): this {
+   148→   148→    for (let i = 0; i < args.length; i += 3) {
+   149→   149→      this.vertices.push(new Vertex(args[i], args[i + 1], args[i + 2]));
+   150→   150→    }
+   151→   151→    return this;
+   152→   152→  }
+   153→   153→
+   154→   154→  addFace(...args: number[]): this {
+   155→   155→    for (let i = 0; i < args.length; i += 3) {
+   156→   156→      this.faces.push(new Face(args[i], args[i + 1], args[i + 2]));
+   157→   157→    }
+   158→   158→    return this;
+   159→   159→  }
+   160→   160→
+   161→   161→  get lastVertex(): Vertex {
+   162→   162→    return this.vertices[this.vertices.length - 1];
+   163→   163→  }
+   164→   164→
+   165→   165→  subdivide(divisions: number = 1): this {
+   166→   166→    const midPointCache: Record<string, number> = {};
+   167→   167→    let f: Face[] = this.faces;
+   168→   168→
+   169→   169→    for (let div = 0; div < divisions; ++div) {
+   170→   170→      const newFaces: Face[] = new Array(f.length * 4);
+   171→   171→
+   172→   172→      f.forEach((face, ndx) => {
+   173→   173→        const mAB = this.getMidPoint(face.a, face.b, midPointCache);
+   174→   174→        const mBC = this.getMidPoint(face.b, face.c, midPointCache);
+   175→   175→        const mCA = this.getMidPoint(face.c, face.a, midPointCache);
+   176→   176→
+   177→   177→        const i = ndx * 4;
+   178→   178→        newFaces[i + 0] = new Face(face.a, mAB, mCA);
+   179→   179→        newFaces[i + 1] = new Face(face.b, mBC, mAB);
+   180→   180→        newFaces[i + 2] = new Face(face.c, mCA, mBC);
+   181→   181→        newFaces[i + 3] = new Face(mAB, mBC, mCA);
+   182→   182→      });
+   183→   183→
+   184→   184→      f = newFaces;
+   185→   185→    }
+   186→   186→
+   187→   187→    this.faces = f;
+   188→   188→    return this;
+   189→   189→  }
+   190→   190→
+   191→   191→  spherize(radius: number = 1): this {
+   192→   192→    this.vertices.forEach(vertex => {
+   193→   193→      vec3.normalize(vertex.normal, vertex.position);
+   194→   194→      vec3.scale(vertex.position, vertex.normal, radius);
+   195→   195→    });
+   196→   196→    return this;
+   197→   197→  }
+   198→   198→
+   199→   199→  get data(): GeometryData {
+   200→   200→    return {
+   201→   201→      vertices: this.vertexData,
+   202→   202→      indices: this.indexData,
+   203→   203→      normals: this.normalData,
+   204→   204→      uvs: this.uvData
+   205→   205→    };
+   206→   206→  }
+   207→   207→
+   208→   208→  get vertexData(): Float32Array {
+   209→   209→    return new Float32Array(this.vertices.flatMap(v => Array.from(v.position)));
+   210→   210→  }
+   211→   211→
+   212→   212→  get normalData(): Float32Array {
+   213→   213→    return new Float32Array(this.vertices.flatMap(v => Array.from(v.normal)));
+   214→   214→  }
+   215→   215→
+   216→   216→  get uvData(): Float32Array {
+   217→   217→    return new Float32Array(this.vertices.flatMap(v => Array.from(v.uv)));
+   218→   218→  }
+   219→   219→
+   220→   220→  get indexData(): Uint16Array {
+   221→   221→    return new Uint16Array(this.faces.flatMap(f => [f.a, f.b, f.c]));
+   222→   222→  }
+   223→   223→
+   224→   224→  getMidPoint(ndxA: number, ndxB: number, cache: Record<string, number>): number {
+   225→   225→    const cacheKey = ndxA < ndxB ? `k_${ndxB}_${ndxA}` : `k_${ndxA}_${ndxB}`;
+   226→   226→    if (Object.prototype.hasOwnProperty.call(cache, cacheKey)) {
+   227→   227→      return cache[cacheKey];
+   228→   228→    }
+   229→   229→    const a = this.vertices[ndxA].position;
+   230→   230→    const b = this.vertices[ndxB].position;
+   231→   231→    const ndx = this.vertices.length;
+   232→   232→    cache[cacheKey] = ndx;
+   233→   233→    this.addVertex((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, (a[2] + b[2]) * 0.5);
+   234→   234→    return ndx;
+   235→   235→  }
+   236→   236→}
+   237→   237→
+   238→   238→class IcosahedronGeometry extends Geometry {
+   239→   239→  constructor() {
+   240→   240→    super();
+   241→   241→    const t = Math.sqrt(5) * 0.5 + 0.5;
+   242→   242→    this.addVertex(
+   243→   243→      -1, t, 0,  1, t, 0,  -1, -t, 0,  1, -t, 0,
+   244→   244→      0, -1, t,  0, 1, t,  0, -1, -t,  0, 1, -t,
+   245→   245→      t, 0, -1,  t, 0, 1,  -t, 0, -1,  -t, 0, 1
+   246→   246→    ).addFace(
+   247→   247→      0,11,5,  0,5,1,  0,1,7,  0,7,10,  0,10,11,
+   248→   248→      1,5,9,  5,11,4,  11,10,2,  10,7,6,  7,1,8,
+   249→   249→      3,9,4,  3,4,2,  3,2,6,  3,6,8,  3,8,9,
+   250→   250→      4,9,5,  2,4,11,  6,2,10,  8,6,7,  9,8,1
+   251→   251→    );
+   252→   252→  }
+   253→   253→}
+   254→   254→
+   255→   255→class DiscGeometry extends Geometry {
+   256→   256→  constructor(steps: number = 4, radius: number = 1) {
+   257→   257→    super();
+   258→   258→    steps = Math.max(4, steps);
+   259→   259→
+   260→   260→    const alpha = (2 * Math.PI) / steps;
+   261→   261→
+   262→   262→    this.addVertex(0, 0, 0);
+   263→   263→    this.lastVertex.uv[0] = 0.5;
+   264→   264→    this.lastVertex.uv[1] = 0.5;
+   265→   265→
+   266→   266→    for (let i = 0; i < steps; ++i) {
+   267→   267→      const x = Math.cos(alpha * i);
+   268→   268→      const y = Math.sin(alpha * i);
+   269→   269→      this.addVertex(radius * x, radius * y, 0);
+   270→   270→      this.lastVertex.uv[0] = x * 0.5 + 0.5;
+   271→   271→      this.lastVertex.uv[1] = y * 0.5 + 0.5;
+   272→   272→
+   273→   273→      if (i > 0) {
+   274→   274→        this.addFace(0, i, i + 1);
+   275→   275→      }
+   276→   276→    }
+   277→   277→    this.addFace(0, steps, 1);
+   278→   278→  }
+   279→   279→}
+   280→   280→
+   281→   281→// --- GL helpers ---
+   282→   282→
+   283→   283→function createShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
+   284→   284→  const shader = gl.createShader(type);
+   285→   285→  gl.shaderSource(shader!, source);
+   286→   286→  gl.compileShader(shader!);
+   287→   287→  const success = gl.getShaderParameter(shader!, gl.COMPILE_STATUS);
+   288→   288→
+   289→   289→  if (success) {
+   290→   290→    return shader;
+   291→   291→  }
+   292→   292→
+   293→   293→  console.error(gl.getShaderInfoLog(shader!));
+   294→   294→  gl.deleteShader(shader!);
+   295→   295→  return null;
+   296→   296→}
+   297→   297→
+   298→   298→function createProgram(
+   299→   299→  gl: WebGL2RenderingContext,
+   300→   300→  shaderSources: [string, string],
+   301→   301→  transformFeedbackVaryings: string[] | null,
+   302→   302→  attribLocations: Record<string, number> | null
+   303→   303→): WebGLProgram | null {
+   304→   304→  const program = gl.createProgram()!;
+   305→   305→
+   306→   306→  [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].forEach((type, ndx) => {
+   307→   307→    const shader = createShader(gl, type, shaderSources[ndx]);
+   308→   308→    if (shader) gl.attachShader(program, shader);
+   309→   309→  });
+   310→   310→
+   311→   311→  if (transformFeedbackVaryings) {
+   312→   312→    gl.transformFeedbackVaryings(program, transformFeedbackVaryings, gl.SEPARATE_ATTRIBS);
+   313→   313→  }
+   314→   314→
+   315→   315→  if (attribLocations) {
+   316→   316→    for (const attrib in attribLocations) {
+   317→   317→      gl.bindAttribLocation(program, attribLocations[attrib], attrib);
+   318→   318→    }
+   319→   319→  }
+   320→   320→
+   321→   321→  gl.linkProgram(program);
+   322→   322→  const success = gl.getProgramParameter(program, gl.LINK_STATUS);
+   323→   323→
+   324→   324→  if (success) {
+   325→   325→    return program;
+   326→   326→  }
+   327→   327→
+   328→   328→  console.error(gl.getProgramInfoLog(program));
+   329→   329→  gl.deleteProgram(program);
+   330→   330→  return null;
+   331→   331→}
+   332→   332→
+   333→   333→function makeVertexArray(
+   334→   334→  gl: WebGL2RenderingContext,
+   335→   335→  bufLocNumElmPairs: [WebGLBuffer, number, number][],
+   336→   336→  indices: Uint16Array
+   337→   337→): WebGLVertexArrayObject | null {
+   338→   338→  const va = gl.createVertexArray();
+   339→   339→  gl.bindVertexArray(va);
+   340→   340→
+   341→   341→  for (const [buffer, loc, numElem] of bufLocNumElmPairs) {
+   342→   342→    if (loc === -1) continue;
+   343→   343→    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+   344→   344→    gl.enableVertexAttribArray(loc);
+   345→   345→    gl.vertexAttribPointer(loc, numElem, gl.FLOAT, false, 0, 0);
+   346→   346→  }
+   347→   347→
+   348→   348→  if (indices) {
+   349→   349→    const indexBuffer = gl.createBuffer();
+   350→   350→    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+   351→   351→    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+   352→   352→  }
+   353→   353→
+   354→   354→  gl.bindVertexArray(null);
+   355→   355→  return va;
+   356→   356→}
+   357→   357→
+   358→   358→function resizeCanvasToDisplaySize(canvas: HTMLCanvasElement): boolean {
+   359→   359→  const dpr = Math.min(2, window.devicePixelRatio);
+   360→   360→  const displayWidth = Math.round(canvas.clientWidth * dpr);
+   361→   361→  const displayHeight = Math.round(canvas.clientHeight * dpr);
+   362→   362→  const needResize = canvas.width !== displayWidth || canvas.height !== displayHeight;
+   363→   363→  if (needResize) {
+   364→   364→    canvas.width = displayWidth;
+   365→   365→    canvas.height = displayHeight;
+   366→   366→  }
+   367→   367→  return needResize;
+   368→   368→}
+   369→   369→
+   370→   370→function makeBuffer(gl: WebGL2RenderingContext, sizeOrData: number | ArrayBufferView, usage: number): WebGLBuffer {
+   371→   371→  const buf = gl.createBuffer();
+   372→   372→  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+   373→   373→  gl.bufferData(gl.ARRAY_BUFFER, sizeOrData, usage);
+   374→   374→  gl.bindBuffer(gl.ARRAY_BUFFER, null);
+   375→   375→  return buf;
+   376→   376→}
+   377→   377→
+   378→   378→function createAndSetupTexture(
+   379→   379→  gl: WebGL2RenderingContext,
+   380→   380→  minFilter: number,
+   381→   381→  magFilter: number,
+   382→   382→  wrapS: number,
+   383→   383→  wrapT: number
+   384→   384→): WebGLTexture {
+   385→   385→  const texture = gl.createTexture();
+   386→   386→  gl.bindTexture(gl.TEXTURE_2D, texture);
+   387→   387→  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapS);
+   388→   388→  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrapT);
+   389→   389→  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, minFilter);
+   390→   390→  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, magFilter);
+   391→   391→  return texture;
+   392→   392→}
+   393→   393→
+   394→   394→// --- Arcball Control ---
+   395→   395→
+   396→   396→class ArcballControl {
+   397→   397→  isPointerDown: boolean = false;
+   398→   398→  orientation: quat = quat.create();
+   399→   399→  pointerRotation: quat = quat.create();
+   400→   400→  rotationVelocity: number = 0;
+   401→   401→  rotationAxis: vec3 = vec3.fromValues(1, 0, 0);
+   402→   402→  snapDirection: vec3 = vec3.fromValues(0, 0, -1);
+   403→   403→  snapTargetDirection: vec3 | undefined;
+   404→   404→  EPSILON: number = 0.1;
+   405→   405→  IDENTITY_QUAT: quat = quat.create();
+   406→   406→
+   407→   407→  canvas: HTMLCanvasElement;
+   408→   408→  updateCallback: (deltaTime: number) => void;
+   409→   409→  pointerPos: vec2;
+   410→   410→  previousPointerPos: vec2;
+   411→   411→  _rotationVelocity: number = 0;
+   412→   412→  _combinedQuat: quat = quat.create();
+   413→   413→
+   414→   414→  constructor(canvas: HTMLCanvasElement, updateCallback: (deltaTime: number) => void) {
+   415→   415→    this.canvas = canvas;
+   416→   416→    this.updateCallback = updateCallback || (() => null);
+   417→   417→    this.pointerPos = vec2.create();
+   418→   418→    this.previousPointerPos = vec2.create();
+   419→   419→    this._rotationVelocity = 0;
+   420→   420→    this._combinedQuat = quat.create();
+   421→   421→
+   422→   422→    canvas.addEventListener('pointerdown', e => {
+   423→   423→      vec2.set(this.pointerPos, e.clientX, e.clientY);
+   424→   424→      vec2.copy(this.previousPointerPos, this.pointerPos);
+   425→   425→      this.isPointerDown = true;
+   426→   426→    });
+   427→   427→    canvas.addEventListener('pointerup', () => {
+   428→   428→      this.isPointerDown = false;
+   429→   429→    });
+   430→   430→    canvas.addEventListener('pointerleave', () => {
+   431→   431→      this.isPointerDown = false;
+   432→   432→    });
+   433→   433→    canvas.addEventListener('pointermove', e => {
+   434→   434→      if (this.isPointerDown) {
+   435→   435→        vec2.set(this.pointerPos, e.clientX, e.clientY);
+   436→   436→      }
+   437→   437→    });
+   438→   438→
+   439→   439→    canvas.style.touchAction = 'none';
+   440→   440→  }
+   441→   441→
+   442→   442→  update(deltaTime: number, targetFrameDuration: number = 16): void {
+   443→   443→    const timeScale = deltaTime / targetFrameDuration + 0.00001;
+   444→   444→    let angleFactor = timeScale;
+   445→   445→    const snapRotation: quat = quat.create();
+   446→   446→
+   447→   447→    if (this.isPointerDown) {
+   448→   448→      const INTENSITY = 0.3 * timeScale;
+   449→   449→      const ANGLE_AMPLIFICATION = 5 / timeScale;
+   450→   450→
+   451→   451→      const midPointerPos = vec2.sub(vec2.create(), this.pointerPos, this.previousPointerPos);
+   452→   452→      vec2.scale(midPointerPos, midPointerPos, INTENSITY);
+   453→   453→
+   454→   454→      if (vec2.sqrLen(midPointerPos) > this.EPSILON) {
+   455→   455→        vec2.add(midPointerPos, this.previousPointerPos, midPointerPos);
+   456→   456→
+   457→   457→        const p = this.#project(midPointerPos);
+   458→   458→        const q = this.#project(this.previousPointerPos);
+   459→   459→        const a = vec3.normalize(vec3.create(), p);
+   460→   460→        const b = vec3.normalize(vec3.create(), q);
+   461→   461→
+   462→   462→        vec2.copy(this.previousPointerPos, midPointerPos);
+   463→   463→
+   464→   464→        angleFactor *= ANGLE_AMPLIFICATION;
+   465→   465→
+   466→   466→        this.quatFromVectors(a, b, this.pointerRotation, angleFactor);
+   467→   467→      } else {
+   468→   468→        quat.slerp(this.pointerRotation, this.pointerRotation, this.IDENTITY_QUAT, INTENSITY);
+   469→   469→      }
+   470→   470→    } else {
+   471→   471→      const INTENSITY = 0.1 * timeScale;
+   472→   472→      quat.slerp(this.pointerRotation, this.pointerRotation, this.IDENTITY_QUAT, INTENSITY);
+   473→   473→
+   474→   474→      if (this.snapTargetDirection) {
+   475→   475→        const SNAPPING_INTENSITY = 0.2;
+   476→   476→        const a = this.snapTargetDirection;
+   477→   477→        const b = this.snapDirection;
+   478→   478→        const sqrDist = vec3.squaredDistance(a, b);
+   479→   479→        const distanceFactor = Math.max(0.1, 1 - sqrDist * 10);
+   480→   480→        angleFactor *= SNAPPING_INTENSITY * distanceFactor;
+   481→   481→        this.quatFromVectors(a, b, snapRotation, angleFactor);
+   482→   482→      }
+   483→   483→    }
+   484→   484→
+   485→   485→    const combinedQuat = quat.multiply(quat.create(), snapRotation, this.pointerRotation);
+   486→   486→    this.orientation = quat.multiply(quat.create(), combinedQuat, this.orientation);
+   487→   487→    quat.normalize(this.orientation, this.orientation);
+   488→   488→
+   489→   489→    const RA_INTENSITY = 0.8 * timeScale;
+   490→   490→    quat.slerp(this._combinedQuat, this._combinedQuat, combinedQuat, RA_INTENSITY);
+   491→   491→    quat.normalize(this._combinedQuat, this._combinedQuat);
+   492→   492→
+   493→   493→    const rad = Math.acos(this._combinedQuat[3]) * 2.0;
+   494→   494→    const s = Math.sin(rad / 2.0);
+   495→   495→    let rv = 0;
+   496→   496→    if (s > 0.000001) {
+   497→   497→      rv = rad / (2 * Math.PI);
+   498→   498→      this.rotationAxis[0] = this._combinedQuat[0] / s;
+   499→   499→      this.rotationAxis[1] = this._combinedQuat[1] / s;
+   500→   500→      this.rotationAxis[2] = this._combinedQuat[2] / s;
+   501→   501→    }
+   502→   502→
+   503→   503→    const RV_INTENSITY = 0.5 * timeScale;
+   504→   504→    this._rotationVelocity += (rv - this._rotationVelocity) * RV_INTENSITY;
+   505→   505→    this.rotationVelocity = this._rotationVelocity / timeScale;
+   506→   506→
+   507→   507→    this.updateCallback(deltaTime);
+   508→   508→  }
+   509→   509→
+   510→   510→  quatFromVectors(a: vec3, b: vec3, out: quat, angleFactor: number = 1): { q: quat; axis: vec3; angle: number } {
+   511→   511→    const axis = vec3.cross(vec3.create(), a, b);
+   512→   512→    vec3.normalize(axis, axis);
+   513→   513→    const d = Math.max(-1, Math.min(1, vec3.dot(a, b)));
+   514→   514→    const angle = Math.acos(d) * angleFactor;
+   515→   515→    quat.setAxisAngle(out, axis, angle);
+   516→   516→    return { q: out, axis, angle };
+   517→   517→  }
+   518→   518→
+   519→   519→  #project(pos: vec2): vec3 {
+   520→   520→    const r = 2;
+   521→   521→    const w = this.canvas.clientWidth;
+   522→   522→    const h = this.canvas.clientHeight;
+   523→   523→    const s = Math.max(w, h) - 1;
+   524→   524→
+   525→   525→    const x = (2 * pos[0] - w - 1) / s;
+   526→   526→    const y = (2 * pos[1] - h - 1) / s;
+   527→   527→    let z = 0;
+   528→   528→    const xySq = x * x + y * y;
+   529→   529→    const rSq = r * r;
+   530→   530→
+   531→   531→    if (xySq <= rSq / 2.0) {
+   532→   532→      z = Math.sqrt(rSq - xySq);
+   533→   533→    } else {
+   534→   534→      z = rSq / Math.sqrt(xySq);
+   535→   535→    }
+   536→   536→    return vec3.fromValues(-x, y, z);
+   537→   537→  }
+   538→   538→}
+   539→   539→
+   540→   540→// --- InfiniteGridMenu ---
+   541→   541→
+   542→   542→class InfiniteGridMenu {
+   543→   543→  static readonly TARGET_FRAME_DURATION = 1000 / 60;
+   544→   544→  static readonly SPHERE_RADIUS = 2;
+   545→   545→
+   546→   546→  #time: number = 0;
+   547→   547→  #deltaTime: number = 0;
+   548→   548→  #deltaFrames: number = 0;
+   549→   549→  #frames: number = 0;
+   550→   550→
+   551→   551→  canvas: HTMLCanvasElement;
+   552→   552→  items: Readonly<InfiniteMenuItem[]>;
+   553→   553→  onActiveItemChange: (index: number) => void;
+   554→   554→  onMovementChange: (isMoving: boolean) => void;
+   555→   555→  scaleFactor: number;
+   556→   556→
+   557→   557→  gl!: WebGL2RenderingContext;
+   558→   558→  viewportSize!: vec2;
+   559→   559→  drawBufferSize!: vec2;
+   560→   560→  discProgram!: WebGLProgram;
+   561→   561→  discLocations!: Record<string, number | WebGLUniformLocation | null>;
+   562→   562→  discGeo!: DiscGeometry;
+   563→   563→  discBuffers!: GeometryData;
+   564→   564→  discVAO!: WebGLVertexArrayObject | null;
+   565→   565→  icoGeo!: IcosahedronGeometry;
+   566→   566→  instancePositions!: ReadonlyArray<vec3>;
+   567→   567→  DISC_INSTANCE_COUNT!: number;
+   568→   568→  discInstances!: {
+   569→   569→    matricesArray: Float32Array;
+   570→   570→    matrices: Float32Array[];
+   571→   571→    buffer: WebGLBuffer;
+   572→   572→  };
+   573→   573→  worldMatrix!: mat4;
+   574→   574→  tex!: WebGLTexture;
+   575→   575→  atlasSize!: number;
+   576→   576→  control!: ArcballControl;
+   577→   577→  smoothRotationVelocity: number = 0;
+   578→   578→
+   579→   579→  camera: {
+   580→   580→    matrix: mat4;
+   581→   581→    near: number;
+   582→   582→    far: number;
+   583→   583→    fov: number;
+   584→   584→    aspect: number;
+   585→   585→    position: vec3;
+   586→   586→    up: vec3;
+   587→   587→    matrices: {
+   588→   588→      view: mat4;
+   589→   589→      projection: mat4;
+   590→   590→      inversProjection: mat4;
+   591→   591→    };
+   592→   592→  } = {
+   593→   593→    matrix: mat4.create(),
+   594→   594→    near: 0.1,
+   595→   595→    far: 40,
+   596→   596→    fov: Math.PI / 4,
+   597→   597→    aspect: 1,
+   598→   598→    position: vec3.fromValues(0, 0, 3),
+   599→   599→    up: vec3.fromValues(0, 1, 0),
+   600→   600→    matrices: {
+   601→   601→      view: mat4.create(),
+   602→   602→      projection: mat4.create(),
+   603→   603→      inversProjection: mat4.create()
+   604→   604→    }
+   605→   605→  };
+   606→   606→
+   607→   607→  nearestVertexIndex: number | null = null;
+   608→   608→  movementActive: boolean = false;
+   609→   609→
+   610→   610→  constructor(
+   611→   611→    canvas: HTMLCanvasElement,
+   612→   612→    items: Readonly<InfiniteMenuItem[]>,
+   613→   613→    onActiveItemChange: (index: number) => void,
+   614→   614→    onMovementChange: (isMoving: boolean) => void,
+   615→   615→    onInit: ((sk: InfiniteGridMenu) => void) | null = null,
+   616→   616→    scale: number = 1.0
+   617→   617→  ) {
+   618→   618→    this.canvas = canvas;
+   619→   619→    this.items = items || [];
+   620→   620→    this.onActiveItemChange = onActiveItemChange || (() => {});
+   621→   621→    this.onMovementChange = onMovementChange || (() => {});
+   622→   622→    this.scaleFactor = scale;
+   623→   623→    this.camera.position[2] = 3 * scale;
+   624→   624→    this.#init(onInit);
+   625→   625→  }
+   626→   626→
+   627→   627→  resize(): void {
+   628→   628→    this.viewportSize = vec2.set(this.viewportSize || vec2.create(), this.canvas.clientWidth, this.canvas.clientHeight);
+   629→   629→
+   630→   630→    const gl = this.gl;
+   631→   631→    const needsResize = resizeCanvasToDisplaySize(gl.canvas as HTMLCanvasElement);
+   632→   632→    if (needsResize) {
+   633→   633→      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+   634→   634→    }
+   635→   635→
+   636→   636→    this.#updateProjectionMatrix(gl);
+   637→   637→  }
+   638→   638→
+   639→   639→  run(time: number = 0): void {
+   640→   640→    this.#deltaTime = Math.min(32, time - this.#time);
+   641→   641→    this.#time = time;
+   642→   642→    this.#deltaFrames = this.#deltaTime / InfiniteGridMenu.TARGET_FRAME_DURATION;
+   643→   643→    this.#frames += this.#deltaFrames;
+   644→   644→
+   645→   645→    this.#animate(this.#deltaTime);
+   646→   646→    this.#render();
+   647→   647→
+   648→   648→    requestAnimationFrame(t => this.run(t));
+   649→   649→  }
+   650→   650→
+   651→   651→  #init(onInit: ((sk: InfiniteGridMenu) => void) | null): void {
+   652→   652→    this.gl = this.canvas.getContext('webgl2', { antialias: true, alpha: false }) as WebGL2RenderingContext;
+   653→   653→    const gl = this.gl;
+   654→   654→    if (!gl) {
+   655→   655→      throw new Error('No WebGL 2 context!');
+   656→   656→    }
+   657→   657→
+   658→   658→    this.viewportSize = vec2.fromValues(this.canvas.clientWidth, this.canvas.clientHeight);
+   659→   659→    this.drawBufferSize = vec2.clone(this.viewportSize);
+   660→   660→
+   661→   661→    this.discProgram = createProgram(gl, [discVertShaderSource, discFragShaderSource], null, {
+   662→   662→      aModelPosition: 0,
+   663→   663→      aModelNormal: 1,
+   664→   664→      aModelUvs: 2,
+   665→   665→      aInstanceMatrix: 3
+   666→   666→    }) as WebGLProgram;
+   667→   667→
+   668→   668→    this.discLocations = {
+   669→   669→      aModelPosition: gl.getAttribLocation(this.discProgram, 'aModelPosition'),
+   670→   670→      aModelUvs: gl.getAttribLocation(this.discProgram, 'aModelUvs'),
+   671→   671→      aInstanceMatrix: gl.getAttribLocation(this.discProgram, 'aInstanceMatrix'),
+   672→   672→      uWorldMatrix: gl.getUniformLocation(this.discProgram, 'uWorldMatrix'),
+   673→   673→      uViewMatrix: gl.getUniformLocation(this.discProgram, 'uViewMatrix'),
+   674→   674→      uProjectionMatrix: gl.getUniformLocation(this.discProgram, 'uProjectionMatrix'),
+   675→   675→      uCameraPosition: gl.getUniformLocation(this.discProgram, 'uCameraPosition'),
+   676→   676→      uScaleFactor: gl.getUniformLocation(this.discProgram, 'uScaleFactor'),
+   677→   677→      uRotationAxisVelocity: gl.getUniformLocation(this.discProgram, 'uRotationAxisVelocity'),
+   678→   678→      uTex: gl.getUniformLocation(this.discProgram, 'uTex'),
+   679→   679→      uFrames: gl.getUniformLocation(this.discProgram, 'uFrames'),
+   680→   680→      uItemCount: gl.getUniformLocation(this.discProgram, 'uItemCount'),
+   681→   681→      uAtlasSize: gl.getUniformLocation(this.discProgram, 'uAtlasSize')
+   682→   682→    };
+   683→   683→
+   684→   684→    this.discGeo = new DiscGeometry(56, 1);
+   685→   685→    this.discBuffers = this.discGeo.data;
+   686→   686→    this.discVAO = makeVertexArray(
+   687→   687→      gl,
+   688→   688→      [
+   689→   689→        [makeBuffer(gl, this.discBuffers.vertices, gl.STATIC_DRAW), this.discLocations.aModelPosition as number, 3],
+   690→   690→        [makeBuffer(gl, this.discBuffers.uvs, gl.STATIC_DRAW), this.discLocations.aModelUvs as number, 2]
+   691→   691→      ],
+   692→   692→      this.discBuffers.indices
+   693→   693→    );
+   694→   694→
+   695→   695→    this.icoGeo = new IcosahedronGeometry();
+   696→   696→    this.icoGeo.subdivide(1).spherize(InfiniteGridMenu.SPHERE_RADIUS);
+   697→   697→    this.instancePositions = this.icoGeo.vertices.map(v => v.position);
+   698→   698→    this.DISC_INSTANCE_COUNT = this.icoGeo.vertices.length;
+   699→   699→    this.#initDiscInstances(this.DISC_INSTANCE_COUNT);
+   700→   700→
+   701→   701→    this.worldMatrix = mat4.create();
+   702→   702→    this.#initTexture();
+   703→   703→
+   704→   704→    this.control = new ArcballControl(this.canvas, deltaTime => this.#onControlUpdate(deltaTime));
+   705→   705→
+   706→   706→    this.#updateCameraMatrix();
+   707→   707→    this.#updateProjectionMatrix(gl);
+   708→   708→    this.resize();
+   709→   709→
+   710→   710→    if (onInit) onInit(this);
+   711→   711→  }
+   712→   712→
+   713→   713→  #initTexture(): void {
+   714→   714→    const gl = this.gl;
+   715→   715→    this.tex = createAndSetupTexture(gl, gl.LINEAR, gl.LINEAR, gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE);
+   716→   716→
+   717→   717→    const itemCount = Math.max(1, this.items.length);
+   718→   718→    this.atlasSize = Math.ceil(Math.sqrt(itemCount));
+   719→   719→    const offscreenCanvas = document.createElement('canvas');
+   720→   720→    const ctx = offscreenCanvas.getContext('2d');
+   721→   721→    const cellSize = 512;
+   722→   722→
+   723→   723→    offscreenCanvas.width = this.atlasSize * cellSize;
+   724→   724→    offscreenCanvas.height = this.atlasSize * cellSize;
+   725→   725→
+   726→   726→    Promise.all(
+   727→   727→      this.items.map(
+   728→   728→        item =>
+   729→   729→          new Promise<HTMLImageElement>(resolve => {
+   730→   730→            const img = new Image();
+   731→   731→            img.crossOrigin = 'anonymous';
+   732→   732→            img.onload = () => resolve(img);
+   733→   733→            img.src = item.image;
+   734→   734→          })
+   735→   735→      )
+   736→   736→    ).then(images => {
+   737→   737→      images.forEach((img, i) => {
+   738→   738→        const x = (i % this.atlasSize) * cellSize;
+   739→   739→        const y = Math.floor(i / this.atlasSize) * cellSize;
+   740→   740→        ctx!.drawImage(img, x, y, cellSize, cellSize);
+   741→   741→      });
+   742→   742→
+   743→   743→      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+   744→   744→      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, offscreenCanvas as HTMLCanvasElement);
+   745→   745→      gl.generateMipmap(gl.TEXTURE_2D);
+   746→   746→    });
+   747→   747→  }
+   748→   748→
+   749→   749→  #initDiscInstances(count: number): void {
+   750→   750→    const gl = this.gl;
+   751→   751→    this.discInstances = {
+   752→   752→      matricesArray: new Float32Array(count * 16),
+   753→   753→      matrices: [],
+   754→   754→      buffer: gl.createBuffer()
+   755→   755→    };
+   756→   756→    for (let i = 0; i < count; ++i) {
+   757→   757→      const instanceMatrixArray = new Float32Array(this.discInstances.matricesArray.buffer, i * 16 * 4, 16);
+   758→   758→      instanceMatrixArray.set(mat4.create());
+   759→   759→      this.discInstances.matrices.push(instanceMatrixArray);
+   760→   760→    }
+   761→   761→    gl.bindVertexArray(this.discVAO);
+   762→   762→    gl.bindBuffer(gl.ARRAY_BUFFER, this.discInstances.buffer);
+   763→   763→    gl.bufferData(gl.ARRAY_BUFFER, this.discInstances.matricesArray.byteLength, gl.DYNAMIC_DRAW);
+   764→   764→    const mat4AttribSlotCount = 4;
+   765→   765→    const bytesPerMatrix = 16 * 4;
+   766→   766→    for (let j = 0; j < mat4AttribSlotCount; ++j) {
+   767→   767→      const baseLoc = this.discLocations.aInstanceMatrix as number;
+   768→   768→      const loc = (baseLoc ?? 0) + j;
+   769→   769→      gl.enableVertexAttribArray(loc);
+   770→   770→      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, bytesPerMatrix, j * 4 * 4);
+   771→   771→      gl.vertexAttribDivisor(loc, 1);
+   772→   772→    }
+   773→   773→    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+   774→   774→    gl.bindVertexArray(null);
+   775→   775→  }
+   776→   776→
+   777→   777→  #animate(deltaTime: number): void {
+   778→   778→    const gl = this.gl;
+   779→   779→    this.control.update(deltaTime, InfiniteGridMenu.TARGET_FRAME_DURATION);
+   780→   780→
+   781→   781→    const positions = this.instancePositions.map(p => vec3.transformQuat(vec3.create(), p, this.control.orientation));
+   782→   782→    const scale = 0.25;
+   783→   783→    const SCALE_INTENSITY = 0.6;
+   784→   784→    positions.forEach((p, ndx) => {
+   785→   785→      const s = (Math.abs(p[2]) / InfiniteGridMenu.SPHERE_RADIUS) * SCALE_INTENSITY + (1 - SCALE_INTENSITY);
+   786→   786→      const finalScale = s * scale;
+   787→   787→      const matrix = mat4.create();
+   788→   788→      mat4.multiply(matrix, matrix, mat4.fromTranslation(mat4.create(), vec3.negate(vec3.create(), p)));
+   789→   789→      mat4.multiply(matrix, matrix, mat4.targetTo(mat4.create(), [0, 0, 0], p, [0, 1, 0]));
+   790→   790→      mat4.multiply(matrix, matrix, mat4.fromScaling(mat4.create(), [finalScale, finalScale, finalScale]));
+   791→   791→      mat4.multiply(matrix, matrix, mat4.fromTranslation(mat4.create(), [0, 0, -InfiniteGridMenu.SPHERE_RADIUS]));
+   792→   792→
+   793→   793→      mat4.copy(this.discInstances.matrices[ndx], matrix);
+   794→   794→    });
+   795→   795→
+   796→   796→    gl.bindBuffer(gl.ARRAY_BUFFER, this.discInstances.buffer);
+   797→   797→    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.discInstances.matricesArray);
+   798→   798→    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+   799→   799→
+   800→   800→    this.smoothRotationVelocity = this.control.rotationVelocity;
+   801→   801→  }
+   802→   802→
+   803→   803→  #render(): void {
+   804→   804→    const gl = this.gl;
+   805→   805→    gl.useProgram(this.discProgram);
+   806→   806→
+   807→   807→    gl.enable(gl.CULL_FACE);
+   808→   808→    gl.enable(gl.DEPTH_TEST);
+   809→   809→
+   810→   810→    gl.clearColor(0, 0, 0, 0);
+   811→   811→    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+   812→   812→
+   813→   813→    gl.uniformMatrix4fv(this.discLocations.uWorldMatrix as WebGLUniformLocation, false, this.worldMatrix as unknown as Float32Array);
+   814→   814→    gl.uniformMatrix4fv(this.discLocations.uViewMatrix as WebGLUniformLocation, false, this.camera.matrices.view as unknown as Float32Array);
+   815→   815→    gl.uniformMatrix4fv(this.discLocations.uProjectionMatrix as WebGLUniformLocation, false, this.camera.matrices.projection as unknown as Float32Array);
+   816→   816→    gl.uniform3f(
+   817→   817→      this.discLocations.uCameraPosition,
+   818→   818→      this.camera.position[0],
+   819→   819→      this.camera.position[1],
+   820→   820→      this.camera.position[2]
+   821→   821→    );
+   822→   822→    gl.uniform4f(
+   823→   823→      this.discLocations.uRotationAxisVelocity,
+   824→   824→      this.control.rotationAxis[0],
+   825→   825→      this.control.rotationAxis[1],
+   826→   826→      this.control.rotationAxis[2],
+   827→   827→      this.smoothRotationVelocity * 1.1
+   828→   828→    );
+   829→   829→
+   830→   830→    gl.uniform1i(this.discLocations.uItemCount, this.items.length);
+   831→   831→    gl.uniform1i(this.discLocations.uAtlasSize, this.atlasSize);
+   832→   832→
+   833→   833→    gl.uniform1f(this.discLocations.uFrames, this.#frames);
+   834→   834→    gl.uniform1f(this.discLocations.uScaleFactor, this.scaleFactor);
+   835→   835→    gl.uniform1i(this.discLocations.uTex, 0);
+   836→   836→    gl.activeTexture(gl.TEXTURE0);
+   837→   837→    gl.bindTexture(gl.TEXTURE_2D, this.tex);
+   838→   838→
+   839→   839→    gl.bindVertexArray(this.discVAO);
+   840→   840→    gl.drawElementsInstanced(
+   841→   841→      gl.TRIANGLES,
+   842→   842→      this.discBuffers.indices.length,
+   843→   843→      gl.UNSIGNED_SHORT,
+   844→   844→      0,
+   845→   845→      this.DISC_INSTANCE_COUNT
+   846→   846→    );
+   847→   847→  }
+   848→   848→
+   849→   849→  #updateCameraMatrix(): void {
+   850→   850→    mat4.targetTo(this.camera.matrix, this.camera.position, [0, 0, 0], this.camera.up);
+   851→   851→    mat4.invert(this.camera.matrices.view, this.camera.matrix);
+   852→   852→  }
+   853→   853→
+   854→   854→  #updateProjectionMatrix(gl: WebGL2RenderingContext): void {
+   855→   855→    const canvasEl = gl.canvas as HTMLCanvasElement;
+   856→   856→    this.camera.aspect = canvasEl.clientWidth / canvasEl.clientHeight;
+   857→   857→    const height = InfiniteGridMenu.SPHERE_RADIUS * 0.35;
+   858→   858→    const distance = this.camera.position[2];
+   859→   859→    if (this.camera.aspect > 1) {
+   860→   860→      this.camera.fov = 2 * Math.atan(height / distance);
+   861→   861→    } else {
+   862→   862→      this.camera.fov = 2 * Math.atan(height / this.camera.aspect / distance);
+   863→   863→    }
+   864→   864→    mat4.perspective(
+   865→   865→      this.camera.matrices.projection,
+   866→   866→      this.camera.fov,
+   867→   867→      this.camera.aspect,
+   868→   868→      this.camera.near,
+   869→   869→      this.camera.far
+   870→   870→    );
+   871→   871→    mat4.invert(this.camera.matrices.inversProjection, this.camera.matrices.projection);
+   872→   872→  }
+   873→   873→
+   874→   874→  #onControlUpdate(deltaTime: number): void {
+   875→   875→    const timeScale = deltaTime / InfiniteGridMenu.TARGET_FRAME_DURATION + 0.00001;
+   876→   876→    let damping = 5 / timeScale;
+   877→   877→    let cameraTargetZ = 3 * this.scaleFactor;
+   878→   878→
+   879→   879→    const isMoving = this.control.isPointerDown || Math.abs(this.smoothRotationVelocity) > 0.01;
+   880→   880→
+   881→   881→    if (isMoving !== this.movementActive) {
+   882→   882→      this.movementActive = isMoving;
+   883→   883→      this.onMovementChange(isMoving);
+   884→   884→    }
+   885→   885→
+   886→   886→    if (!this.control.isPointerDown) {
+   887→   887→      const nearestVertexIndex = this.#findNearestVertexIndex();
+   888→   888→      const itemIndex = nearestVertexIndex % Math.max(1, this.items.length);
+   889→   889→      this.onActiveItemChange(itemIndex);
+   890→   890→      const snapDirection = vec3.normalize(vec3.create(), this.#getVertexWorldPosition(nearestVertexIndex));
+   891→   891→      this.control.snapTargetDirection = snapDirection;
+   892→   892→    } else {
+   893→   893→      cameraTargetZ += this.control.rotationVelocity * 80 + 2.5;
+   894→   894→      damping = 7 / timeScale;
+   895→   895→    }
+   896→   896→
+   897→   897→    this.camera.position[2] += (cameraTargetZ - this.camera.position[2]) / damping;
+   898→   898→    this.#updateCameraMatrix();
+   899→   899→  }
+   900→   900→
+   901→   901→  #findNearestVertexIndex(): number {
+   902→   902→    const n = this.control.snapDirection;
+   903→   903→    const inversOrientation = quat.conjugate(quat.create(), this.control.orientation);
+   904→   904→    const nt = vec3.transformQuat(vec3.create(), n, inversOrientation);
+   905→   905→
+   906→   906→    let maxD = -1;
+   907→   907→    let nearestVertexIndex = 0;
+   908→   908→    for (let i = 0; i < this.instancePositions.length; ++i) {
+   909→   909→      const d = vec3.dot(nt, this.instancePositions[i]);
+   910→   910→      if (d > maxD) {
+   911→   911→        maxD = d;
+   912→   912→        nearestVertexIndex = i;
+   913→   913→      }
+   914→   914→    }
+   915→   915→    return nearestVertexIndex;
+   916→   916→  }
+   917→   917→
+   918→   918→  #getVertexWorldPosition(index: number): vec3 {
+   919→   919→    const nearestVertexPos = this.instancePositions[index];
+   920→   920→    return vec3.transformQuat(vec3.create(), nearestVertexPos, this.control.orientation);
+   921→   921→  }
+   922→   922→}
+   923→   923→
+   924→   924→// --- Default items ---
+   925→   925→
+   926→   926→const defaultItems: InfiniteMenuItem[] = [
+   927→   927→  {
+   928→   928→    image: 'https://picsum.photos/900/900?grayscale',
+   929→   929→    link: 'https://google.com/',
+   930→   930→    title: '',
+   931→   931→    description: ''
+   932→   932→  }
+   933→   933→];
+   934→   934→
+   935→   935→// --- React Component ---
+   936→   936→
+   937→   937→export default function InfiniteMenu({ items = [], scale = 1.0 }: InfiniteMenuProps) {
+   938→   938→  const canvasRef = useRef<HTMLCanvasElement>(null);
+   939→   939→  const [activeItem, setActiveItem] = useState<InfiniteMenuItem | null>(null);
+   940→   940→  const [isMoving, setIsMoving] = useState<boolean>(false);
+   941→   941→
+   942→   942→  useEffect(() => {
+   943→   943→    const canvas = canvasRef.current;
+   944→   944→    let sketch: InfiniteGridMenu | undefined;
+   945→   945→
+   946→   946→    const handleActiveItem = (index: number) => {
+   947→   947→      const itemIndex = index % items.length;
+   948→   948→      setActiveItem(items[itemIndex]);
+   949→   949→    };
+   950→   950→
+   951→   951→    if (canvas) {
+   952→   952→      sketch = new InfiniteGridMenu(
+   953→   953→        canvas,
+   954→   954→        items.length ? items : defaultItems,
+   955→   955→        handleActiveItem,
+   956→   956→        setIsMoving,
+   957→   957→        sk => sk.run(),
+   958→   958→        scale
+   959→   959→      );
+   960→   960→    }
+   961→   961→
+   962→   962→    const handleResize = () => {
+   963→   963→      if (sketch) {
+   964→   964→        sketch.resize();
+   965→   965→      }
+   966→   966→    };
+   967→   967→
+   968→   968→    window.addEventListener('resize', handleResize);
+   969→   969→    handleResize();
+   970→   970→
+   971→   971→    return () => {
+   972→   972→      window.removeEventListener('resize', handleResize);
+   973→   973→    };
+   974→   974→  }, [items, scale]);
+   975→   975→
+   976→   976→  const handleButtonClick = () => {
+   977→   977→    if (!activeItem?.link) return;
+   978→   978→    if (activeItem.link.startsWith('http')) {
+   979→   979→      window.open(activeItem.link, '_blank');
+   980→   980→    } else {
+   981→   981→      console.log('Internal route:', activeItem.link);
+   982→   982→    }
+   983→   983→  };
+   984→   984→
+   985→   985→  return (
+   986→   986→    <div className="relative w-full h-full">
+   987→   987→      <canvas
+   988→   988→        id="infinite-grid-menu-canvas"
+   989→   989→        ref={canvasRef}
+   990→   990→        className="cursor-grab w-full h-full overflow-hidden relative outline-none active:cursor-grabbing"
+   991→   991→      />
+   992→   992→
+   993→   993→      {activeItem && (
+   994→   994→        <>
+   995→   995→          <h2
+   996→   996→            className={`
+   997→   997→          select-none
+   998→   998→          absolute
+   999→   999→          font-black
+  1000→  1000→          [font-size:4rem]
+  1001→  1001→          left-[1.6em]
+  1002→  1002→          top-1/2
+  1003→  1003→          transform
+  1004→  1004→          translate-x-[20%]
+  1005→  1005→          -translate-y-1/2
+  1006→  1006→          transition-all
+  1007→  1007→          ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
+  1008→  1008→          ${
+  1009→  1009→            isMoving
+  1010→  1010→              ? 'opacity-0 pointer-events-none duration-[100ms]'
+  1011→  1011→              : 'opacity-100 pointer-events-auto duration-[500ms]'
+  1012→  1012→          }
+  1013→  1013→        `}
+  1014→  1014→          >
+  1015→  1015→            {activeItem.title}
+  1016→  1016→          </h2>
+  1017→  1017→
+  1018→  1018→          <p
+  1019→  1019→            className={`
+  1020→  1020→          select-none
+  1021→  1021→          absolute
+  1022→  1022→          max-w-[10ch]
+  1023→  1023→          text-[1.5rem]
+  1024→  1024→          top-1/2
+  1025→  1025→          right-[1%]
+  1026→  1026→          transition-all
+  1027→  1027→          ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
+  1028→  1028→          ${
+  1029→  1029→            isMoving
+  1030→  1030→              ? 'opacity-0 pointer-events-none duration-[100ms] translate-x-[-60%] -translate-y-1/2'
+  1031→  1031→              : 'opacity-100 pointer-events-auto duration-[500ms] translate-x-[-90%] -translate-y-1/2'
+  1032→  1032→          }
+  1033→  1033→        `}
+  1034→  1034→          >
+  1035→  1035→            {activeItem.description}
+  1036→  1036→          </p>
+  1037→  1037→
+  1038→  1038→          <div
+  1039→  1039→            onClick={handleButtonClick}
+  1040→  1040→            className={`
+  1041→  1041→          absolute
+  1042→  1042→          left-1/2
+  1043→  1043→          z-10
+  1044→  1044→          w-[60px]
+  1045→  1045→          h-[60px]
+  1046→  1046→          grid
+  1047→  1047→          place-items-center
+  1048→  1048→          bg-[#00ffff]
+  1049→  1049→          border-[5px]
+  1050→  1050→          border-black
+  1051→  1051→          rounded-full
+  1052→  1052→          cursor-pointer
+  1053→  1053→          transition-all
+  1054→  1054→          ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
+  1055→  1055→          ${
+  1056→  1056→            isMoving
+  1057→  1057→              ? 'bottom-[-80px] opacity-0 pointer-events-none duration-[100ms] scale-0 -translate-x-1/2'
+  1058→  1058→              : 'bottom-[3.8em] opacity-100 pointer-events-auto duration-[500ms] scale-100 -translate-x-1/2'
+  1059→  1059→          }
+  1060→  1060→        `}
+  1061→  1061→          >
+  1062→  1062→            <p className="select-none relative text-[#120F17] top-[2px] text-[26px]">&#x2197;</p>
+  1063→  1063→          </div>
+  1064→  1064→        </>
+  1065→  1065→      )}
+  1066→  1066→    </div>
+  1067→  1067→  );
+  1068→  1068→}

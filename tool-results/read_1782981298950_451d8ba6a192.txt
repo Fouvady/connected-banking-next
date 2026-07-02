@@ -1,0 +1,946 @@
+     1→     1→'use client';
+     2→     2→
+     3→     3→import { useEffect, useRef, useState, useCallback } from 'react';
+     4→     4→import { mat4, quat, vec2, vec3 } from 'gl-matrix';
+     5→     5→
+     6→     6→// ─── Types ───────────────────────────────────────────────
+     7→     7→
+     8→     8→interface InfiniteMenuItem {
+     9→     9→  image: string;
+    10→    10→  link?: string;
+    11→    11→  title?: string;
+    12→    12→  description?: string;
+    13→    13→}
+    14→    14→
+    15→    15→interface InfiniteMenuProps {
+    16→    16→  items?: InfiniteMenuItem[];
+    17→    17→  scale?: number;
+    18→    18→}
+    19→    19→
+    20→    20→// ─── Shaders ─────────────────────────────────────────────
+    21→    21→
+    22→    22→const DISC_VERT = `#version 300 es
+    23→    23→uniform mat4 uWorldMatrix;
+    24→    24→uniform mat4 uViewMatrix;
+    25→    25→uniform mat4 uProjectionMatrix;
+    26→    26→uniform vec3 uCameraPosition;
+    27→    27→uniform vec4 uRotationAxisVelocity;
+    28→    28→
+    29→    29→in vec3 aModelPosition;
+    30→    30→in vec3 aModelNormal;
+    31→    31→in vec2 aModelUvs;
+    32→    32→in mat4 aInstanceMatrix;
+    33→    33→
+    34→    34→out vec2 vUvs;
+    35→    35→out float vAlpha;
+    36→    36→flat out int vInstanceId;
+    37→    37→
+    38→    38→#define PI 3.141593
+    39→    39→
+    40→    40→void main() {
+    41→    41→    vec4 worldPosition = uWorldMatrix * aInstanceMatrix * vec4(aModelPosition, 1.);
+    42→    42→
+    43→    43→    vec3 centerPos = (uWorldMatrix * aInstanceMatrix * vec4(0., 0., 0., 1.)).xyz;
+    44→    44→    float radius = length(centerPos.xyz);
+    45→    45→
+    46→    46→    if (gl_VertexID > 0) {
+    47→    47→        vec3 rotationAxis = uRotationAxisVelocity.xyz;
+    48→    48→        float rotationVelocity = min(.15, uRotationAxisVelocity.w * 15.);
+    49→    49→        vec3 stretchDir = normalize(cross(centerPos, rotationAxis));
+    50→    50→        vec3 relativeVertexPos = normalize(worldPosition.xyz - centerPos);
+    51→    51→        float strength = dot(stretchDir, relativeVertexPos);
+    52→    52→        float invAbsStrength = min(0., abs(strength) - 1.);
+    53→    53→        strength = rotationVelocity * sign(strength) * abs(invAbsStrength * invAbsStrength * invAbsStrength + 1.);
+    54→    54→        worldPosition.xyz += stretchDir * strength;
+    55→    55→    }
+    56→    56→
+    57→    57→    worldPosition.xyz = radius * normalize(worldPosition.xyz);
+    58→    58→
+    59→    59→    gl_Position = uProjectionMatrix * uViewMatrix * worldPosition;
+    60→    60→
+    61→    61→    vAlpha = smoothstep(0.5, 1., normalize(worldPosition.xyz).z) * .9 + .1;
+    62→    62→    vUvs = aModelUvs;
+    63→    63→    vInstanceId = gl_InstanceID;
+    64→    64→}
+    65→    65→`;
+    66→    66→
+    67→    67→const DISC_FRAG = `#version 300 es
+    68→    68→precision highp float;
+    69→    69→
+    70→    70→uniform sampler2D uTex;
+    71→    71→uniform int uItemCount;
+    72→    72→uniform int uAtlasSize;
+    73→    73→
+    74→    74→out vec4 outColor;
+    75→    75→
+    76→    76→in vec2 vUvs;
+    77→    77→in float vAlpha;
+    78→    78→flat in int vInstanceId;
+    79→    79→
+    80→    80→void main() {
+    81→    81→    int itemIndex = vInstanceId % uItemCount;
+    82→    82→    int cellsPerRow = uAtlasSize;
+    83→    83→    int cellX = itemIndex % cellsPerRow;
+    84→    84→    int cellY = itemIndex / cellsPerRow;
+    85→    85→    vec2 cellSize = vec2(1.0) / vec2(float(cellsPerRow));
+    86→    86→    vec2 cellOffset = vec2(float(cellX), float(cellY)) * cellSize;
+    87→    87→
+    88→    88→    ivec2 texSize = textureSize(uTex, 0);
+    89→    89→    float imageAspect = float(texSize.x) / float(texSize.y);
+    90→    90→    float containerAspect = 1.0;
+    91→    91→
+    92→    92→    float scale = max(imageAspect / containerAspect,
+    93→    93→                     containerAspect / imageAspect);
+    94→    94→
+    95→    95→    vec2 st = vec2(vUvs.x, 1.0 - vUvs.y);
+    96→    96→    st = (st - 0.5) * scale + 0.5;
+    97→    97→
+    98→    98→    st = clamp(st, 0.0, 1.0);
+    99→    99→
+   100→   100→    st = st * cellSize + cellOffset;
+   101→   101→
+   102→   102→    outColor = texture(uTex, st);
+   103→   103→    outColor.a *= vAlpha;
+   104→   104→}
+   105→   105→`;
+   106→   106→
+   107→   107→// ─── Geometry helpers ────────────────────────────────────
+   108→   108→
+   109→   109→class Face {
+   110→   110→  a: number;
+   111→   111→  b: number;
+   112→   112→  c: number;
+   113→   113→  constructor(a: number, b: number, c: number) {
+   114→   114→    this.a = a;
+   115→   115→    this.b = b;
+   116→   116→    this.c = c;
+   117→   117→  }
+   118→   118→}
+   119→   119→
+   120→   120→class Vert {
+   121→   121→  position: vec3;
+   122→   122→  normal: vec3;
+   123→   123→  uv: vec2;
+   124→   124→  constructor(x: number, y: number, z: number) {
+   125→   125→    this.position = vec3.fromValues(x, y, z);
+   126→   126→    this.normal = vec3.create();
+   127→   127→    this.uv = vec2.create();
+   128→   128→  }
+   129→   129→}
+   130→   130→
+   131→   131→interface GeoData {
+   132→   132→  vertices: Float32Array;
+   133→   133→  indices: Uint16Array;
+   134→   134→  normals: Float32Array;
+   135→   135→  uvs: Float32Array;
+   136→   136→}
+   137→   137→
+   138→   138→class Geo {
+   139→   139→  vertices: Vert[] = [];
+   140→   140→  faces: Face[] = [];
+   141→   141→
+   142→   142→  addVertex(...args: number[]): this {
+   143→   143→    for (let i = 0; i < args.length; i += 3) {
+   144→   144→      this.vertices.push(new Vert(args[i], args[i + 1], args[i + 2]));
+   145→   145→    }
+   146→   146→    return this;
+   147→   147→  }
+   148→   148→
+   149→   149→  addFace(...args: number[]): this {
+   150→   150→    for (let i = 0; i < args.length; i += 3) {
+   151→   151→      this.faces.push(new Face(args[i], args[i + 1], args[i + 2]));
+   152→   152→    }
+   153→   153→    return this;
+   154→   154→  }
+   155→   155→
+   156→   156→  get lastVertex(): Vert {
+   157→   157→    return this.vertices[this.vertices.length - 1];
+   158→   158→  }
+   159→   159→
+   160→   160→  subdivide(divisions = 1): this {
+   161→   161→    const cache: Record<string, number> = {};
+   162→   162→    let f = this.faces;
+   163→   163→    for (let d = 0; d < divisions; d++) {
+   164→   164→      const nf: Face[] = new Array(f.length * 4);
+   165→   165→      f.forEach((face, ndx) => {
+   166→   166→        const mAB = this.midPoint(face.a, face.b, cache);
+   167→   167→        const mBC = this.midPoint(face.b, face.c, cache);
+   168→   168→        const mCA = this.midPoint(face.c, face.a, cache);
+   169→   169→        const i = ndx * 4;
+   170→   170→        nf[i + 0] = new Face(face.a, mAB, mCA);
+   171→   171→        nf[i + 1] = new Face(face.b, mBC, mAB);
+   172→   172→        nf[i + 2] = new Face(face.c, mCA, mBC);
+   173→   173→        nf[i + 3] = new Face(mAB, mBC, mCA);
+   174→   174→      });
+   175→   175→      f = nf;
+   176→   176→    }
+   177→   177→    this.faces = f;
+   178→   178→    return this;
+   179→   179→  }
+   180→   180→
+   181→   181→  spherize(radius = 1): this {
+   182→   182→    this.vertices.forEach((v) => {
+   183→   183→      vec3.normalize(v.normal, v.position);
+   184→   184→      vec3.scale(v.position, v.normal, radius);
+   185→   185→    });
+   186→   186→    return this;
+   187→   187→  }
+   188→   188→
+   189→   189→  get data(): GeoData {
+   190→   190→    return {
+   191→   191→      vertices: new Float32Array(this.vertices.flatMap((v) => Array.from(v.position))),
+   192→   192→      indices: new Uint16Array(this.faces.flatMap((f) => [f.a, f.b, f.c])),
+   193→   193→      normals: new Float32Array(this.vertices.flatMap((v) => Array.from(v.normal))),
+   194→   194→      uvs: new Float32Array(this.vertices.flatMap((v) => Array.from(v.uv))),
+   195→   195→    };
+   196→   196→  }
+   197→   197→
+   198→   198→  private midPoint(aN: number, bN: number, cache: Record<string, number>): number {
+   199→   199→    const key = aN < bN ? `k_${bN}_${aN}` : `k_${aN}_${bN}`;
+   200→   200→    if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key];
+   201→   201→    const a = this.vertices[aN].position;
+   202→   202→    const b = this.vertices[bN].position;
+   203→   203→    const idx = this.vertices.length;
+   204→   204→    cache[key] = idx;
+   205→   205→    this.addVertex((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, (a[2] + b[2]) * 0.5);
+   206→   206→    return idx;
+   207→   207→  }
+   208→   208→}
+   209→   209→
+   210→   210→class IcoGeo extends Geo {
+   211→   211→  constructor() {
+   212→   212→    super();
+   213→   213→    const t = (Math.sqrt(5) * 0.5 + 0.5);
+   214→   214→    this.addVertex(
+   215→   215→      -1, t, 0,  1, t, 0,  -1, -t, 0,  1, -t, 0,
+   216→   216→      0, -1, t,  0, 1, t,  0, -1, -t,  0, 1, -t,
+   217→   217→      t, 0, -1,  t, 0, 1,  -t, 0, -1,  -t, 0, 1,
+   218→   218→    ).addFace(
+   219→   219→      0,11,5,  0,5,1,  0,1,7,  0,7,10,  0,10,11,
+   220→   220→      1,5,9,  5,11,4,  11,10,2,  10,7,6,  7,1,8,
+   221→   221→      3,9,4,  3,4,2,  3,2,6,  3,6,8,  3,8,9,
+   222→   222→      4,9,5,  2,4,11,  6,2,10,  8,6,7,  9,8,1,
+   223→   223→    );
+   224→   224→  }
+   225→   225→}
+   226→   226→
+   227→   227→class DiscGeo extends Geo {
+   228→   228→  constructor(steps = 4, radius = 1) {
+   229→   229→    super();
+   230→   230→    const s = Math.max(4, steps);
+   231→   231→    const alpha = (2 * Math.PI) / s;
+   232→   232→    this.addVertex(0, 0, 0);
+   233→   233→    this.lastVertex.uv[0] = 0.5;
+   234→   234→    this.lastVertex.uv[1] = 0.5;
+   235→   235→    for (let i = 0; i < s; i++) {
+   236→   236→      const x = Math.cos(alpha * i);
+   237→   237→      const y = Math.sin(alpha * i);
+   238→   238→      this.addVertex(radius * x, radius * y, 0);
+   239→   239→      this.lastVertex.uv[0] = x * 0.5 + 0.5;
+   240→   240→      this.lastVertex.uv[1] = y * 0.5 + 0.5;
+   241→   241→      if (i > 0) this.addFace(0, i, i + 1);
+   242→   242→    }
+   243→   243→    this.addFace(0, s, 1);
+   244→   244→  }
+   245→   245→}
+   246→   246→
+   247→   247→// ─── WebGL helpers ───────────────────────────────────────
+   248→   248→
+   249→   249→function createShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
+   250→   250→  const shader = gl.createShader(type);
+   251→   251→  if (!shader) return null;
+   252→   252→  gl.shaderSource(shader, source);
+   253→   253→  gl.compileShader(shader);
+   254→   254→  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+   255→   255→  console.error('Shader compile error:', gl.getShaderInfoLog(shader));
+   256→   256→  gl.deleteShader(shader);
+   257→   257→  return null;
+   258→   258→}
+   259→   259→
+   260→   260→function createProgram(
+   261→   261→  gl: WebGL2RenderingContext,
+   262→   262→  sources: [string, string],
+   263→   263→  attribLocations?: Record<string, number>,
+   264→   264→): WebGLProgram | null {
+   265→   265→  const program = gl.createProgram();
+   266→   266→  if (!program) return null;
+   267→   267→  const vs = createShader(gl, gl.VERTEX_SHADER, sources[0]);
+   268→   268→  const fs = createShader(gl, gl.FRAGMENT_SHADER, sources[1]);
+   269→   269→  if (vs) gl.attachShader(program, vs);
+   270→   270→  if (fs) gl.attachShader(program, fs);
+   271→   271→  if (attribLocations) {
+   272→   272→    for (const [name, loc] of Object.entries(attribLocations)) {
+   273→   273→      gl.bindAttribLocation(program, loc, name);
+   274→   274→    }
+   275→   275→  }
+   276→   276→  gl.linkProgram(program);
+   277→   277→  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
+   278→   278→  console.error('Program link error:', gl.getProgramInfoLog(program));
+   279→   279→  gl.deleteProgram(program);
+   280→   280→  return null;
+   281→   281→}
+   282→   282→
+   283→   283→function makeVertexArray(
+   284→   284→  gl: WebGL2RenderingContext,
+   285→   285→  pairs: [WebGLBuffer, number, number][],
+   286→   286→  indices?: Uint16Array,
+   287→   287→): WebGLVertexArrayObject {
+   288→   288→  const va = gl.createVertexArray()!;
+   289→   289→  gl.bindVertexArray(va);
+   290→   290→  for (const [buf, loc, numElem] of pairs) {
+   291→   291→    if (loc === -1) continue;
+   292→   292→    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+   293→   293→    gl.enableVertexAttribArray(loc);
+   294→   294→    gl.vertexAttribPointer(loc, numElem, gl.FLOAT, false, 0, 0);
+   295→   295→  }
+   296→   296→  if (indices) {
+   297→   297→    const ib = gl.createBuffer();
+   298→   298→    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+   299→   299→    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+   300→   300→  }
+   301→   301→  gl.bindVertexArray(null);
+   302→   302→  return va;
+   303→   303→}
+   304→   304→
+   305→   305→function makeBuffer(gl: WebGL2RenderingContext, data: Float32Array, usage: number): WebGLBuffer {
+   306→   306→  const buf = gl.createBuffer()!;
+   307→   307→  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+   308→   308→  gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+   309→   309→  gl.bindBuffer(gl.ARRAY_BUFFER, null);
+   310→   310→  return buf;
+   311→   311→}
+   312→   312→
+   313→   313→function resizeCanvas(canvas: HTMLCanvasElement): boolean {
+   314→   314→  const dpr = Math.min(2, window.devicePixelRatio);
+   315→   315→  const w = Math.round(canvas.clientWidth * dpr);
+   316→   316→  const h = Math.round(canvas.clientHeight * dpr);
+   317→   317→  if (canvas.width !== w || canvas.height !== h) {
+   318→   318→    canvas.width = w;
+   319→   319→    canvas.height = h;
+   320→   320→    return true;
+   321→   321→  }
+   322→   322→  return false;
+   323→   323→}
+   324→   324→
+   325→   325→// ─── Arcball control ─────────────────────────────────────
+   326→   326→
+   327→   327→class ArcballControl {
+   328→   328→  isPointerDown = false;
+   329→   329→  orientation = quat.create();
+   330→   330→  pointerRotation = quat.create();
+   331→   331→  rotationVelocity = 0;
+   332→   332→  rotationAxis = vec3.fromValues(1, 0, 0);
+   333→   333→  snapDirection = vec3.fromValues(0, 0, -1);
+   334→   334→  snapTargetDirection: vec3 | undefined;
+   335→   335→
+   336→   336→  private EPSILON = 0.1;
+   337→   337→  private IDENTITY = quat.create();
+   338→   338→  private canvas: HTMLCanvasElement;
+   339→   339→  private pointerPos = vec2.create();
+   340→   340→  private prevPointerPos = vec2.create();
+   341→   341→  private _rotVel = 0;
+   342→   342→  private _combinedQuat = quat.create();
+   343→   343→  private updateCallback: (dt: number) => void;
+   344→   344→
+   345→   345→  constructor(canvas: HTMLCanvasElement, cb: (dt: number) => void) {
+   346→   346→    this.canvas = canvas;
+   347→   347→    this.updateCallback = cb;
+   348→   348→
+   349→   349→    canvas.addEventListener('pointerdown', (e) => {
+   350→   350→      vec2.set(this.pointerPos, e.clientX, e.clientY);
+   351→   351→      vec2.copy(this.prevPointerPos, this.pointerPos);
+   352→   352→      this.isPointerDown = true;
+   353→   353→    });
+   354→   354→    canvas.addEventListener('pointerup', () => { this.isPointerDown = false; });
+   355→   355→    canvas.addEventListener('pointerleave', () => { this.isPointerDown = false; });
+   356→   356→    canvas.addEventListener('pointermove', (e) => {
+   357→   357→      if (this.isPointerDown) vec2.set(this.pointerPos, e.clientX, e.clientY);
+   358→   358→    });
+   359→   359→    canvas.style.touchAction = 'none';
+   360→   360→  }
+   361→   361→
+   362→   362→  update(dt: number, targetFrame = 16) {
+   363→   363→    const ts = dt / targetFrame + 0.00001;
+   364→   364→    let af = ts;
+   365→   365→    let snapRot = quat.create();
+   366→   366→
+   367→   367→    if (this.isPointerDown) {
+   368→   368→      const INT = 0.3 * ts;
+   369→   369→      const AMP = 5 / ts;
+   370→   370→      const mid = vec2.sub(vec2.create(), this.pointerPos, this.prevPointerPos);
+   371→   371→      vec2.scale(mid, mid, INT);
+   372→   372→      if (vec2.sqrLen(mid) > this.EPSILON) {
+   373→   373→        vec2.add(mid, this.prevPointerPos, mid);
+   374→   374→        const p = this.project(mid);
+   375→   375→        const q = this.project(this.prevPointerPos);
+   376→   376→        const a = vec3.normalize(vec3.create(), p);
+   377→   377→        const b = vec3.normalize(vec3.create(), q);
+   378→   378→        vec2.copy(this.prevPointerPos, mid);
+   379→   379→        af *= AMP;
+   380→   380→        this.qFromVecs(a, b, this.pointerRotation, af);
+   381→   381→      } else {
+   382→   382→        quat.slerp(this.pointerRotation, this.pointerRotation, this.IDENTITY, INT);
+   383→   383→      }
+   384→   384→    } else {
+   385→   385→      const INT = 0.1 * ts;
+   386→   386→      quat.slerp(this.pointerRotation, this.pointerRotation, this.IDENTITY, INT);
+   387→   387→      if (this.snapTargetDirection) {
+   388→   388→        const SN = 0.2;
+   389→   389→        const a = this.snapTargetDirection;
+   390→   390→        const b = this.snapDirection;
+   391→   391→        const sqd = vec3.squaredDistance(a, b);
+   392→   392→        const df = Math.max(0.1, 1 - sqd * 10);
+   393→   393→        af *= SN * df;
+   394→   394→        this.qFromVecs(a, b, snapRot, af);
+   395→   395→      }
+   396→   396→    }
+   397→   397→
+   398→   398→    const combined = quat.multiply(quat.create(), snapRot, this.pointerRotation);
+   399→   399→    this.orientation = quat.multiply(quat.create(), combined, this.orientation);
+   400→   400→    quat.normalize(this.orientation, this.orientation);
+   401→   401→
+   402→   402→    const RA = 0.8 * ts;
+   403→   403→    quat.slerp(this._combinedQuat, this._combinedQuat, combined, RA);
+   404→   404→    quat.normalize(this._combinedQuat, this._combinedQuat);
+   405→   405→
+   406→   406→    const rad = Math.acos(this._combinedQuat[3]) * 2.0;
+   407→   407→    const s = Math.sin(rad / 2.0);
+   408→   408→    let rv = 0;
+   409→   409→    if (s > 0.000001) {
+   410→   410→      rv = rad / (2 * Math.PI);
+   411→   411→      this.rotationAxis[0] = this._combinedQuat[0] / s;
+   412→   412→      this.rotationAxis[1] = this._combinedQuat[1] / s;
+   413→   413→      this.rotationAxis[2] = this._combinedQuat[2] / s;
+   414→   414→    }
+   415→   415→    const RV = 0.5 * ts;
+   416→   416→    this._rotVel += (rv - this._rotVel) * RV;
+   417→   417→    this.rotationVelocity = this._rotVel / ts;
+   418→   418→    this.updateCallback(dt);
+   419→   419→  }
+   420→   420→
+   421→   421→  private qFromVecs(a: vec3, b: vec3, out: quat, factor = 1) {
+   422→   422→    const axis = vec3.cross(vec3.create(), a, b);
+   423→   423→    vec3.normalize(axis, axis);
+   424→   424→    const d = Math.max(-1, Math.min(1, vec3.dot(a, b)));
+   425→   425→    quat.setAxisAngle(out, axis, Math.acos(d) * factor);
+   426→   426→  }
+   427→   427→
+   428→   428→  private project(pos: vec2): vec3 {
+   429→   429→    const r = 2;
+   430→   430→    const w = this.canvas.clientWidth;
+   431→   431→    const h = this.canvas.clientHeight;
+   432→   432→    const s = Math.max(w, h) - 1;
+   433→   433→    const x = (2 * pos[0] - w - 1) / s;
+   434→   434→    const y = (2 * pos[1] - h - 1) / s;
+   435→   435→    let z = 0;
+   436→   436→    const xysq = x * x + y * y;
+   437→   437→    const rsq = r * r;
+   438→   438→    z = xysq <= rsq / 2 ? Math.sqrt(rsq - xysq) : rsq / Math.sqrt(xysq);
+   439→   439→    return vec3.fromValues(-x, y, z);
+   440→   440→  }
+   441→   441→}
+   442→   442→
+   443→   443→// ─── Main 3D scene ───────────────────────────────────────
+   444→   444→
+   445→   445→class InfiniteGridMenu {
+   446→   446→  private TFD = 1000 / 60;
+   447→   447→  private SPHERE_R = 2;
+   448→   448→  private time = 0;
+   449→   449→  private frames = 0;
+   450→   450→
+   451→   451→  canvas: HTMLCanvasElement;
+   452→   452→  items: InfiniteMenuItem[];
+   453→   453→  private onActiveChange: (idx: number) => void;
+   454→   454→  private onMovementChange: (moving: boolean) => void;
+   455→   455→  private scaleFactor: number;
+   456→   456→
+   457→   457→  camera = {
+   458→   458→    matrix: mat4.create(),
+   459→   459→    near: 0.1,
+   460→   460→    far: 40,
+   461→   461→    fov: Math.PI / 4,
+   462→   462→    aspect: 1,
+   463→   463→    position: vec3.fromValues(0, 0, 3),
+   464→   464→    up: vec3.fromValues(0, 1, 0),
+   465→   465→    matrices: {
+   466→   466→      view: mat4.create(),
+   467→   467→      projection: mat4.create(),
+   468→   468→      inversProjection: mat4.create(),
+   469→   469→    },
+   470→   470→  };
+   471→   471→
+   472→   472→  smoothRotationVelocity = 0;
+   473→   473→  movementActive = false;
+   474→   474→
+   475→   475→  private gl!: WebGL2RenderingContext;
+   476→   476→  private discProgram!: WebGLProgram;
+   477→   477→  private discVAO!: WebGLVertexArrayObject;
+   478→   478→  private discBuffers!: GeoData;
+   479→   479→  private discInstances!: {
+   480→   480→    matricesArray: Float32Array;
+   481→   481→    matrices: Float32Array[];
+   482→   482→    buffer: WebGLBuffer;
+   483→   483→  };
+   484→   484→  private instancePositions: vec3[] = [];
+   485→   485→  private DISC_COUNT = 0;
+   486→   486→  private worldMatrix = mat4.create();
+   487→   487→  private tex!: WebGLTexture;
+   488→   488→  private atlasSize = 1;
+   489→   489→  private control!: ArcballControl;
+   490→   490→
+   491→   491→  // Uniform locations
+   492→   492→  private uLoc = {} as Record<string, WebGLUniformLocation | null>;
+   493→   493→
+   494→   494→  constructor(
+   495→   495→    canvas: HTMLCanvasElement,
+   496→   496→    items: InfiniteMenuItem[],
+   497→   497→    onActiveChange: (idx: number) => void,
+   498→   498→    onMovementChange: (moving: boolean) => void,
+   499→   499→    onInit: ((sk: InfiniteGridMenu) => void) | null,
+   500→   500→    scale: number,
+   501→   501→  ) {
+   502→   502→    this.canvas = canvas;
+   503→   503→    this.items = items;
+   504→   504→    this.onActiveChange = onActiveChange;
+   505→   505→    this.onMovementChange = onMovementChange;
+   506→   506→    this.scaleFactor = scale;
+   507→   507→    this.camera.position[2] = 3 * scale;
+   508→   508→    this.init(onInit);
+   509→   509→  }
+   510→   510→
+   511→   511→  resize() {
+   512→   512→    const gl = this.gl;
+   513→   513→    const needsResize = resizeCanvas(gl.canvas);
+   514→   514→    if (needsResize) {
+   515→   515→      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+   516→   516→    }
+   517→   517→    this.updateProjection();
+   518→   518→  }
+   519→   519→
+   520→   520→  run = (time = 0) => {
+   521→   521→    const dt = Math.min(32, time - this.time);
+   522→   522→    this.time = time;
+   523→   523→    this.frames += dt / this.TFD;
+   524→   524→    this.animate(dt);
+   525→   525→    this.render();
+   526→   526→    this._raf = requestAnimationFrame(this.run);
+   527→   527→  };
+   528→   528→
+   529→   529→  destroy() {
+   530→   530→    if (this._raf) cancelAnimationFrame(this._raf);
+   531→   531→  }
+   532→   532→
+   533→   533→  private _raf = 0;
+   534→   534→
+   535→   535→  private init(onInit: ((sk: InfiniteGridMenu) => void) | null) {
+   536→   536→    const gl = this.canvas.getContext('webgl2', { antialias: true, alpha: false });
+   537→   537→    if (!gl) throw new Error('No WebGL 2!');
+   538→   538→    this.gl = gl;
+   539→   539→
+   540→   540→    this.discProgram = createProgram(gl, [DISC_VERT, DISC_FRAG], {
+   541→   541→      aModelPosition: 0,
+   542→   542→      aModelNormal: 1,
+   543→   543→      aModelUvs: 2,
+   544→   544→      aInstanceMatrix: 3,
+   545→   545→    })!;
+   546→   546→
+   547→   547→    // Cache all uniform locations
+   548→   548→    const names = [
+   549→   549→      'uWorldMatrix', 'uViewMatrix', 'uProjectionMatrix', 'uCameraPosition',
+   550→   550→      'uRotationAxisVelocity', 'uTex', 'uItemCount', 'uAtlasSize',
+   551→   551→    ];
+   552→   552→    for (const n of names) {
+   553→   553→      this.uLoc[n] = gl.getUniformLocation(this.discProgram, n);
+   554→   554→    }
+   555→   555→
+   556→   556→    // Build disc geometry
+   557→   557→    const discGeo = new DiscGeo(56, 1);
+   558→   558→    this.discBuffers = discGeo.data;
+   559→   559→    this.discVAO = makeVertexArray(
+   560→   560→      gl,
+   561→   561→      [
+   562→   562→        [makeBuffer(gl, this.discBuffers.vertices, gl.STATIC_DRAW), 0, 3],
+   563→   563→        [makeBuffer(gl, this.discBuffers.uvs, gl.STATIC_DRAW), 2, 2],
+   564→   564→      ],
+   565→   565→      this.discBuffers.indices,
+   566→   566→    );
+   567→   567→
+   568→   568→    // Build icosahedron for sphere positions
+   569→   569→    const ico = new IcoGeo();
+   570→   570→    ico.subdivide(1).spherize(this.SPHERE_R);
+   571→   571→    this.instancePositions = ico.vertices.map((v) => v.position);
+   572→   572→    this.DISC_COUNT = ico.vertices.length;
+   573→   573→    this.initDiscInstances(this.DISC_COUNT);
+   574→   574→
+   575→   575→    this.worldMatrix = mat4.create();
+   576→   576→    this.initTexture();
+   577→   577→
+   578→   578→    this.control = new ArcballControl(this.canvas, (dt) => this.onControlUpdate(dt));
+   579→   579→    this.updateCamera();
+   580→   580→    this.updateProjection();
+   581→   581→    this.resize();
+   582→   582→
+   583→   583→    if (onInit) onInit(this);
+   584→   584→  }
+   585→   585→
+   586→   586→  private initTexture() {
+   587→   587→    const gl = this.gl;
+   588→   588→    const tex = gl.createTexture()!;
+   589→   589→    gl.bindTexture(gl.TEXTURE_2D, tex);
+   590→   590→    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+   591→   591→    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+   592→   592→    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+   593→   593→    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+   594→   594→    this.tex = tex;
+   595→   595→
+   596→   596→    const itemCount = Math.max(1, this.items.length);
+   597→   597→    this.atlasSize = Math.ceil(Math.sqrt(itemCount));
+   598→   598→    const cellSize = 512;
+   599→   599→    const c = document.createElement('canvas');
+   600→   600→    c.width = this.atlasSize * cellSize;
+   601→   601→    c.height = this.atlasSize * cellSize;
+   602→   602→    const ctx = c.getContext('2d')!;
+   603→   603→
+   604→   604→    Promise.all(
+   605→   605→      this.items.map(
+   606→   606→        (item) =>
+   607→   607→          new Promise<HTMLImageElement>((resolve) => {
+   608→   608→            const img = new Image();
+   609→   609→            img.crossOrigin = 'anonymous';
+   610→   610→            img.onload = () => resolve(img);
+   611→   611→            img.onerror = () => resolve(img); // still resolve on error
+   612→   612→            img.src = item.image;
+   613→   613→          }),
+   614→   614→      ),
+   615→   615→    ).then((images) => {
+   616→   616→      images.forEach((img, i) => {
+   617→   617→        const x = (i % this.atlasSize) * cellSize;
+   618→   618→        const y = Math.floor(i / this.atlasSize) * cellSize;
+   619→   619→        ctx.drawImage(img, x, y, cellSize, cellSize);
+   620→   620→      });
+   621→   621→      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+   622→   622→      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+   623→   623→      gl.generateMipmap(gl.TEXTURE_2D);
+   624→   624→    });
+   625→   625→  }
+   626→   626→
+   627→   627→  private initDiscInstances(count: number) {
+   628→   628→    const gl = this.gl;
+   629→   629→    const matricesArray = new Float32Array(count * 16);
+   630→   630→    const matrices: Float32Array[] = [];
+   631→   631→    for (let i = 0; i < count; i++) {
+   632→   632→      const view = new Float32Array(matricesArray.buffer, i * 16 * 4, 16);
+   633→   633→      view.set(mat4.create());
+   634→   634→      matrices.push(view);
+   635→   635→    }
+   636→   636→    const buf = gl.createBuffer()!;
+   637→   637→    gl.bindVertexArray(this.discVAO);
+   638→   638→    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+   639→   639→    gl.bufferData(gl.ARRAY_BUFFER, matricesArray.byteLength, gl.DYNAMIC_DRAW);
+   640→   640→    for (let j = 0; j < 4; j++) {
+   641→   641→      const loc = 3 + j;
+   642→   642→      gl.enableVertexAttribArray(loc);
+   643→   643→      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 64, j * 16);
+   644→   644→      gl.vertexAttribDivisor(loc, 1);
+   645→   645→    }
+   646→   646→    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+   647→   647→    gl.bindVertexArray(null);
+   648→   648→    this.discInstances = { matricesArray, matrices, buffer: buf };
+   649→   649→  }
+   650→   650→
+   651→   651→  private animate(dt: number) {
+   652→   652→    const gl = this.gl;
+   653→   653→    this.control.update(dt, this.TFD);
+   654→   654→
+   655→   655→    const positions = this.instancePositions.map((p) =>
+   656→   656→      vec3.transformQuat(vec3.create(), p, this.control.orientation),
+   657→   657→    );
+   658→   658→    const scale = 0.25;
+   659→   659→    const SI = 0.6;
+   660→   660→    const neg = vec3.create();
+   661→   661→    const tmpA = mat4.create();
+   662→   662→    const tmpB = mat4.create();
+   663→   663→    const tmpC = mat4.create();
+   664→   664→    const tmpD = mat4.create();
+   665→   665→
+   666→   666→    positions.forEach((p, ndx) => {
+   667→   667→      const s = (Math.abs(p[2]) / this.SPHERE_R) * SI + (1 - SI);
+   668→   668→      const fs = s * scale;
+   669→   669→      const m = mat4.create();
+   670→   670→      vec3.negate(neg, p);
+   671→   671→      mat4.fromTranslation(tmpA, neg);
+   672→   672→      mat4.targetTo(tmpB, [0, 0, 0], p, [0, 1, 0]);
+   673→   673→      mat4.fromScaling(tmpC, [fs, fs, fs]);
+   674→   674→      mat4.fromTranslation(tmpD, [0, 0, -this.SPHERE_R]);
+   675→   675→      mat4.multiply(m, tmpA, tmpB);
+   676→   676→      mat4.multiply(m, m, tmpC);
+   677→   677→      mat4.multiply(m, m, tmpD);
+   678→   678→      mat4.copy(this.discInstances.matrices[ndx], m);
+   679→   679→    });
+   680→   680→
+   681→   681→    gl.bindBuffer(gl.ARRAY_BUFFER, this.discInstances.buffer);
+   682→   682→    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.discInstances.matricesArray);
+   683→   683→    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+   684→   684→
+   685→   685→    this.smoothRotationVelocity = this.control.rotationVelocity;
+   686→   686→  }
+   687→   687→
+   688→   688→  private render() {
+   689→   689→    const gl = this.gl;
+   690→   690→    gl.useProgram(this.discProgram);
+   691→   691→    gl.enable(gl.CULL_FACE);
+   692→   692→    gl.enable(gl.DEPTH_TEST);
+   693→   693→    gl.clearColor(0, 0, 0, 1);
+   694→   694→    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+   695→   695→
+   696→   696→    gl.uniformMatrix4fv(this.uLoc.uWorldMatrix, false, this.worldMatrix);
+   697→   697→    gl.uniformMatrix4fv(this.uLoc.uViewMatrix, false, this.camera.matrices.view);
+   698→   698→    gl.uniformMatrix4fv(this.uLoc.uProjectionMatrix, false, this.camera.matrices.projection);
+   699→   699→    gl.uniform3f(
+   700→   700→      this.uLoc.uCameraPosition!,
+   701→   701→      this.camera.position[0],
+   702→   702→      this.camera.position[1],
+   703→   703→      this.camera.position[2],
+   704→   704→    );
+   705→   705→    gl.uniform4f(
+   706→   706→      this.uLoc.uRotationAxisVelocity!,
+   707→   707→      this.control.rotationAxis[0],
+   708→   708→      this.control.rotationAxis[1],
+   709→   709→      this.control.rotationAxis[2],
+   710→   710→      this.smoothRotationVelocity * 1.1,
+   711→   711→    );
+   712→   712→    gl.uniform1i(this.uLoc.uItemCount!, this.items.length);
+   713→   713→    gl.uniform1i(this.uLoc.uAtlasSize!, this.atlasSize);
+   714→   714→
+   715→   715→    gl.uniform1i(this.uLoc.uTex!, 0);
+   716→   716→    gl.activeTexture(gl.TEXTURE0);
+   717→   717→    gl.bindTexture(gl.TEXTURE_2D, this.tex);
+   718→   718→
+   719→   719→    gl.bindVertexArray(this.discVAO);
+   720→   720→    gl.drawElementsInstanced(
+   721→   721→      gl.TRIANGLES,
+   722→   722→      this.discBuffers.indices.length,
+   723→   723→      gl.UNSIGNED_SHORT,
+   724→   724→      0,
+   725→   725→      this.DISC_COUNT,
+   726→   726→    );
+   727→   727→  }
+   728→   728→
+   729→   729→  private updateCamera() {
+   730→   730→    mat4.targetTo(this.camera.matrix, this.camera.position, [0, 0, 0], this.camera.up);
+   731→   731→    mat4.invert(this.camera.matrices.view, this.camera.matrix);
+   732→   732→  }
+   733→   733→
+   734→   734→  private updateProjection() {
+   735→   735→    const gl = this.gl;
+   736→   736→    this.camera.aspect = gl.canvas.clientWidth / gl.canvas.clientHeight;
+   737→   737→    const h = this.SPHERE_R * 0.35;
+   738→   738→    const d = this.camera.position[2];
+   739→   739→    if (this.camera.aspect > 1) {
+   740→   740→      this.camera.fov = 2 * Math.atan(h / d);
+   741→   741→    } else {
+   742→   742→      this.camera.fov = 2 * Math.atan(h / this.camera.aspect / d);
+   743→   743→    }
+   744→   744→    mat4.perspective(
+   745→   745→      this.camera.matrices.projection,
+   746→   746→      this.camera.fov,
+   747→   747→      this.camera.aspect,
+   748→   748→      this.camera.near,
+   749→   749→      this.camera.far,
+   750→   750→    );
+   751→   751→    mat4.invert(this.camera.matrices.inversProjection, this.camera.matrices.projection);
+   752→   752→  }
+   753→   753→
+   754→   754→  private onControlUpdate(dt: number) {
+   755→   755→    const ts = dt / this.TFD + 0.0001;
+   756→   756→    let damping = 5 / ts;
+   757→   757→    let camZ = 3 * this.scaleFactor;
+   758→   758→    const moving = this.control.isPointerDown || Math.abs(this.smoothRotationVelocity) > 0.01;
+   759→   759→
+   760→   760→    if (moving !== this.movementActive) {
+   761→   761→      this.movementActive = moving;
+   762→   762→      this.onMovementChange(moving);
+   763→   763→    }
+   764→   764→
+   765→   765→    if (!this.control.isPointerDown) {
+   766→   766→      const idx = this.findNearestVertex();
+   767→   767→      const itemIdx = idx % Math.max(1, this.items.length);
+   768→   768→      this.onActiveChange(itemIdx);
+   769→   769→      const snap = vec3.normalize(vec3.create(), this.getVertexWorldPos(idx));
+   770→   770→      this.control.snapTargetDirection = snap;
+   771→   771→    } else {
+   772→   772→      camZ += this.control.rotationVelocity * 80 + 2.5;
+   773→   773→      damping = 7 / ts;
+   774→   774→    }
+   775→   775→
+   776→   776→    this.camera.position[2] += (camZ - this.camera.position[2]) / damping;
+   777→   777→    this.updateCamera();
+   778→   778→  }
+   779→   779→
+   780→   780→  private findNearestVertex(): number {
+   781→   781→    const n = this.control.snapDirection;
+   782→   782→    const inv = quat.conjugate(quat.create(), this.control.orientation);
+   783→   783→    const nt = vec3.transformQuat(vec3.create(), n, inv);
+   784→   784→    let maxD = -1;
+   785→   785→    let nearest = 0;
+   786→   786→    for (let i = 0; i < this.instancePositions.length; i++) {
+   787→   787→      const d = vec3.dot(nt, this.instancePositions[i]);
+   788→   788→      if (d > maxD) {
+   789→   789→        maxD = d;
+   790→   790→        nearest = i;
+   791→   791→      }
+   792→   792→    }
+   793→   793→    return nearest;
+   794→   794→  }
+   795→   795→
+   796→   796→  private getVertexWorldPos(index: number): vec3 {
+   797→   797→    return vec3.transformQuat(vec3.create(), this.instancePositions[index], this.control.orientation);
+   798→   798→  }
+   799→   799→}
+   800→   800→
+   801→   801→// ─── React component ─────────────────────────────────────
+   802→   802→
+   803→   803→const DEFAULT_ITEMS: InfiniteMenuItem[] = [
+   804→   804→  {
+   805→   805→    image: 'https://picsum.photos/900/900?grayscale',
+   806→   806→    link: '',
+   807→   807→    title: '',
+   808→   808→    description: '',
+   809→   809→  },
+   810→   810→];
+   811→   811→
+   812→   812→export default function InfiniteMenu({ items = [], scale = 1.0 }: InfiniteMenuProps) {
+   813→   813→  const canvasRef = useRef<HTMLCanvasElement>(null);
+   814→   814→  const sketchRef = useRef<InfiniteGridMenu | null>(null);
+   815→   815→  const [activeItem, setActiveItem] = useState<InfiniteMenuItem | null>(null);
+   816→   816→  const [isMoving, setIsMoving] = useState(false);
+   817→   817→
+   818→   818→  const handleActiveItem = useCallback(
+   819→   819→    (index: number) => {
+   820→   820→      const itemIndex = index % Math.max(1, items.length);
+   821→   821→      setActiveItem(items[itemIndex] ?? null);
+   822→   822→    },
+   823→   823→    [items],
+   824→   824→  );
+   825→   825→
+   826→   826→  useEffect(() => {
+   827→   827→    const canvas = canvasRef.current;
+   828→   828→    if (!canvas) return;
+   829→   829→
+   830→   830→    sketchRef.current = new InfiniteGridMenu(
+   831→   831→      canvas,
+   832→   832→      items.length ? items : DEFAULT_ITEMS,
+   833→   833→      handleActiveItem,
+   834→   834→      setIsMoving,
+   835→   835→      (sk) => sk.run(),
+   836→   836→      scale,
+   837→   837→    );
+   838→   838→
+   839→   839→    const handleResize = () => {
+   840→   840→      sketchRef.current?.resize();
+   841→   841→    };
+   842→   842→    window.addEventListener('resize', handleResize);
+   843→   843→    handleResize();
+   844→   844→
+   845→   845→    return () => {
+   846→   846→      window.removeEventListener('resize', handleResize);
+   847→   847→      sketchRef.current?.destroy();
+   848→   848→      sketchRef.current = null;
+   849→   849→    };
+   850→   850→  }, [items, scale, handleActiveItem]);
+   851→   851→
+   852→   852→  const handleClick = () => {
+   853→   853→    if (!activeItem?.link) return;
+   854→   854→    if (activeItem.link.startsWith('http')) {
+   855→   855→      window.open(activeItem.link, '_blank');
+   856→   856→    }
+   857→   857→  };
+   858→   858→
+   859→   859→  return (
+   860→   860→    <div className="relative w-full h-full">
+   861→   861→      <canvas
+   862→   862→        ref={canvasRef}
+   863→   863→        className="cursor-grab w-full h-full outline-none active:cursor-grabbing"
+   864→   864→        style={{ touchAction: 'none' }}
+   865→   865→      />
+   866→   866→
+   867→   867→      {activeItem && (
+   868→   868→        <>
+   869→   869→          <h2
+   870→   870→            className={`
+   871→   871→              select-none
+   872→   872→              absolute
+   873→   873→              font-black
+   874→   874→              text-white
+   875→   875→              text-6xl sm:text-[4rem]
+   876→   876→              left-[1.6em]
+   877→   877→              top-1/2
+   878→   878→              transform
+   879→   879→              translate-x-[20%]
+   880→   880→              -translate-y-1/2
+   881→   881→              transition-all
+   882→   882→              ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
+   883→   883→              ${
+   884→   884→                isMoving
+   885→   885→                  ? 'opacity-0 pointer-events-none duration-[100ms]'
+   886→   886→                  : 'opacity-100 pointer-events-auto duration-[500ms]'
+   887→   887→              }
+   888→   888→            `}
+   889→   889→          >
+   890→   890→            {activeItem.title}
+   891→   891→          </h2>
+   892→   892→
+   893→   893→          <p
+   894→   894→            className={`
+   895→   895→              select-none
+   896→   896→              absolute
+   897→   897→              max-w-[10ch]
+   898→   898→              text-white/80
+   899→   899→              text-xl sm:text-[1.5rem]
+   900→   900→              top-1/2
+   901→   901→              right-[1%]
+   902→   902→              transition-all
+   903→   903→              ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
+   904→   904→              ${
+   905→   905→                isMoving
+   906→   906→                  ? 'opacity-0 pointer-events-none duration-[100ms] translate-x-[-60%] -translate-y-1/2'
+   907→   907→                  : 'opacity-100 pointer-events-auto duration-[500ms] translate-x-[-90%] -translate-y-1/2'
+   908→   908→              }
+   909→   909→            `}
+   910→   910→          >
+   911→   911→            {activeItem.description}
+   912→   912→          </p>
+   913→   913→
+   914→   914→          {activeItem.link && (
+   915→   915→            <button
+   916→   916→              onClick={handleClick}
+   917→   917→              className={`
+   918→   918→                absolute
+   919→   919→                left-1/2
+   920→   920→                z-10
+   921→   921→                w-[60px]
+   922→   922→                h-[60px]
+   923→   923→                grid
+   924→   924→                place-items-center
+   925→   925→                bg-[#00ffff]
+   926→   926→                border-[5px]
+   927→   927→                border-black
+   928→   928→                rounded-full
+   929→   929→                cursor-pointer
+   930→   930→                transition-all
+   931→   931→                ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
+   932→   932→                ${
+   933→   933→                  isMoving
+   934→   934→                    ? 'bottom-[-80px] opacity-0 pointer-events-none duration-[100ms] scale-0 -translate-x-1/2'
+   935→   935→                    : 'bottom-[3.8em] opacity-100 pointer-events-auto duration-[500ms] scale-100 -translate-x-1/2'
+   936→   936→                }
+   937→   937→              `}
+   938→   938→            >
+   939→   939→              <span className="select-none relative text-[#120F17] text-[26px] leading-none">&#x2197;</span>
+   940→   940→            </button>
+   941→   941→          )}
+   942→   942→        </>
+   943→   943→      )}
+   944→   944→    </div>
+   945→   945→  );
+   946→   946→}
