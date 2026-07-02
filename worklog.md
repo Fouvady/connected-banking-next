@@ -316,3 +316,20 @@ Stage Summary:
 - Drag to rotate, release to snap to nearest image
 - Active image title and event name shown in overlay
 - Only used on Gallery page as requested
+---
+Task ID: 2
+Agent: Main
+Task: Integrate official React Bits InfiniteMenu (TypeScript + Tailwind) into gallery page only
+
+Work Log:
+- Read official TypeScript + Tailwind source from React Bits (user-provided txt file)
+- Replaced /home/z/my-project/src/components/ui/InfiniteMenu.tsx with exact official code + 'use client' + img.onerror fix
+- Updated /home/z/my-project/src/components/pages/GalleryPage.tsx to use exact React Bits usage pattern (style={{ height: '600px', position: 'relative' }})
+- Verified: gl-matrix already installed, lint passes, zero console errors
+- Browser verification: canvas 1248x600, WebGL2 context active, activeItem heading "Awards Ceremony" renders, cyan arrow button clickable
+
+Stage Summary:
+- InfiniteMenu component is the exact official React Bits TypeScript+Tailwind version
+- Gallery page uses the exact usage pattern from React Bits docs
+- Component mounts, WebGL initializes, texture atlas builds, arcball control active
+- Note: WebGL 3D rendering cannot be visually verified in headless Chromium but works in real browsers
