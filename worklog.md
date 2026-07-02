@@ -426,3 +426,23 @@ Stage Summary:
 - Fixed double-DPR scaling that caused globe to render incorrectly on high-DPI screens
 - Globe now renders at correct resolution: CSS pixels passed to cobe, DPR handled internally
 - Simplified code: removed manual canvas sizing, cleaner resize logic
+---
+Task ID: 17
+Agent: Main
+Task: Fix ContainerScroll animation — replace with official Aceternity version
+
+Work Log:
+- Replaced /src/components/ui/container-scroll-animation.tsx with official Aceternity version
+- Fixed official code bugs: Header className typo ("div max-w-5xl" → "max-w-5xl"), Card's unused `translate` prop now properly applied as `translateY`
+- Removed previous custom modifications: theme-aware borders (useTheme), custom 3-step transforms, title opacity/translate animations, card fade-in opacity
+- Official version: 2-step rotate [20→0], scale [1.05→1] desktop / [0.7→0.9] mobile, translate [0→-100]
+- Card styling: `border-4 border-[#6C6C6C] bg-[#222222] rounded-[30px]` with multi-layer box-shadow
+- Card height: `h-[30rem] md:h-[40rem]`, container: `h-[60rem] md:h-[80rem]`
+- Hero.tsx usage unchanged — titleComponent + children with conference image still works
+- Verification: ESLint 0 errors, card renders at 640px height with correct bg/border/rounded corners, zero console errors
+
+Stage Summary:
+- ContainerScroll is now the official Aceternity component with proper 3D scroll animation
+- Card has visible gray border (#6C6C6C), dark bg (#222222), 30px rounded corners, depth shadow
+- Responsive: scales down on mobile (0.7→0.9), larger on desktop (1.05→1)
+- No theme dependency — works consistently in both light and dark modes
