@@ -7,8 +7,6 @@ import { MapPin } from 'lucide-react';
 import { regions } from '@/lib/data';
 import { useNavigation } from '@/store/navigation';
 import { useScrollReveal } from '@/hooks/use-animations';
-import { Sparkles } from '@/components/ui/sparkles';
-import type { GlobeLocation } from '@/components/ui/earth-globe';
 
 const EarthGlobe = dynamic(() => import('@/components/ui/earth-globe'), {
   ssr: false,
@@ -57,48 +55,12 @@ export default function GlobalPresence() {
             onRegionLeave={handleCardLeave}
             className="w-full h-full"
           />
+          {/* Bottom gradient mask — covers atmosphere glow bleed */}
+          <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-black to-transparent z-10 pointer-events-none" />
         </div>
-      </div>
 
-      {/* ── Sparkles + Glow (contained, no bleed) ── */}
-      <div
-        className="
-          relative h-40 sm:h-48 w-full overflow-hidden
-          bg-[#08132b]
-          mask-[radial-gradient(60%_80%_at_50%_0%,white,transparent)]
-        "
-      >
-        {/* Blue glow */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 0%, rgba(50,115,255,0.3) 0%, transparent 65%)',
-          }}
-        />
-
-        {/* Sparkles particles */}
-        <Sparkles
-          density={1000}
-          color="#a0c4ff"
-          minSize={0.3}
-          maxSize={1.4}
-          className="absolute inset-0"
-        />
-
-        {/* Curved horizon surface */}
-        <div
-          className="
-            absolute -left-1/2 top-1/2
-            aspect-[1/0.7] w-[200%]
-            rounded-[10%]
-            border-t border-[#163474]
-            bg-[#08132b]
-          "
-        />
-
-        {/* Bottom fade to page background */}
-        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-background to-transparent z-10 pointer-events-none" />
+        {/* Clean buffer — ensures zero glow bleed onto cards */}
+        <div className="relative h-16 sm:h-20 bg-black" />
       </div>
 
       {/* ── Region Cards (bidirectional interaction with globe) ── */}

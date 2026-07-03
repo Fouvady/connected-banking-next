@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useCallback, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -22,16 +22,13 @@ export interface GlobeConnection {
 
 export interface EarthGlobeProps {
   className?: string;
-  /** Slug of the region the parent wants highlighted (from card hover). */
   highlightedRegion?: string | null;
-  /** Fired when user hovers a marker on the globe. */
   onRegionHover?: (slug: string) => void;
-  /** Fired when user stops hovering a marker. */
   onRegionLeave?: () => void;
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   DATA — 8 CBS markets + connections + camera keyframes
+   DATA — 8 CBS markets + connections
    ═══════════════════════════════════════════════════════════════ */
 
 export const CBS_LOCATIONS: GlobeLocation[] = [
@@ -54,34 +51,31 @@ const CONNECTIONS: GlobeConnection[] = [
   { from: 'oman', to: 'riyadh' },
 ];
 
-interface CameraKeyframe {
-  lat: number;
-  lng: number;
-  duration: number; // seconds to hold
-}
-
-const CAMERA_SEQUENCE: CameraKeyframe[] = [
-  { lat: 5, lng: 25, duration: 7 },     // Africa
-  { lat: 25, lng: 48, duration: 5.5 },   // Middle East
-  { lat: 38, lng: 32, duration: 5 },     // Turkey / East Med
-  { lat: -10, lng: 28, duration: 5 },    // Southern Africa
-  { lat: 5, lng: 25, duration: 4 },      // Back to Africa
-];
-
 const GLOBE_RADIUS = 2;
 
 /* ═══════════════════════════════════════════════════════════════
    HELPERS
    ═══════════════════════════════════════════════════════════════ */
 
-/** Convert lat/lng (degrees) to a 3-D point on the globe surface. */
+/**
+ * Convert lat/lng (degrees) to 3-D position on the sphere.
+ * Coordinate system matches Three.js SphereGeometry UV mapping
+ * so that markers align with the Earth texture.
+ *
+ * Three.js SphereGeometry:
+ *   vertex.x = -radius * cos(u*2π) * sin(v*π)
+ *   vertex.y =  radius * cos(v*π)
+ *   vertex.z =  radius * sin(u*2π) * sin(v*π)
+ *
+ * With u = (lng+180)/360, v = (90-lat)/180 this simplifies to:
+ */
 function latLngToVec3(lat: number, lng: number, r: number): THREE.Vector3 {
-  const phi = (90 - lat) * (Math.PI / 180);
-  const theta = (lng + 180) * (Math.PI / 180);
+  const latRad = (lat * Math.PI) / 180;
+  const lngRad = (lng * Math.PI) / 180;
   return new THREE.Vector3(
-    -r * Math.sin(phi) * Math.cos(theta),
-    r * Math.cos(phi),
-    r * Math.sin(phi) * Math.sin(theta),
+    r * Math.cos(lngRad) * Math.cos(latRad),
+    r * Math.sin(latRad),
+    -r * Math.sin(lngRad) * Math.cos(latRad),
   );
 }
 
@@ -97,6 +91,20 @@ function getBySlug(slug: string): GlobeLocation | undefined {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   PENDULUM CONFIG
+   Camera oscillates gently between Africa and Middle East.
+   All 8 CBS locations stay visible at all times.
+   ═══════════════════════════════════════════════════════════════ */
+
+const PENDULUM = {
+  centerLat: 5,
+  centerLng: 28,
+  lngAmplitude: 10,  // ±10° longitude (18° to 38°)
+  latAmplitude: 4,   // ±4° latitude (1° to 9°)
+  period: 20,        // seconds for full cycle
+};
+
+/* ═══════════════════════════════════════════════════════════════
    COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 
@@ -107,9 +115,7 @@ export default function EarthGlobe({
   onRegionLeave,
 }: EarthGlobeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const labelsRef = useRef<HTMLDivElement>(null);
 
-  // Expose hovered slug to parent for label rendering
   const [activeLabel, setActiveLabel] = useState<{
     slug: string;
     name: string;
@@ -120,37 +126,25 @@ export default function EarthGlobe({
 
   // ── Refs for Three.js objects ────────────────────────────
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-  const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-  const earthRef = useRef<THREE.Mesh | null>(null);
-  const markersGroupRef = useRef<THREE.Group | null>(null);
-  const arcsGroupRef = useRef<THREE.Group | null>(null);
   const markerMeshesRef = useRef<Map<string, THREE.Mesh>>(new Map());
-  const pulseRingsRef = useRef<Map<string, THREE.Mesh>>(new Map());
+  const pulseRingsRef = useRef<Map<string, THREE.Mesh[]>>(new Map());
+  const spritesRef = useRef<Map<string, THREE.Sprite>>(new Map());
   const frameIdRef = useRef(0);
 
   // ── Camera state ─────────────────────────────────────────
   const camState = useRef({
-    theta: (30 * Math.PI) / 180, // longitude rotation
-    phi: (20 * Math.PI) / 180,   // latitude tilt
-    radius: 5.2,
-    targetTheta: (30 * Math.PI) / 180,
-    targetPhi: (20 * Math.PI) / 180,
-    targetRadius: 5.2,
+    currentPos: new THREE.Vector3(0, 0, 5),
+    targetPos: new THREE.Vector3(0, 0, 5),
+    radius: 5,
+    targetRadius: 5,
     isDragging: false,
     dragStartX: 0,
     dragStartY: 0,
-    dragStartTheta: 0,
-    dragStartPhi: 0,
+    dragStartTarget: new THREE.Vector3(),
     lastInteraction: 0,
-    kfIndex: 0,
-    kfElapsed: 0,
-    kfTransitioning: false,
-    kfFrom: { theta: 0, phi: 0 },
-    kfTo: { theta: 0, phi: 0 },
-    kfTransElapsed: 0,
-    kfTransDuration: 2.5,
-    pausedByHighlight: false,
+    highlightBlend: 0, // 0=pendulum, 1=highlight
+    highlightTarget: new THREE.Vector3(),
   });
 
   // ── Main setup effect ────────────────────────────────────
@@ -176,7 +170,6 @@ export default function EarthGlobe({
 
     // ── Scene ──
     const scene = new THREE.Scene();
-    sceneRef.current = scene;
 
     // ── Camera ──
     const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
@@ -195,12 +188,13 @@ export default function EarthGlobe({
     backLight.position.set(-3, -2, -5);
     scene.add(backLight);
 
-    // ── Earth Sphere (custom shader for dark-theme realistic Earth) ──
+    // ── Earth Sphere (dark-theme shader) ──
     const earthGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 64, 64);
     const earthMat = new THREE.ShaderMaterial({
       uniforms: {
         uMap: { value: null as THREE.Texture | null },
         uLightDir: { value: new THREE.Vector3(0.5, 0.3, 0.8).normalize() },
+        uHasTexture: { value: 0.0 },
       },
       vertexShader: `
         varying vec2 vUv;
@@ -217,30 +211,34 @@ export default function EarthGlobe({
       fragmentShader: `
         uniform sampler2D uMap;
         uniform vec3 uLightDir;
+        uniform float uHasTexture;
         varying vec2 vUv;
         varying vec3 vNormal;
         varying vec3 vViewPos;
+
         void main() {
           vec4 tex = texture2D(uMap, vUv);
 
-          // Land detection: ocean is high-blue; land has more red/green relative to blue
           float blue = tex.b;
           float green = tex.g;
           float red = tex.r;
           float brightness = (red + green + blue) * 0.333;
 
-          float isNotOcean = 1.0 - smoothstep(0.2, 0.45, blue - max(red, green) * 0.8);
-          float hasBrightness = smoothstep(0.06, 0.14, brightness);
-          float landFactor = isNotOcean * hasBrightness;
+          // Ocean detection: high blue relative to red/green
+          float isOcean = smoothstep(0.12, 0.35, blue - max(red, green) * 0.7);
+          // Very dark = deep ocean
+          float isDark = 1.0 - smoothstep(0.02, 0.07, brightness);
+          float landFactor = (1.0 - isOcean) * (1.0 - isDark * 0.6);
+          landFactor = clamp(landFactor, 0.0, 1.0);
 
           // Deep navy oceans
-          vec3 oceanColor = vec3(0.015, 0.05, 0.14);
+          vec3 oceanColor = vec3(0.012, 0.04, 0.12);
 
-          // Illuminated land: blend original texture with blue-white glow
-          vec3 landGlow = vec3(0.18, 0.42, 0.65);
+          // Illuminated land — subtle blue-white tint
+          vec3 landGlow = vec3(0.15, 0.38, 0.62);
           vec3 landColor = mix(
-            tex.rgb * 0.45 + landGlow * 0.55,
-            tex.rgb * 0.55 + landGlow * 0.45,
+            tex.rgb * 0.4 + landGlow * 0.6,
+            tex.rgb * 0.5 + landGlow * 0.5,
             0.5
           );
 
@@ -249,18 +247,24 @@ export default function EarthGlobe({
           // Diffuse lighting for 3D depth
           vec3 n = normalize(vNormal);
           float diff = max(0.0, dot(n, uLightDir));
-          color += vec3(0.06, 0.1, 0.18) * diff * 0.6;
+          color += vec3(0.05, 0.09, 0.16) * diff * 0.5;
 
-          // Specular on oceans
+          // Subtle specular on oceans
           vec3 viewDir = normalize(-vViewPos);
           vec3 halfDir = normalize(uLightDir + viewDir);
-          float spec = pow(max(0.0, dot(n, halfDir)), 25.0);
-          color += vec3(0.08, 0.12, 0.22) * spec * (1.0 - landFactor) * 0.5;
+          float spec = pow(max(0.0, dot(n, halfDir)), 30.0);
+          color += vec3(0.06, 0.10, 0.20) * spec * (1.0 - landFactor) * 0.4;
 
           // Fresnel atmosphere rim glow
           float fresnel = 1.0 - max(0.0, dot(viewDir, n));
-          fresnel = pow(fresnel, 3.2);
-          color += vec3(0.14, 0.38, 0.82) * fresnel * 0.4;
+          fresnel = pow(fresnel, 3.5);
+          color += vec3(0.12, 0.35, 0.78) * fresnel * 0.35;
+
+          // If no texture, add subtle noise to avoid flat sphere
+          if (uHasTexture < 0.5) {
+            float noise = fract(sin(dot(vUv * 200.0, vec2(12.9898, 78.233))) * 43758.5453);
+            color += vec3(0.02, 0.04, 0.08) * noise * 0.3;
+          }
 
           gl_FragColor = vec4(color, 1.0);
         }
@@ -268,9 +272,8 @@ export default function EarthGlobe({
     });
     const earth = new THREE.Mesh(earthGeo, earthMat);
     scene.add(earth);
-    earthRef.current = earth;
 
-    // Load Earth texture asynchronously
+    // Load Earth texture
     const textureLoader = new THREE.TextureLoader();
     textureLoader.crossOrigin = 'anonymous';
     textureLoader.load(
@@ -278,9 +281,13 @@ export default function EarthGlobe({
       (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         earthMat.uniforms.uMap.value = tex;
+        earthMat.uniforms.uHasTexture.value = 1.0;
       },
       undefined,
-      () => { /* texture failed — shader renders deep navy fallback */ },
+      () => {
+        // Texture failed — fallback to dark navy sphere with markers
+        earthMat.uniforms.uHasTexture.value = 0.0;
+      },
     );
 
     // ── Atmosphere Glow ──
@@ -304,8 +311,8 @@ export default function EarthGlobe({
           vec3 viewDir = normalize(uCameraPos - vWorldPos);
           float fresnel = 1.0 - max(0.0, dot(viewDir, vWorldNormal));
           fresnel = pow(fresnel, 3.5);
-          vec3 col = mix(vec3(0.1, 0.35, 0.8), vec3(0.2, 0.6, 1.0), fresnel);
-          gl_FragColor = vec4(col, fresnel * 0.45);
+          vec3 col = mix(vec3(0.08, 0.30, 0.75), vec3(0.18, 0.55, 1.0), fresnel);
+          gl_FragColor = vec4(col, fresnel * 0.4);
         }
       `,
       uniforms: {
@@ -321,14 +328,14 @@ export default function EarthGlobe({
     // ── Markers ──
     const markersGroup = new THREE.Group();
     scene.add(markersGroup);
-    markersGroupRef.current = markersGroup;
 
-    const markerGeo = new THREE.SphereGeometry(0.055, 16, 16);
-    const pulseGeo = new THREE.RingGeometry(0.06, 0.09, 32);
+    const markerGeo = new THREE.SphereGeometry(0.045, 16, 16);
+    const pulseGeo = new THREE.RingGeometry(0.055, 0.085, 32);
     const markerMeshes = new Map<string, THREE.Mesh>();
     const pulseRings = new Map<string, THREE.Mesh[]>();
+    const sprites = new Map<string, THREE.Sprite>();
 
-    // ── Create a glow sprite texture ──
+    // Glow sprite texture
     const spriteCanvas = document.createElement('canvas');
     spriteCanvas.width = 64;
     spriteCanvas.height = 64;
@@ -341,12 +348,11 @@ export default function EarthGlobe({
     sCtx.fillStyle = grad;
     sCtx.fillRect(0, 0, 64, 64);
     const spriteTex = new THREE.CanvasTexture(spriteCanvas);
-    const spritesRef = new Map<string, THREE.Sprite>();
 
     for (const loc of CBS_LOCATIONS) {
       const pos = latLngToVec3(loc.lat, loc.lng, GLOBE_RADIUS * 1.012);
 
-      // Marker dot — bright cyan with emissive feel
+      // Marker dot
       const mat = new THREE.MeshBasicMaterial({ color: 0x66ddff, depthWrite: false });
       const mesh = new THREE.Mesh(markerGeo, mat);
       mesh.position.copy(pos);
@@ -354,7 +360,7 @@ export default function EarthGlobe({
       markersGroup.add(mesh);
       markerMeshes.set(loc.slug, mesh);
 
-      // Glow sprite (always faces camera, visible even on far side)
+      // Glow sprite
       const spriteMat = new THREE.SpriteMaterial({
         map: spriteTex,
         transparent: true,
@@ -363,10 +369,10 @@ export default function EarthGlobe({
         blending: THREE.AdditiveBlending,
       });
       const sprite = new THREE.Sprite(spriteMat);
-      sprite.position.copy(pos.clone().multiplyScalar(1.03));
-      sprite.scale.set(0.35, 0.35, 1);
+      sprite.position.copy(pos.clone().multiplyScalar(1.025));
+      sprite.scale.set(0.3, 0.3, 1);
       markersGroup.add(sprite);
-      spritesRef.set(loc.slug, sprite);
+      sprites.set(loc.slug, sprite);
 
       // Pulse rings (2 staggered)
       const rings: THREE.Mesh[] = [];
@@ -374,13 +380,13 @@ export default function EarthGlobe({
         const ringMat = new THREE.MeshBasicMaterial({
           color: 0x44aaff,
           transparent: true,
-          opacity: 0.6,
+          opacity: 0.5,
           side: THREE.DoubleSide,
           depthWrite: false,
         });
         const ring = new THREE.Mesh(pulseGeo, ringMat);
         ring.position.copy(pos);
-        ring.lookAt(pos.clone().multiplyScalar(2)); // Face outward
+        ring.lookAt(pos.clone().multiplyScalar(2));
         markersGroup.add(ring);
         rings.push(ring);
       }
@@ -389,11 +395,11 @@ export default function EarthGlobe({
 
     markerMeshesRef.current = markerMeshes;
     pulseRingsRef.current = pulseRings;
+    spritesRef.current = sprites;
 
     // ── Connection Arcs ──
     const arcsGroup = new THREE.Group();
     scene.add(arcsGroup);
-    arcsGroupRef.current = arcsGroup;
 
     for (const conn of CONNECTIONS) {
       const fromLoc = getBySlug(conn.from);
@@ -403,7 +409,6 @@ export default function EarthGlobe({
       const start = latLngToVec3(fromLoc.lat, fromLoc.lng, GLOBE_RADIUS);
       const end = latLngToVec3(toLoc.lat, toLoc.lng, GLOBE_RADIUS);
 
-      // Control point: midpoint elevated above globe surface
       const mid = start.clone().add(end).multiplyScalar(0.5);
       const dist = start.distanceTo(end);
       mid.normalize().multiplyScalar(GLOBE_RADIUS + dist * 0.35);
@@ -415,18 +420,17 @@ export default function EarthGlobe({
       const arcMat = new THREE.LineBasicMaterial({
         color: 0x3b82f6,
         transparent: true,
-        opacity: 0.25,
+        opacity: 0.22,
         depthWrite: false,
       });
 
       const arc = new THREE.Line(arcGeo, arcMat);
-      arc.userData = { curve, material: arcMat };
       arcsGroup.add(arc);
     }
 
-    // ── Raycaster for hover ──
+    // ── Raycaster ──
     const raycaster = new THREE.Raycaster();
-    raycaster.params.Points = { threshold: 0.1 };
+    raycaster.params.Points = { threshold: 0.15 };
     const mouse = new THREE.Vector2();
 
     // ── Visibility Observer ──
@@ -437,14 +441,10 @@ export default function EarthGlobe({
     );
     observer.observe(container);
 
-    // ── Camera initial position ──
-    const initKf = CAMERA_SEQUENCE[0];
-    camState.current.targetTheta = camState.current.theta =
-      ((initKf.lng + 90) * Math.PI) / 180;
-    camState.current.targetPhi = camState.current.phi =
-      ((90 - initKf.lat) * Math.PI) / 180;
-    camState.current.kfIndex = 0;
-    camState.current.kfElapsed = 0;
+    // ── Initial camera position (centered on Africa) ──
+    const initPos = latLngToVec3(PENDULUM.centerLat, PENDULUM.centerLng, camState.current.radius);
+    camState.current.currentPos.copy(initPos);
+    camState.current.targetPos.copy(initPos);
 
     // ═══════════════════════════════════════════════════════════
     // ANIMATION LOOP
@@ -456,98 +456,87 @@ export default function EarthGlobe({
       if (!isVisible) return;
 
       const now = performance.now();
-      const dt = Math.min((now - prevTime) / 1000, 0.1); // cap delta
+      const dt = Math.min((now - prevTime) / 1000, 0.1);
       prevTime = now;
       const cs = camState.current;
       const time = now / 1000;
 
-      // ── 1. Camera keyframe sequence ──
-      if (!cs.isDragging && !cs.pausedByHighlight) {
-        cs.kfElapsed += dt;
-        const kf = CAMERA_SEQUENCE[cs.kfIndex];
+      // ── 1. Compute pendulum target ──
+      const pendulumPhase = (time / PENDULUM.period) * Math.PI * 2;
+      const pendLat = PENDULUM.centerLat + Math.sin(pendulumPhase) * PENDULUM.latAmplitude;
+      const pendLng = PENDULUM.centerLng + Math.sin(pendulumPhase) * PENDULUM.lngAmplitude;
+      const pendulumPos = latLngToVec3(pendLat, pendLng, cs.radius);
 
-        if (cs.kfElapsed >= kf.duration) {
-          cs.kfElapsed = 0;
-          cs.kfIndex = (cs.kfIndex + 1) % CAMERA_SEQUENCE.length;
-          cs.kfTransitioning = true;
-          const nextKf = CAMERA_SEQUENCE[cs.kfIndex];
-          cs.kfFrom = { theta: cs.targetTheta, phi: cs.targetPhi };
-          cs.kfTo = {
-            theta: ((nextKf.lng + 90) * Math.PI) / 180,
-            phi: ((90 - nextKf.lat) * Math.PI) / 180,
-          };
-          cs.kfTransElapsed = 0;
-        }
+      // ── 2. Blend pendulum with highlight ──
+      if (highlightedRegion) {
+        cs.highlightBlend = Math.min(1, cs.highlightBlend + dt * 2.5);
+      } else {
+        cs.highlightBlend = Math.max(0, cs.highlightBlend - dt * 1.5);
+      }
 
-        if (cs.kfTransitioning) {
-          cs.kfTransElapsed += dt;
-          const t = smoothstep(
-            Math.min(1, cs.kfTransElapsed / cs.kfTransDuration),
-          );
-          cs.targetTheta = cs.kfFrom.theta + (cs.kfTo.theta - cs.kfFrom.theta) * t;
-          cs.targetPhi = cs.kfFrom.phi + (cs.kfTo.phi - cs.kfFrom.phi) * t;
-          if (t >= 1) cs.kfTransitioning = false;
+      cs.targetPos.lerpVectors(pendulumPos, cs.highlightTarget, cs.highlightBlend);
+
+      // Don't override target if user is dragging
+      if (!cs.isDragging) {
+        // Also handle auto-resume: if user interacted >8s ago, smoothly return to pendulum
+        if (cs.lastInteraction > 0 && now - cs.lastInteraction > 8000) {
+          // The targetPos is already set by pendulum/highlight blend
         }
       }
 
-      // ── 2. Smooth camera follow ──
-      const lerpFactor = 1 - Math.pow(0.05, dt);
-      cs.theta += (cs.targetTheta - cs.theta) * lerpFactor;
-      cs.phi += (cs.targetPhi - cs.phi) * lerpFactor;
+      // ── 3. Smooth camera follow ──
+      const lerpFactor = 1 - Math.pow(0.04, dt);
+      cs.currentPos.lerp(cs.targetPos, lerpFactor);
+
+      // ── 4. Zoom lerp ──
       cs.radius += (cs.targetRadius - cs.radius) * lerpFactor;
 
-      // Clamp phi to avoid flipping
-      cs.phi = Math.max(0.1, Math.min(Math.PI - 0.1, cs.phi));
-
-      // ── 3. Update camera position ──
-      camera.position.set(
-        cs.radius * Math.sin(cs.phi) * Math.cos(cs.theta),
-        cs.radius * Math.cos(cs.phi),
-        cs.radius * Math.sin(cs.phi) * Math.sin(cs.theta),
-      );
+      // Update camera
+      const camDir = cs.currentPos.clone().normalize();
+      camera.position.copy(camDir.multiplyScalar(cs.radius));
       camera.lookAt(0, 0, 0);
       atmosMat.uniforms.uCameraPos.value.copy(camera.position);
 
-      // ── 4. Animate pulse rings ──
+      // ── 5. Animate pulse rings ──
       for (const [slug, rings] of pulseRings) {
         const isHighlighted =
           highlightedRegion === slug ||
           (activeLabel && activeLabel.slug === slug);
-        const baseScale = isHighlighted ? 1.6 : 1;
-        const baseOpacity = isHighlighted ? 0.7 : 0.4;
+        const baseScale = isHighlighted ? 1.8 : 1;
+        const baseOpacity = isHighlighted ? 0.7 : 0.45;
 
         for (let i = 0; i < rings.length; i++) {
           const ring = rings[i];
-          const phase = (time * 0.8 + i * 0.5) % 1.0; // 0→1 cycle
-          const scale = baseScale * (1 + phase * 1.5);
+          const phase = (time * 0.7 + i * 0.5) % 1.0;
+          const scale = baseScale * (1 + phase * 1.6);
           const opacity = baseOpacity * (1 - phase);
           ring.scale.set(scale, scale, 1);
           (ring.material as THREE.MeshBasicMaterial).opacity = opacity;
         }
 
-        // Highlight marker glow + sprite
+        // Highlight marker + sprite
         const markerMesh = markerMeshes.get(slug);
         if (markerMesh) {
           const mat = markerMesh.material as THREE.MeshBasicMaterial;
           mat.color.set(isHighlighted ? 0xaaeeff : 0x66ddff);
-          markerMesh.scale.setScalar(isHighlighted ? 1.8 : 1);
+          markerMesh.scale.setScalar(isHighlighted ? 2.0 : 1);
         }
-        const sp = spritesRef.get(slug);
+        const sp = sprites.get(slug);
         if (sp) {
-          const sz = isHighlighted ? 0.55 : 0.35;
+          const sz = isHighlighted ? 0.55 : 0.3;
           sp.scale.set(sz, sz, 1);
-          (sp.material as THREE.SpriteMaterial).opacity = isHighlighted ? 1 : 0.7;
+          (sp.material as THREE.SpriteMaterial).opacity = isHighlighted ? 1 : 0.65;
         }
       }
 
-      // ── 5. Animate arcs (subtle pulse) ──
+      // ── 6. Animate arcs (subtle pulse) ──
       arcsGroup.children.forEach((child) => {
         const arc = child as THREE.Line;
         const mat = arc.material as THREE.LineBasicMaterial;
-        mat.opacity = 0.18 + Math.sin(time * 1.5) * 0.08;
+        mat.opacity = 0.16 + Math.sin(time * 1.2) * 0.06;
       });
 
-      // ── 6. Render ──
+      // ── 7. Render ──
       renderer.render(scene, camera);
     };
 
@@ -558,28 +547,24 @@ export default function EarthGlobe({
       cs.isDragging = true;
       cs.dragStartX = e.clientX;
       cs.dragStartY = e.clientY;
-      cs.dragStartTheta = cs.targetTheta;
-      cs.dragStartPhi = cs.targetPhi;
+      cs.dragStartTarget.copy(cs.targetPos);
       cs.lastInteraction = performance.now();
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      // Raycasting for marker hover (even when not dragging)
       const rect = renderer.domElement.getBoundingClientRect();
       mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
+      // Raycasting for hover (even when not dragging)
       if (!cs.isDragging) {
         raycaster.setFromCamera(mouse, camera);
-        const hits = raycaster.intersectObjects(
-          Array.from(markerMeshes.values()),
-        );
+        const hits = raycaster.intersectObjects(Array.from(markerMeshes.values()));
         if (hits.length > 0) {
           const slug = hits[0].object.userData.slug;
           const loc = getBySlug(slug);
           if (loc) {
             onRegionHover?.(slug);
-            // Project marker to screen for label
             const pos = hits[0].object.position.clone();
             pos.project(camera);
             const hw = container.clientWidth / 2;
@@ -605,9 +590,21 @@ export default function EarthGlobe({
 
       const dx = e.clientX - cs.dragStartX;
       const dy = e.clientY - cs.dragStartY;
-      cs.targetTheta = cs.dragStartTheta - dx * 0.005;
-      cs.targetPhi = cs.dragStartPhi + dy * 0.005;
-      cs.targetPhi = Math.max(0.1, Math.min(Math.PI - 0.1, cs.targetPhi));
+
+      // Convert pixel drag to angular change
+      const angularSensitivity = 0.15; // degrees per pixel
+      const dLng = -dx * angularSensitivity;
+      const dLat = dy * angularSensitivity;
+
+      // Get current target lat/lng from the drag start
+      const startTarget = cs.dragStartTarget.clone().normalize();
+      const startLat = Math.asin(startTarget.y) * (180 / Math.PI);
+      const startLng = -Math.atan2(startTarget.z, startTarget.x) * (180 / Math.PI);
+
+      const newLat = Math.max(-40, Math.min(60, startLat + dLat));
+      const newLng = startLng + dLng;
+
+      cs.targetPos.copy(latLngToVec3(newLat, newLng, cs.radius));
       renderer.domElement.style.cursor = 'grabbing';
     };
 
@@ -619,7 +616,7 @@ export default function EarthGlobe({
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      cs.targetRadius = Math.max(3.5, Math.min(8, cs.targetRadius + e.deltaY * 0.003));
+      cs.targetRadius = Math.max(3.2, Math.min(8, cs.targetRadius + e.deltaY * 0.003));
       cs.lastInteraction = performance.now();
     };
 
@@ -650,13 +647,13 @@ export default function EarthGlobe({
       renderer.domElement.removeEventListener('wheel', onWheel);
       window.removeEventListener('resize', onResize);
 
-      // Dispose Three.js resources
       earthGeo.dispose();
       earthMat.dispose();
       atmosGeo.dispose();
       atmosMat.dispose();
       markerGeo.dispose();
       pulseGeo.dispose();
+      spriteTex.dispose();
       arcsGroup.children.forEach((c) => {
         (c as THREE.Line).geometry.dispose();
         ((c as THREE.Line).material as THREE.Material).dispose();
@@ -665,48 +662,44 @@ export default function EarthGlobe({
       pulseRings.forEach((rings) =>
         rings.forEach((r) => (r.material as THREE.Material).dispose()),
       );
+      sprites.forEach((s) => (s.material as THREE.Material).dispose());
       renderer.dispose();
 
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+    }, []);
 
   // ── Respond to external highlightedRegion prop ────────────
   useEffect(() => {
-    if (!highlightedRegion) {
-      camState.current.pausedByHighlight = false;
-      return;
-    }
+    if (!highlightedRegion) return;
+
     const loc = getBySlug(highlightedRegion);
     if (!loc) return;
 
-    camState.current.pausedByHighlight = true;
-    camState.current.targetTheta = ((loc.lng + 90) * Math.PI) / 180;
-    camState.current.targetPhi = ((90 - loc.lat) * Math.PI) / 180;
-    camState.current.kfTransitioning = false;
+    const pos = latLngToVec3(loc.lat, loc.lng, camState.current.radius);
+    camState.current.highlightTarget.copy(pos);
 
     // Show label for highlighted region
     const camera = cameraRef.current;
     const renderer = rendererRef.current;
     const container = containerRef.current;
     if (camera && renderer && container) {
-      const pos = latLngToVec3(loc.lat, loc.lng, GLOBE_RADIUS);
-      pos.project(camera);
+      const markerPos = latLngToVec3(loc.lat, loc.lng, GLOBE_RADIUS);
+      const projected = markerPos.clone().project(camera);
       const hw = container.clientWidth / 2;
       const hh = container.clientHeight / 2;
       setActiveLabel({
         slug: loc.slug,
         name: loc.name,
         country: loc.country,
-        x: pos.x * hw + hw,
-        y: -pos.y * hh + hh,
+        x: projected.x * hw + hw,
+        y: -projected.y * hh + hh,
       });
     }
 
     return () => {
-      camState.current.pausedByHighlight = false;
       setActiveLabel(null);
     };
   }, [highlightedRegion]);
@@ -717,7 +710,6 @@ export default function EarthGlobe({
       {/* Floating labels */}
       {activeLabel && (
         <div
-          ref={labelsRef}
           className="pointer-events-none absolute z-20 transition-all duration-300"
           style={{
             left: `${activeLabel.x}px`,
@@ -726,7 +718,6 @@ export default function EarthGlobe({
           }}
         >
           <div className="flex flex-col items-center gap-0.5">
-            {/* Connector line */}
             <div className="w-px h-3 bg-blue-400/60" />
             <div className="rounded-lg bg-black/80 backdrop-blur-md border border-blue-400/20 px-3 py-1.5 text-center whitespace-nowrap">
               <p className="text-xs font-semibold text-blue-300 leading-tight">

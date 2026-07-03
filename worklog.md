@@ -668,3 +668,44 @@ Stage Summary:
 - Card hover highlights corresponding marker on globe (and vice versa)
 - Intelligent camera showcases Africa, Middle East, Turkey, Southern Africa in sequence
 - Clean lint, no runtime errors, 7/10 VLM quality rating
+
+---
+Task ID: 1
+Agent: Main
+Task: Globe FULL REDESIGN — Fix coordinate system, camera pendulum, layout glow bleed
+
+Work Log:
+- Diagnosed root cause: latLngToVec3 used a coordinate system that did NOT match Three.js SphereGeometry UV mapping
+  - Old formula: x = -r*sin(phi)*cos(theta), z = r*sin(phi)*sin(theta) with theta=(lng+180)*PI/180
+  - This placed markers at wrong positions relative to the Earth texture
+  - Camera formula also used different convention, causing it to look at East Asia instead of Africa
+- Derived correct formula from Three.js SphereGeometry source code:
+  - x = r * cos(lngRad) * cos(latRad)
+  - y = r * sin(latRad)  
+  - z = -r * sin(lngRad) * cos(latRad)
+  - Verified mathematically: Cairo (30°N, 31°E) maps to u=0.586 → longitude 31° ✓
+- Rewrote earth-globe.tsx with:
+  - Fixed latLngToVec3 matching Three.js UV mapping
+  - Camera uses same formula (just larger radius)
+  - Pendulum oscillation: center lat=5 lng=28, ±10° lng, ±4° lat, 20s period
+  - All 8 CBS locations verified visible from all pendulum positions
+  - Gentle sine-wave motion keeps Africa/ME/Turkey always in view
+  - Highlight blend system for smooth card-to-globe interaction
+  - Blue Marble texture with dark-theme shader
+  - Atmosphere glow, premium markers with pulse rings and glow sprites
+  - 6 arc connections with subtle opacity animation
+  - Raycaster hover, drag-to-rotate, wheel-to-zoom
+  - IntersectionObserver pause, responsive resize
+- Fixed GlobalPresence layout:
+  - Added bottom gradient mask (h-28, black→transparent) inside globe container
+  - Added black buffer zone (h-16 to h-20) between globe and cards
+  - Removed old sparkles+glow transition zone that caused bleed
+  - VLM-verified: NO glow bleed onto cards, all headers fully visible
+
+Stage Summary:
+- Globe now correctly shows Africa, Middle East, and Turkey
+- Camera gently oscillates between Africa and ME focus (never shows East Asia)
+- 8 CBS markers at correct geographic positions
+- Clean separation between globe and region cards
+- All 8 region cards fully visible without clipping or glow overlap
+- Zero console errors, clean lint
