@@ -758,6 +758,7 @@ export default function EarthGlobe({
 
     /* ──────────── Event Handlers ──────────── */
     const onPointerDown = (e: PointerEvent) => {
+      const c = cam.current;
       c.isDragging = true;
       c.dragStartX = e.clientX;
       c.dragStartY = e.clientY;
@@ -778,7 +779,8 @@ export default function EarthGlobe({
       mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
       // Raycaster hover (always active)
-      if (!c.isDragging) {
+      const cc = cam.current;
+      if (!cc.isDragging) {
         raycaster.setFromCamera(mouse, camera);
         const hits = raycaster.intersectObjects(Array.from(markerMeshes.values()));
         if (hits.length > 0) {
@@ -801,31 +803,32 @@ export default function EarthGlobe({
         } else {
           onRegionLeave?.();
           setActiveLabel(null);
-          if (!c.isDragging) renderer.domElement.style.cursor = 'grab';
+          if (!cc.isDragging) renderer.domElement.style.cursor = 'grab';
         }
       }
 
-      if (!c.isDragging) return;
+      if (!cc.isDragging) return;
 
       const now2 = performance.now();
-      const dt2 = Math.max(1, now2 - c.prevPointerTime);
+      const dt2 = Math.max(1, now2 - cc.prevPointerTime);
 
       // Track velocity for inertia
-      c.velocityX = (e.clientX - c.prevPointerX) / dt2 * 16; // normalise to ~60fps
-      c.velocityY = (e.clientY - c.prevPointerY) / dt2 * 16;
-      c.prevPointerX = e.clientX;
-      c.prevPointerY = e.clientY;
-      c.prevPointerTime = now2;
+      cc.velocityX = (e.clientX - cc.prevPointerX) / dt2 * 16; // normalise to ~60fps
+      cc.velocityY = (e.clientY - cc.prevPointerY) / dt2 * 16;
+      cc.prevPointerX = e.clientX;
+      cc.prevPointerY = e.clientY;
+      cc.prevPointerTime = now2;
 
       // Apply drag rotation
-      const dx = e.clientX - c.dragStartX;
-      const dy = e.clientY - c.dragStartY;
+      const dx = e.clientX - cc.dragStartX;
+      const dy = e.clientY - cc.dragStartY;
       const sensitivity = 0.12;
-      c.lat = Math.max(-50, Math.min(65, c.dragStartLat + dy * sensitivity));
-      c.lng = c.dragStartLng - dx * sensitivity;
+      cc.lat = Math.max(-50, Math.min(65, cc.dragStartLat + dy * sensitivity));
+      cc.lng = cc.dragStartLng - dx * sensitivity;
     };
 
     const onPointerUp = () => {
+      const c = cam.current;
       if (c.isDragging) {
         c.isDragging = false;
         c.lastInteractionTime = performance.now();

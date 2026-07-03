@@ -52,9 +52,9 @@ export default function LineWaves({
     if (!container) return;
     mountedRef.current = true;
 
-    const c1 = hexToRgb(color1);
-    const c2 = hexToRgb(color2);
-    const c3 = hexToRgb(color3);
+    const rgb1 = hexToRgb(color1);
+    const rgb2 = hexToRgb(color2);
+    const rgb3 = hexToRgb(color3);
 
     // Handle mouse
     const onMouseMove = (e: MouseEvent) => {
@@ -76,7 +76,6 @@ export default function LineWaves({
     const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false });
     if (!gl) return;
 
-    // Vertex shader
     const vertSrc = `
       attribute vec2 aPosition;
       void main() {
@@ -84,7 +83,6 @@ export default function LineWaves({
       }
     `;
 
-    // Fragment shader - flowing line waves effect
     const fragSrc = `
       precision highp float;
 
@@ -108,8 +106,7 @@ export default function LineWaves({
       #define PI 3.14159265359
       #define TAU 6.28318530718
 
-      // Smooth noise
-      float hash(float n) { return fract(sin(n) * 43758.5453123); }
+      float hash(float n) { return fract(sin(n) * 43758.5453); }
 
       float noise(vec2 p) {
         vec2 i = floor(p);
@@ -124,12 +121,21 @@ export default function LineWaves({
       }
 
       float fbm(vec2 p) {
-        float f = 0.0;
-        f += 0.5000 * noise(p); p *= 2.01;
-        f += 0.2500 * noise(p); p *= 2.02;
-        f += 0.1250 * noise(p); p *= 2.03;
-        f += 0.0625 * noise(p);
-        return f / 0.9375;
+        float v = 0.0;
+        float a = 0.5;
+        vec2 shift = vec2(100.0);
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p = p * 2.0 + shift;
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      // Anti-aliased line: returns 0..1 intensity for distance d from line center,
+      // with given half-width
+      float aaline(float d, float halfW) {
+        return 1.0 - smoothstep(0.0, halfW, abs(d));
       }
 
       void main() {
@@ -137,59 +143,83 @@ export default function LineWaves({
 
         // Apply rotation
         float rad = uRotation * PI / 180.0;
-        float c = cos(rad);
-        float s = sin(rad);
-        uv = mat2(c, -s, s, c) * uv;
+        float cs = cos(rad), sn = sin(rad);
+        uv = mat2(cs, -sn, sn, cs) * uv;
 
         float t = uTime * uSpeed;
 
-        // Mouse influence - warp space near mouse
+        // Mouse influence
         vec2 mouse = (uMouse * 2.0 - 1.0);
         mouse.x *= uResolution.x / uResolution.y;
-        float mouseRad = uRotation * PI / 180.0;
-        mouse = mat2(cos(mouseRad), -sin(mouseRad), sin(mouseRad), cos(mouseRad)) * mouse;
-        float mouseDist = length(uv - mouse);
-        float mouseWarp = uMouseEnabled * uMouseInfluence * 0.15 * smoothstep(0.6, 0.0, mouseDist);
+        float mRad = uRotation * PI / 180.0;
+        mouse = mat2(cos(mRad), -sin(mRad), sin(mRad), cos(mRad)) * mouse;
+        float mDist = length(uv - mouse);
+        float mWarp = uMouseEnabled * uMouseInfluence * 0.12 * smoothstep(0.5, 0.0, mDist);
 
-        // Edge fade mask
+        // Edge fade
         float absY = abs(uv.y);
         float fadeEdge = smoothstep(1.0, 1.0 - uEdgeFade, absY);
 
-        // Dynamic line count - more lines in center, fewer at edges
+        // Vignette
+        float vignette = 1.0 - dot(uv * 0.45, uv * 0.45);
+        vignette = smoothstep(0.0, 0.6, vignette);
+
+        // Line count based on distance from center
         float lineCount = mix(uOuterLines, uInnerLines, fadeEdge);
 
-        // Create flowing field
+        // Warped field coordinates
         vec2 field = uv;
+        field.x += mWarp * (uv.x - mouse.x);
+        field.y += mWarp * (uv.y - mouse.y) * 0.5;
 
-        // Apply mouse warp
-        field.x += mouseWarp * (uv.x - mouse.x);
-        field.y += mouseWarp * (uv.y - mouse.y) * 0.5;
-
-        // Warped coordinates with noise
-        float warp = fbm(vec2(field.x * 2.0 + t * 0.3, field.y * 1.5 + t * 0.1));
-        field.x += (warp - 0.5) * uWarp * 0.3;
-        field.y += (warp - 0.5) * uWarp * 0.08;
+        // FBM warp for organic flow
+        float n1 = fbm(vec2(field.x * 1.5 + t * 0.15, field.y * 2.0 + t * 0.08));
+        float n2 = fbm(vec2(field.x * 2.0 - t * 0.1, field.y * 1.5 + t * 0.12));
+        field.x += (n1 - 0.5) * uWarp * 0.25;
+        field.y += (n2 - 0.5) * uWarp * 0.06;
 
         // Scaled Y for line repetition
         float scaledY = field.y * lineCount;
 
-        // Line pattern using multiple harmonics
-        float linePattern = 0.0;
-        for (int i = 1; i <= 3; i++) {
-          float fi = float(i);
-          float wave = sin(scaledY * TAU / fi + t * fi * 0.5 + field.x * 2.0 * fi);
-          float ridge = pow(abs(wave), 16.0 / fi);
-          linePattern += ridge * (0.5 / fi);
+        // ─── Compute line intensity ───
+        float totalIntensity = 0.0;
+
+        // Main flowing lines
+        for (int layer = 0; layer < 3; layer++) {
+          float fl = float(layer);
+          float phase = fl * 1.7 + t * (0.3 + fl * 0.2);
+          float freq = 1.0 + fl * 0.3;
+
+          // Distance from nearest line center
+          float lineY = scaledY * freq + fl * 3.14;
+          float d = abs(fract(lineY + 0.5) - 0.5); // 0 at center, 0.5 at edge
+
+          // Wave distortion along the line
+          float wave = sin(field.x * (3.0 + fl * 2.0) + phase) * 0.08
+                     + sin(field.x * (1.5 + fl) - phase * 0.7) * 0.04;
+          d -= wave;
+
+          // Anti-aliased line with varying width
+          float lw = 0.018 + 0.008 * sin(field.x * 2.0 + t * 0.5 + fl);
+          float lineVal = aaline(d, lw);
+
+          // Each layer has different opacity
+          float layerAlpha = (0.7 - fl * 0.2) * uBrightness * 4.0;
+          totalIntensity += lineVal * layerAlpha;
         }
 
-        // Additional fine detail lines
-        float fineLines = sin(scaledY * TAU * 3.0 + t * 1.5) * 0.5 + 0.5;
-        fineLines = pow(fineLines, 8.0) * 0.15;
-        linePattern += fineLines;
+        // Subtle grid/structure lines (thinner, less bright)
+        float gridD = abs(fract(scaledY + 0.5) - 0.5);
+        float gridLine = aaline(gridD, 0.005) * 0.15 * uBrightness * 3.0;
+        totalIntensity += gridLine;
+
+        // Glow around lines
+        float glow = totalIntensity * totalIntensity * 1.5;
+        totalIntensity += glow;
 
         // Color cycling
-        float cycleT = t * uColorCycle * 0.15;
-        float colorMix = sin(cycleT + field.x * 0.5 + field.y * 0.3) * 0.5 + 0.5;
+        float cycleT = t * uColorCycle * 0.12;
+        float colorMix = sin(cycleT + field.x * 0.3 + field.y * 0.2) * 0.5 + 0.5;
 
         // Three-color blend
         vec3 col;
@@ -199,17 +229,14 @@ export default function LineWaves({
           col = mix(uColor2, uColor3, (colorMix - 0.5) * 2.0);
         }
 
-        // Apply pattern and brightness
-        float alpha = linePattern * uBrightness * fadeEdge;
+        // Add slight color variation along X
+        float xShift = sin(field.x * 1.5 + t * 0.1) * 0.15;
+        col = mix(col, uColor2, xShift);
 
-        // Add subtle glow on the lines
-        float glow = linePattern * linePattern * 0.3;
-        col += vec3(glow);
-
-        // Vignette
-        float vignette = 1.0 - dot(uv * 0.5, uv * 0.5);
-        vignette = smoothstep(0.0, 0.5, vignette);
-        alpha *= vignette;
+        // Final composite
+        float alpha = totalIntensity * fadeEdge * vignette;
+        // Boost minimum visibility for brightness
+        alpha = clamp(alpha, 0.0, 1.0);
 
         gl_FragColor = vec4(col * alpha, alpha);
       }
@@ -221,7 +248,7 @@ export default function LineWaves({
       gl!.shaderSource(shader, source);
       gl!.compileShader(shader);
       if (!gl!.getShaderParameter(shader, gl!.COMPILE_STATUS)) {
-        console.error('LineWaves shader compile error:', gl!.getShaderInfoLog(shader));
+        console.error('LineWaves shader error:', gl!.getShaderInfoLog(shader));
         gl!.deleteShader(shader);
         return null;
       }
@@ -239,7 +266,7 @@ export default function LineWaves({
     gl.linkProgram(program);
 
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.error('LineWaves program link error:', gl.getProgramInfoLog(program));
+      console.error('LineWaves link error:', gl.getProgramInfoLog(program));
       return;
     }
 
@@ -273,7 +300,6 @@ export default function LineWaves({
     const uMouseInfluence = gl.getUniformLocation(program, 'uMouseInfluence');
     const uMouseEnabled = gl.getUniformLocation(program, 'uMouseEnabled');
 
-    // Set static uniforms
     gl.uniform1f(uSpeed, speed);
     gl.uniform1f(uInnerLines, innerLineCount);
     gl.uniform1f(uOuterLines, outerLineCount);
@@ -282,15 +308,14 @@ export default function LineWaves({
     gl.uniform1f(uEdgeFade, edgeFadeWidth);
     gl.uniform1f(uColorCycle, colorCycleSpeed);
     gl.uniform1f(uBrightness, brightness);
-    gl.uniform3f(uColor1, c1[0], c1[1], c1[2]);
-    gl.uniform3f(uColor2, c2[0], c2[1], c2[2]);
-    gl.uniform3f(uColor3, c3[0], c3[1], c3[2]);
+    gl.uniform3f(uColor1, rgb1[0], rgb1[1], rgb1[2]);
+    gl.uniform3f(uColor2, rgb2[0], rgb2[1], rgb2[2]);
+    gl.uniform3f(uColor3, rgb3[0], rgb3[1], rgb3[2]);
     gl.uniform1f(uMouseInfluence, mouseInfluence);
     gl.uniform1f(uMouseEnabled, enableMouseInteraction ? 1.0 : 0.0);
 
     let time = 0;
 
-    // Handle resize
     const onResize = () => {
       const rect = container.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio, 2);
@@ -303,7 +328,6 @@ export default function LineWaves({
     onResize();
     window.addEventListener('resize', onResize);
 
-    // Pause when off-screen
     let isVisible = true;
     const observer = new IntersectionObserver(
       ([entry]) => { isVisible = entry.isIntersecting; },
@@ -311,7 +335,6 @@ export default function LineWaves({
     );
     observer.observe(container);
 
-    // Animation loop
     const animate = () => {
       if (!mountedRef.current) return;
       animationIdRef.current = requestAnimationFrame(animate);
@@ -326,7 +349,6 @@ export default function LineWaves({
 
     animate();
 
-    // Cleanup
     return () => {
       mountedRef.current = false;
       if (animationIdRef.current) {
