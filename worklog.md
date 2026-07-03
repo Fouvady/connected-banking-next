@@ -581,3 +581,26 @@ Stage Summary:
 - Smooth fade-out transition to main content
 - Uses sessionStorage so navigation within the app does not re-trigger the loader
 
+
+---
+Task ID: navbar-fix
+Agent: Main
+Task: Fix navbar — remove duplicate Register, remove theme toggle, convert nav links to scroll-spy same-page anchors
+
+Work Log:
+- Read all relevant files: Navbar.tsx, data.ts, page.tsx, navigation store, types, all homepage section components
+- Updated NavLink type in types/index.ts to add optional `sectionId` field
+- Updated navLinks in data.ts: removed "Register" entry, added sectionId mapping (hero, events, regions, speakers, sponsors, gallery), kept "Contact" without sectionId
+- Added section IDs to 6 homepage components: Hero (#hero), GlobalPresence (#regions), UpcomingEvents (#events), FeaturedSpeakers (#speakers), SponsorsMarquee (#sponsors), Gallery (#gallery)
+- Completely rewrote Navbar.tsx: removed useTheme/Sun/Moon imports, removed mounted state, removed both desktop and mobile theme toggles, implemented scroll-spy IntersectionObserver with computeInitialSection fallback, changed handleNav to smooth-scroll for sectionId links and navigate for others
+- Updated page.tsx: added SECTION_IDS set, updated hash handler to scroll-to-section for homepage IDs instead of navigating, skip scrollTo top on homepage
+- Fixed lint error (set-state-in-effect) by removing direct setState in effect body
+- Added 500ms delay + computeInitialSection() to handle AnimatePresence page transitions correctly
+
+Stage Summary:
+- All 3 navbar issues fixed and verified via browser testing
+- Scroll-spy highlights correct nav link as user scrolls (Home → Events → Regions → Speakers → Gallery)
+- Contact navigates to Contact page (intentional exception — no homepage section)
+- Register Now button navigates to Register page
+- No nav links highlighted on non-homepage pages
+- Mobile menu verified: no theme toggle, no duplicate Register, correct links

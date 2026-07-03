@@ -66,7 +66,7 @@ export default function GlobalPresence() {
   const { ref, isVisible } = useScrollReveal(0.1);
 
   return (
-    <section className="relative w-full overflow-hidden" ref={ref}>
+    <section id="regions" className="relative w-full overflow-hidden" ref={ref}>
       {/* ── Globe Section ────────────────── */}
       <div className="relative w-full h-[500px] sm:h-[600px] md:h-[700px] lg:h-[800px]">
         {/* Title overlay */}

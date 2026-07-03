@@ -12,7 +12,7 @@ export default function FeaturedSpeakers() {
   const { ref, isVisible } = useScrollReveal(0.1);
 
   return (
-    <section className="relative py-32 px-4" ref={ref}>
+    <section id="speakers" className="relative py-32 px-4" ref={ref}>
       <div className="section-divider max-w-7xl mx-auto mb-32" />
       <div className="max-w-7xl mx-auto">
         <motion.div

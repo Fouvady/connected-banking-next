@@ -1,22 +1,21 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Sun, Moon } from 'lucide-react';
-import { useTheme } from 'next-themes';
+import { Menu, X } from 'lucide-react';
 import { navLinks } from '@/lib/data';
 import { useNavigation } from '@/store/navigation';
 import type { PageName } from '@/types';
 
+/** Section IDs that the scroll-spy observer watches */
+const SCROLL_SECTIONS = ['hero', 'events', 'regions', 'speakers', 'sponsors', 'gallery'];
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('hero');
   const { currentPage, navigate } = useNavigation();
-  const { theme, setTheme } = useTheme();
-
-  // ── Prevent hydration mismatch for theme icon ──
-  useEffect(() => { setMounted(true); }, []); // eslint-disable-line react-hooks/set-state-in-effect
+  const observerRef = useRef<IntersectionObserver | null>(null);
 
   // ── Track scroll position for blur effect ──
   useEffect(() => {
@@ -24,6 +23,58 @@ export default function Navbar() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // ── Scroll-spy IntersectionObserver ──
+  useEffect(() => {
+    // Only run scroll-spy when on the homepage
+    if (currentPage !== 'home') {
+      observerRef.current?.disconnect();
+      return;
+    }
+
+    const handleIntersect = (entries: IntersectionObserverEntry[]) => {
+      // Find the topmost visible section
+      const visible = entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+      if (visible.length > 0) {
+        setActiveSection(visible[0].target.id);
+      }
+    };
+
+    observerRef.current = new IntersectionObserver(handleIntersect, {
+      rootMargin: '-10% 0px -60% 0px',
+      threshold: 0,
+    });
+
+    /** Determine which section is currently in the viewport by scroll position */
+    const computeInitialSection = () => {
+      const viewMid = window.scrollY + window.innerHeight * 0.25;
+      let active = 'hero';
+      for (const id of SCROLL_SECTIONS) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= viewMid) {
+          active = id;
+        }
+      }
+      setActiveSection(active);
+    };
+
+    // Delay to let AnimatePresence page transition complete
+    const timer = setTimeout(() => {
+      SCROLL_SECTIONS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) observerRef.current?.observe(el);
+      });
+      computeInitialSection();
+    }, 500);
+
+    return () => {
+      clearTimeout(timer);
+      observerRef.current?.disconnect();
+    };
+  }, [currentPage]);
 
   // ── Lock body scroll when mobile menu is open ──
   useEffect(() => {
@@ -37,12 +88,44 @@ export default function Navbar() {
     };
   }, [mobileOpen]);
 
+  /** Scroll to a section on the homepage, or navigate to a separate page */
   const handleNav = useCallback(
-    (page: string) => {
-      navigate(page as PageName);
+    (link: (typeof navLinks)[number]) => {
+      if (link.sectionId) {
+        // If not on homepage, navigate there first
+        if (currentPage !== 'home') {
+          navigate('home');
+          // After page transition, scroll to section
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              const el = document.getElementById(link.sectionId!);
+              el?.scrollIntoView({ behavior: 'smooth' });
+            });
+          });
+        } else {
+          const el = document.getElementById(link.sectionId);
+          el?.scrollIntoView({ behavior: 'smooth' });
+        }
+      } else {
+        // No sectionId → navigate to separate page (e.g. Contact, Register)
+        navigate(link.page as PageName);
+      }
       setMobileOpen(false);
     },
-    [navigate]
+    [currentPage, navigate]
+  );
+
+  /** Determine if a nav link is the active one */
+  const isActive = useCallback(
+    (link: (typeof navLinks)[number]) => {
+      if (currentPage !== 'home') return false;
+      if (link.sectionId === 'hero') {
+        // "Home" is active when at the very top (hero section) or when no other section is detected
+        return activeSection === 'hero' || activeSection === '';
+      }
+      return activeSection === link.sectionId;
+    },
+    [currentPage, activeSection]
   );
 
   return (
@@ -60,7 +143,13 @@ export default function Navbar() {
         <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 sm:px-8 lg:px-12">
           {/* ── Logo ── */}
           <button
-            onClick={() => handleNav('home')}
+            onClick={() => {
+              if (currentPage !== 'home') {
+                navigate('home');
+              } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
             className="flex flex-col gap-0.5 group"
           >
             <span className="text-xl font-bold tracking-[0.25em] text-foreground transition-colors group-hover:text-blue-400">
@@ -74,18 +163,18 @@ export default function Navbar() {
           {/* ── Desktop Links ── */}
           <div className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => {
-              const isActive = currentPage === link.page;
+              const active = isActive(link);
               return (
                 <button
                   key={link.page}
-                  onClick={() => handleNav(link.page)}
+                  onClick={() => handleNav(link)}
                   className={`relative px-4 py-2 text-sm font-medium tracking-wide transition-colors duration-300 rounded-full ${
-                    isActive
+                    active
                       ? 'text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  {isActive && (
+                  {active && (
                     <motion.span
                       layoutId="navbar-active"
                       className="absolute inset-0 rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-black/10 dark:border-white/10"
@@ -102,30 +191,12 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* ── Theme Toggle + Register CTA ── */}
-          <div className="hidden lg:flex items-center gap-3">
+          {/* ── Register CTA ── */}
+          <div className="hidden lg:flex items-center">
             <button
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="relative w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300 hover:bg-white/[0.06] dark:hover:bg-white/[0.06] border border-black/10 dark:border-white/10"
-              aria-label="Toggle theme"
-            >
-              {mounted && (
-                <>
-                  <Sun
-                    className={`absolute w-4 h-4 text-amber-500 transition-all duration-300 ${
-                      theme === 'dark' ? 'opacity-0 rotate-90 scale-0' : 'opacity-100 rotate-0 scale-100'
-                    }`}
-                  />
-                  <Moon
-                    className={`absolute w-4 h-4 text-blue-400 transition-all duration-300 ${
-                      theme === 'dark' ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-0'
-                    }`}
-                  />
-                </>
-              )}
-            </button>
-            <button
-              onClick={() => handleNav('register')}
+              onClick={() => {
+                navigate('register');
+              }}
               className="btn-luxury btn-primary-luxury px-6 py-2.5 text-sm font-medium"
             >
               Register Now
@@ -133,27 +204,7 @@ export default function Navbar() {
           </div>
 
           {/* ── Mobile Hamburger ── */}
-          <div className="flex lg:hidden items-center gap-2">
-            <button
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="relative w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300 hover:bg-white/[0.06] border border-black/10 dark:border-white/10"
-              aria-label="Toggle theme"
-            >
-              {mounted && (
-                <>
-                  <Sun
-                    className={`absolute w-4 h-4 text-amber-500 transition-all duration-300 ${
-                      theme === 'dark' ? 'opacity-0 rotate-90 scale-0' : 'opacity-100 rotate-0 scale-100'
-                    }`}
-                  />
-                  <Moon
-                    className={`absolute w-4 h-4 text-blue-400 transition-all duration-300 ${
-                      theme === 'dark' ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-0'
-                    }`}
-                  />
-                </>
-              )}
-            </button>
+          <div className="flex lg:hidden items-center">
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
               className="relative z-50 flex h-10 w-10 items-center justify-center rounded-xl"
@@ -219,7 +270,7 @@ export default function Navbar() {
               {/* Navigation Links */}
               <div className="flex-1 flex flex-col gap-1 px-4 pt-4 overflow-y-auto">
                 {navLinks.map((link, i) => {
-                  const isActive = currentPage === link.page;
+                  const active = isActive(link);
                   return (
                     <motion.button
                       key={link.page}
@@ -230,9 +281,9 @@ export default function Navbar() {
                         duration: 0.35,
                         ease: [0.22, 1, 0.36, 1],
                       }}
-                      onClick={() => handleNav(link.page)}
+                      onClick={() => handleNav(link)}
                       className={`w-full text-left px-5 py-3.5 rounded-xl text-base font-medium transition-all duration-300 ${
-                        isActive
+                        active
                           ? 'bg-black/[0.06] dark:bg-white/[0.08] text-foreground border border-black/10 dark:border-white/10'
                           : 'text-muted-foreground hover:text-foreground hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
                       }`}
@@ -249,7 +300,10 @@ export default function Navbar() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4, duration: 0.35 }}
-                  onClick={() => handleNav('register')}
+                  onClick={() => {
+                    navigate('register');
+                    setMobileOpen(false);
+                  }}
                   className="btn-luxury btn-primary-luxury w-full py-3 text-sm font-medium"
                 >
                   Register Now

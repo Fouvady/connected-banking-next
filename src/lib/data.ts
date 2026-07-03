@@ -8,14 +8,13 @@ import {
 
 // ─── Navigation ───────────────────────────
 export const navLinks: NavLink[] = [
-  { label: 'Home', page: 'home' },
-  { label: 'Events', page: 'events' },
-  { label: 'Regions', page: 'regions' },
-  { label: 'Speakers', page: 'speakers' },
-  { label: 'Sponsors', page: 'sponsors' },
-  { label: 'Gallery', page: 'gallery' },
+  { label: 'Home', page: 'home', sectionId: 'hero' },
+  { label: 'Events', page: 'events', sectionId: 'events' },
+  { label: 'Regions', page: 'regions', sectionId: 'regions' },
+  { label: 'Speakers', page: 'speakers', sectionId: 'speakers' },
+  { label: 'Sponsors', page: 'sponsors', sectionId: 'sponsors' },
+  { label: 'Gallery', page: 'gallery', sectionId: 'gallery' },
   { label: 'Contact', page: 'contact' },
-  { label: 'Register', page: 'register' },
 ];
 
 // ─── Stats ────────────────────────────────

@@ -15,7 +15,7 @@ export default function Hero() {
   const navigate = useNavigation((s) => s.navigate);
 
   return (
-    <section className="relative overflow-hidden">
+    <section id="hero" className="relative overflow-hidden">
       {/* ── Part 1: LineWaves Background ── */}
       <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
         <div className="absolute inset-0 z-0">

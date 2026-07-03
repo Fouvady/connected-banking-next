@@ -38,7 +38,7 @@ export default function Gallery() {
   const navigate = useNavigation((s) => s.navigate);
 
   return (
-    <section className="relative">
+    <section id="gallery" className="relative">
       <div className="section-divider max-w-7xl mx-auto mb-32" />
 
       {/* Header — blur-in staggered */}

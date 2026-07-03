@@ -97,6 +97,8 @@ export interface AgendaItem {
 export interface NavLink {
   label: string;
   page: string;
+  /** If set, clicking this link smooth-scrolls to the homepage section with this ID instead of navigating. */
+  sectionId?: string;
 }
 
 export interface Stat {

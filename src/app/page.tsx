@@ -29,7 +29,12 @@ import RegisterPage from '@/components/pages/RegisterPage';
 import RegionDetailPage from '@/components/pages/RegionDetailPage';
 
 import dynamic from 'next/dynamic';
-import { regions } from '@/lib/data';
+import { regions, navLinks } from '@/lib/data';
+
+/** Section IDs that scroll on the homepage rather than navigating */
+const SECTION_IDS = new Set(
+  navLinks.filter((l) => l.sectionId).map((l) => l.sectionId!)
+);
 
 const LoadingScreen = dynamic(
   () => import('@/components/common/LoadingScreen'),
@@ -130,17 +135,35 @@ export default function HomePage() {
     }
   }, []);
 
-  // Scroll to top on page change
+  // Scroll to top on page change (skip homepage — scroll-spy handles it)
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (currentPage !== 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }, [currentPage]);
 
   // Handle browser back/forward via hash
   useEffect(() => {
     const handleHash = () => {
       const hash = window.location.hash.replace('#', '') || 'home';
-      const navigate = useNavigation.getState().navigate;
-      navigate(hash);
+      const { navigate } = useNavigation.getState();
+
+      if (SECTION_IDS.has(hash)) {
+        // Homepage section → navigate to home, then scroll to section
+        if (useNavigation.getState().currentPage !== 'home') {
+          navigate('home');
+          // After the page transition renders, scroll to the section
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+            });
+          });
+        } else {
+          document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+        }
+      } else {
+        navigate(hash);
+      }
     };
 
     handleHash();
