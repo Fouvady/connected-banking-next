@@ -27,18 +27,6 @@ export default function GlobalPresence() {
 
   return (
     <section id="regions" className="relative w-full overflow-hidden" ref={ref}>
-      {/* ── Background: subtle nebula gradients ── */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: [
-            'radial-gradient(ellipse 60% 50% at 25% 35%, rgba(12,38,90,0.25) 0%, transparent 70%)',
-            'radial-gradient(ellipse 50% 60% at 75% 55%, rgba(8,28,72,0.18) 0%, transparent 65%)',
-            'radial-gradient(ellipse 40% 40% at 50% 80%, rgba(15,30,80,0.12) 0%, transparent 60%)',
-          ].join(', '),
-        }}
-      />
-
       {/* ── Globe Area ── */}
       <div className="relative w-full bg-black">
         {/* Title */}
@@ -68,6 +56,18 @@ export default function GlobalPresence() {
             Across 8 strategic markets spanning Africa and the Middle East
           </motion.p>
         </motion.div>
+
+        {/* Nebula overlay (contained within globe area, no bleed to cards) */}
+        <div
+          className="absolute inset-0 pointer-events-none z-0"
+          style={{
+            background: [
+              'radial-gradient(ellipse 55% 45% at 30% 40%, rgba(12,38,90,0.22) 0%, transparent 65%)',
+              'radial-gradient(ellipse 45% 55% at 70% 55%, rgba(8,28,72,0.15) 0%, transparent 60%)',
+              'radial-gradient(ellipse 35% 35% at 45% 75%, rgba(15,30,80,0.10) 0%, transparent 55%)',
+            ].join(', '),
+          }}
+        />
 
         {/* Earth Globe — increased height for generous whitespace */}
         <motion.div

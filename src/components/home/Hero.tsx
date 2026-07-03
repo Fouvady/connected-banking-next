@@ -25,7 +25,7 @@ export default function Hero() {
             outerLineCount={28}
             warpIntensity={1.0}
             rotation={-45}
-            edgeFadeWidth={0.0}
+            edgeFadeWidth={0.25}
             colorCycleSpeed={1.0}
             brightness={0.2}
             color1="#003bff"
@@ -87,7 +87,7 @@ export default function Hero() {
       </div>
 
       {/* ── Part 2: Container Scroll Animation ── */}
-      <div className="animated-gradient">
+      <div className="relative">
         <ContainerScroll
           titleComponent={
             <motion.div
