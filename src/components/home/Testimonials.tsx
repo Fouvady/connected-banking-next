@@ -47,7 +47,8 @@ export default function Testimonials() {
           transition={{ duration: 0.8, delay: 0.3 }}
           className="relative"
         >
-          <div className="glass-strong rounded-3xl p-8 md:p-12 min-h-[320px] flex flex-col justify-center">
+          <div className="testimonial-border">
+            <div className="testimonial-border-inner p-8 md:p-12 min-h-[320px] flex flex-col justify-center">
             <Quote className="w-10 h-10 text-blue-400/20 mb-6" />
             <AnimatePresence mode="wait">
               <motion.div
@@ -71,6 +72,7 @@ export default function Testimonials() {
                 </div>
               </motion.div>
             </AnimatePresence>
+            </div>
           </div>
 
           {/* Dots */}

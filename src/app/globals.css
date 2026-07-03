@@ -340,6 +340,40 @@ body {
   color: white;
 }
 
+/* ─── Animated Gradient Border (Testimonial Card) ── */
+@property --border-angle {
+  inherits: false;
+  initial-value: 0deg;
+  syntax: '<angle>';
+}
+
+@keyframes border {
+  to { --border-angle: 360deg; }
+}
+
+.testimonial-border {
+  position: relative;
+  border-radius: 1rem;
+  border: 2px solid transparent;
+  background-image: linear-gradient(black, black), conic-gradient(
+    from var(--border-angle),
+    rgba(71, 85, 105, 0.48) 80%,
+    #6366f1 86%,
+    #a5b4fc 90%,
+    #6366f1 94%,
+    rgba(71, 85, 105, 0.48)
+  );
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  animation: border 4s linear infinite;
+}
+
+.testimonial-border-inner {
+  position: relative;
+  z-index: 1;
+  border-radius: 1rem;
+}
+
 /* ─── Reduced Motion ────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
