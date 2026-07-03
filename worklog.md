@@ -709,3 +709,45 @@ Stage Summary:
 - Clean separation between globe and region cards
 - All 8 region cards fully visible without clipping or glow overlap
 - Zero console errors, clean lint
+
+---
+Task ID: 2
+Agent: Main
+Task: Enterprise-quality Global Presence globe redesign
+
+Work Log:
+- Complete rewrite of earth-globe.tsx (965 lines) with premium Three.js implementation
+- Improved Earth shader: Lambertian diffuse + Blinn-Phong specular on water + Fresnel rim + night-side darkening + directional sunlight
+- Star field: 600 Points with custom GLSL shader (twinkle, soft glow, additive blending)
+- Nebula haze: 3 radial-gradient sprites positioned behind the globe (subtle blue ambient)
+- Camera system: Keyframe animation (Africa → Egypt → Saudi Arabia → Turkey → repeat, 3s transitions, 4-5s pauses)
+- Drag with inertia: Pointer velocity tracking, friction decay (Math.pow(0.03, dt)), auto-resume after 4s idle
+- No zoom/pan per requirements — only smooth rotation
+- Premium markers: Bright dot + glow sprite + 2 staggered pulse rings per city
+- Arc connections: Custom GLSL shader with traveling glow pulse (aProgress attribute), additive blending
+- Animated arcs highlight when connected city is hovered (card or globe)
+- Staged entrance animation: Markers scale in one-by-one (0.12s stagger), arcs fade in after markers
+- Glassmorphism tooltips: AnimatePresence + motion.div, backdrop-blur-xl, MapPin icon, city/country/summit text
+- Coordinate system: Verified correct latLngToVec3 matching Three.js SphereGeometry UV mapping
+- Camera distance: 7.0 with FOV 50° → globe fills ~66% of vertical space with generous whitespace
+- Atmosphere: 1.06x radius BackSide Fresnel shader (reduced from 1.1x to prevent visual overflow)
+
+- Complete rewrite of GlobalPresence.tsx with enterprise layout
+- CSS nebula background: 3 layered radial-gradients (subtle blue ambient behind globe area)
+- Section entrance animation: Staggered framer-motion (heading 0s, subtitle 0.15s, description 0.3s, globe 0.35s with scale 0.96→1, cards 1.8s+ with 0.08s stagger)
+- Globe container: h-[440px] sm:h-[540px] md:h-[620px] lg:h-[700px]
+- Bottom gradient mask: h-16 (reduced from h-36 to avoid covering globe)
+- Buffer zone: h-24 sm:h-28 (increased from h-16 to eliminate glow bleed)
+- Card styling: Refined padding, font sizes, transition durations for premium feel
+
+Stage Summary:
+- VLM-verified: Globe shows Africa + Middle East (NOT East Asia)
+- VLM-verified: Clean curved edges (no clipping)
+- VLM-verified: Starfield background, glowing markers, professional quality
+- VLM-verified: Zero glow bleed onto cards
+- VLM-verified: Mobile responsive (375x812), no clipping, no horizontal overflow
+- Zero console errors, clean lint
+- All 8 CBS markers at correct geographic positions
+- 6 animated arc connections with traveling glow
+- Cinematic camera keyframe sequence
+- Drag-to-rotate with smooth inertia and auto-resume

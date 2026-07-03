@@ -14,7 +14,7 @@ const EarthGlobe = dynamic(() => import('@/components/ui/earth-globe'), {
 
 export default function GlobalPresence() {
   const navigate = useNavigation((s) => s.navigate);
-  const { ref, isVisible } = useScrollReveal(0.1);
+  const { ref, isVisible } = useScrollReveal(0.05);
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
 
   const handleCardEnter = useCallback((slug: string) => {
@@ -27,105 +27,136 @@ export default function GlobalPresence() {
 
   return (
     <section id="regions" className="relative w-full overflow-hidden" ref={ref}>
-      {/* ── Globe Area (self-contained dark background) ── */}
+      {/* ── Background: subtle nebula gradients ── */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: [
+            'radial-gradient(ellipse 60% 50% at 25% 35%, rgba(12,38,90,0.25) 0%, transparent 70%)',
+            'radial-gradient(ellipse 50% 60% at 75% 55%, rgba(8,28,72,0.18) 0%, transparent 65%)',
+            'radial-gradient(ellipse 40% 40% at 50% 80%, rgba(15,30,80,0.12) 0%, transparent 60%)',
+          ].join(', '),
+        }}
+      />
+
+      {/* ── Globe Area ── */}
       <div className="relative w-full bg-black">
-        {/* Title overlay */}
+        {/* Title */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={isVisible ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="relative z-20 pt-8 pb-2 text-center pointer-events-none"
+          transition={{ duration: 1, ease: [0.25, 0.1, 0.25, 1] }}
+          className="relative z-20 pt-10 sm:pt-12 pb-2 text-center pointer-events-none"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-white/40 mb-3">
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={isVisible ? { opacity: 1 } : {}}
+            transition={{ duration: 0.8, delay: 0.15 }}
+            className="text-[10px] sm:text-xs uppercase tracking-[0.35em] text-blue-400/35 mb-3 font-medium"
+          >
             Where We Connect
-          </p>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extralight bg-linear-to-b from-white/90 to-blue-300/70 bg-clip-text text-transparent mb-4 leading-[1.1]">
+          </motion.p>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extralight bg-linear-to-b from-white/90 via-white/80 to-blue-300/60 bg-clip-text text-transparent mb-4 leading-[1.1]">
             Global Presence
           </h2>
-          <p className="text-white/50 text-base md:text-lg max-w-xl mx-auto px-4">
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={isVisible ? { opacity: 1 } : {}}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="text-white/40 text-sm sm:text-base md:text-lg max-w-lg mx-auto px-4"
+          >
             Across 8 strategic markets spanning Africa and the Middle East
-          </p>
+          </motion.p>
         </motion.div>
 
-        {/* Earth Globe */}
-        <div className="relative z-10 w-full h-[400px] sm:h-[480px] md:h-[540px] lg:h-[600px]">
+        {/* Earth Globe — increased height for generous whitespace */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={isVisible ? { opacity: 1, scale: 1 } : {}}
+          transition={{ duration: 1.4, delay: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
+          className="relative z-10 w-full h-[440px] sm:h-[540px] md:h-[620px] lg:h-[700px]"
+        >
           <EarthGlobe
             highlightedRegion={hoveredRegion}
             onRegionHover={handleCardEnter}
             onRegionLeave={handleCardLeave}
             className="w-full h-full"
           />
-          {/* Bottom gradient mask — covers atmosphere glow bleed */}
-          <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-black to-transparent z-10 pointer-events-none" />
-        </div>
+          {/* Bottom gradient mask — only covers immediate glow */}
+          <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-black via-black/40 to-transparent z-10 pointer-events-none" />
+        </motion.div>
 
-        {/* Clean buffer — ensures zero glow bleed onto cards */}
-        <div className="relative h-16 sm:h-20 bg-black" />
+        {/* Clean buffer — zero glow bleed onto cards */}
+        <div className="h-24 sm:h-28 bg-black" />
       </div>
 
-      {/* ── Region Cards (bidirectional interaction with globe) ── */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 pt-12 pb-32">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+      {/* ── Region Cards ── */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-32">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
           {regions.map((region, i) => {
             const isHighlighted = hoveredRegion === region.slug;
             return (
               <motion.div
                 key={region.id}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 28 }}
                 animate={isVisible ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: i * 0.07 }}
-                whileHover={{ y: -8 }}
+                transition={{
+                  duration: 0.7,
+                  delay: 1.8 + i * 0.08,
+                  ease: [0.25, 0.1, 0.25, 1],
+                }}
+                whileHover={{ y: -6, transition: { duration: 0.25 } }}
                 onMouseEnter={() => handleCardEnter(region.slug)}
                 onMouseLeave={handleCardLeave}
                 onClick={() => navigate(region.slug)}
                 className={`
-                  group relative rounded-2xl p-6 md:p-8 cursor-pointer overflow-hidden
+                  group relative rounded-2xl p-5 sm:p-6 md:p-7 cursor-pointer overflow-hidden
                   transition-all duration-500
                   ${
                     isHighlighted
                       ? 'glass-strong border-blue-400/30 shadow-[0_0_30px_rgba(59,130,246,0.15)]'
-                      : 'glass hover:border-foreground/15'
+                      : 'glass hover:border-foreground/12'
                   }
                 `}
               >
-                {/* Hover / highlight glow */}
+                {/* Highlight glow */}
                 <div
                   className={`
                     absolute inset-0 rounded-2xl transition-all duration-500
                     ${
                       isHighlighted
                         ? 'bg-gradient-to-br from-blue-500/10 to-transparent'
-                        : 'bg-gradient-to-br from-blue-500/0 to-blue-500/0 group-hover:from-blue-500/5 group-hover:to-transparent'
+                        : 'bg-gradient-to-br from-blue-500/0 to-blue-500/0 group-hover:from-blue-500/4 group-hover:to-transparent'
                     }
                   `}
                 />
 
                 <div className="relative z-10">
-                  <div className="flex items-center gap-2 mb-4">
+                  <div className="flex items-center gap-2 mb-3">
                     <MapPin
-                      className={`w-4 h-4 transition-colors duration-300 ${
+                      className={`w-3.5 h-3.5 transition-colors duration-300 ${
                         isHighlighted
                           ? 'text-blue-400'
-                          : 'text-blue-400/70 group-hover:text-blue-400'
+                          : 'text-blue-400/60 group-hover:text-blue-400'
                       }`}
                     />
-                    <span className="text-xs uppercase tracking-widest text-muted-foreground">
+                    <span className="text-[10px] sm:text-xs uppercase tracking-[0.12em] text-muted-foreground font-medium">
                       {region.city}
                     </span>
                   </div>
                   <h3
-                    className={`text-2xl md:text-3xl font-light text-foreground mb-3 transition-colors duration-300 ${
+                    className={`text-xl sm:text-2xl md:text-[1.7rem] font-light text-foreground mb-2.5 transition-colors duration-300 leading-tight ${
                       isHighlighted ? 'text-blue-200' : ''
                     }`}
                   >
                     {region.name}
                   </h3>
-                  <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                  <p className="text-xs sm:text-sm text-muted-foreground/80 line-clamp-2 mb-3.5 leading-relaxed">
                     {region.tagline}
                   </p>
-                  <div className="flex gap-4 text-xs text-muted-foreground">
+                  <div className="flex gap-3 text-[10px] sm:text-xs text-muted-foreground/60">
                     <span>{region.pastEvents} Events</span>
-                    <span>·</span>
+                    <span className="text-muted-foreground/30">·</span>
                     <span>
                       {region.totalDelegates.toLocaleString()} Delegates
                     </span>
