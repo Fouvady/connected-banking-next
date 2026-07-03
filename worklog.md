@@ -604,3 +604,21 @@ Stage Summary:
 - Register Now button navigates to Register page
 - No nav links highlighted on non-homepage pages
 - Mobile menu verified: no theme toggle, no duplicate Register, correct links
+
+---
+Task ID: glitch-fix-spy-loader
+Agent: Main
+Task: Fix scroll-spy highlighting order + loading screen consistency on refresh
+
+Work Log:
+- Diagnosed scroll-spy order issue: GlobalPresence (#regions) was rendered BEFORE UpcomingEvents (#events) in page.tsx DOM, causing Regions to highlight before Events when scrolling down
+- Swapped order in getComponent('home'): Hero → UpcomingEvents → GlobalPresence (now Events section physically precedes Regions section)
+- Verified full scroll-spy sequence with incremental scroll test: Home → Events → Regions → Speakers → Sponsors → Gallery (no skips, no out-of-order)
+- Diagnosed loading screen inconsistency: sessionStorage flag 'cbs-loaded' persisted across refreshes, causing the loader to be skipped on hard refresh
+- Removed sessionStorage check entirely — loading screen now shows on every full page load (link click, refresh, direct URL)
+- SPA navigation (hash changes) doesn't trigger full page reload so the loader never shows during in-app navigation
+- Verified: loader appears on fresh open, appears on refresh, disappears after ~5s
+
+Stage Summary:
+- Scroll-spy now highlights strictly in nav order (Home → Events → Regions → Speakers → Sponsors → Gallery)
+- Loading screen fires on every full page load regardless of how user arrives

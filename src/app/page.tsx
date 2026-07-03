@@ -50,8 +50,8 @@ function getComponent(page: PageName) {
       return (
         <>
           <Hero />
-          <GlobalPresence />
           <UpcomingEvents />
+          <GlobalPresence />
           <Statistics />
           <FeaturedSpeakers />
           <SponsorsMarquee />
@@ -123,16 +123,6 @@ export default function HomePage() {
 
   const handleLoadComplete = useCallback(() => {
     setShowLoader(false);
-    sessionStorage.setItem('cbs-loaded', '1');
-  }, []);
-
-  // Skip loader if already shown this session
-  useEffect(() => {
-    const alreadyLoaded = sessionStorage.getItem('cbs-loaded');
-    if (alreadyLoaded) {
-      const id = requestAnimationFrame(() => setShowLoader(false));
-      return () => cancelAnimationFrame(id);
-    }
   }, []);
 
   // Scroll to top on page change (skip homepage — scroll-spy handles it)
