@@ -549,3 +549,35 @@ Stage Summary:
 - GPU compositing reduced: lower blur, fewer particles, static gradient, fewer globe samples
 - All optimizations verified: zero errors, visual quality confirmed by VLM
 
+
+---
+Task ID: loading-screen
+Agent: Main
+Task: Add ProgressiveFluxLoader loading screen on first visit
+
+Work Log:
+- Copied ProgressiveFluxLoader component to /components/ui/progressive-flux-loader.tsx
+- Created LoadingScreen component (/components/common/LoadingScreen.tsx) with:
+  - CBS branding (CONNECTED BANKING SUMMIT with gradient text)
+  - Custom phases: connecting → loading regions → preparing speakers → building experience → almost ready → welcome
+  - Controlled progress simulation (3.2s total with realistic staggered pacing)
+  - Fade-out exit animation (0.6s opacity transition)
+  - Subtle radial glow behind the loader
+  - "2025 Season" bottom tagline
+- Integrated into page.tsx:
+  - Dynamic import (ssr: false) for LoadingScreen
+  - sessionStorage-based: shows once per session, skips on revisit
+  - requestAnimationFrame pattern to avoid React 19 lint error
+- Verification:
+  - Lint clean (zero errors)
+  - First visit: loader shows, completes, sets sessionStorage flag
+  - Second visit: loader skipped, site renders immediately
+  - Zero console errors throughout
+  - Full site renders correctly after loader completes
+
+Stage Summary:
+- Loading screen appears on every new session/tab visit
+- 3D fly-in text labels for each loading phase via ProgressiveFluxLoader
+- Smooth fade-out transition to main content
+- Uses sessionStorage so navigation within the app does not re-trigger the loader
+

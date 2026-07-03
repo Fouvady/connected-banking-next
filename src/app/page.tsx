@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigation } from '@/store/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import Navbar from '@/components/layout/Navbar';
@@ -28,7 +28,13 @@ import ContactPage from '@/components/pages/ContactPage';
 import RegisterPage from '@/components/pages/RegisterPage';
 import RegionDetailPage from '@/components/pages/RegionDetailPage';
 
+import dynamic from 'next/dynamic';
 import { regions } from '@/lib/data';
+
+const LoadingScreen = dynamic(
+  () => import('@/components/common/LoadingScreen'),
+  { ssr: false }
+);
 import type { PageName } from '@/types';
 
 const regionSlugs = new Set(regions.map((r) => r.slug));
@@ -107,7 +113,22 @@ function PageContent() {
 }
 
 export default function HomePage() {
+  const [showLoader, setShowLoader] = useState(true);
   const currentPage = useNavigation((s) => s.currentPage);
+
+  const handleLoadComplete = useCallback(() => {
+    setShowLoader(false);
+    sessionStorage.setItem('cbs-loaded', '1');
+  }, []);
+
+  // Skip loader if already shown this session
+  useEffect(() => {
+    const alreadyLoaded = sessionStorage.getItem('cbs-loaded');
+    if (alreadyLoaded) {
+      const id = requestAnimationFrame(() => setShowLoader(false));
+      return () => cancelAnimationFrame(id);
+    }
+  }, []);
 
   // Scroll to top on page change
   useEffect(() => {
@@ -138,6 +159,7 @@ export default function HomePage() {
 
   return (
     <div className="noise-overlay">
+      {showLoader && <LoadingScreen onComplete={handleLoadComplete} />}
       <Navbar />
       <PageContent />
       <Footer />
