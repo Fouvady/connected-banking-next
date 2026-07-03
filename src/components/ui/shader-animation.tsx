@@ -42,6 +42,9 @@ export function ShaderAnimation() {
       uniform vec2 uResolution;
       uniform float uTime;
       uniform float uColorIntensity;
+      uniform vec3 uColor1;
+      uniform vec3 uColor2;
+      uniform vec3 uColor3;
 
       float random(float x) {
         return fract(sin(x) * 1e4);
@@ -67,12 +70,11 @@ export function ShaderAnimation() {
           }
         }
 
-        gl_FragColor = vec4(
-          color[2] * uColorIntensity,
-          color[1] * uColorIntensity,
-          color[0] * uColorIntensity,
-          1.0
-        );
+        // Tint with the blue/cyan/lavender palette
+        vec3 tinted = color.r * uColor1 + color.g * uColor2 + color.b * uColor3;
+        tinted *= uColorIntensity;
+
+        gl_FragColor = vec4(tinted, 1.0);
       }
     `;
 
@@ -120,7 +122,14 @@ export function ShaderAnimation() {
     const uResolution = gl.getUniformLocation(program, "uResolution");
     const uTime = gl.getUniformLocation(program, "uTime");
     const uColorIntensity = gl.getUniformLocation(program, "uColorIntensity");
+    const uColor1 = gl.getUniformLocation(program, "uColor1");
+    const uColor2 = gl.getUniformLocation(program, "uColor2");
+    const uColor3 = gl.getUniformLocation(program, "uColor3");
     gl.uniform1f(uColorIntensity, colorIntensity);
+    // Same palette as Hero LineWaves: #003bff, #06B6D4, #e6e1eb
+    gl.uniform3f(uColor1, 0.0, 0.231, 1.0);     // #003bff
+    gl.uniform3f(uColor2, 0.024, 0.714, 0.831);   // #06B6D4
+    gl.uniform3f(uColor3, 0.902, 0.882, 0.922);   // #e6e1eb
 
     let time = 1.0;
 
