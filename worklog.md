@@ -640,3 +640,31 @@ Stage Summary:
 - Sparkles particle effect with contained blue glow below globe
 - Zero glow bleed onto region cards — verified by DOM measurement (0px overlap) and VLM visual analysis
 - Performance: responsive mapSamples and sparkle density, IntersectionObserver pauses both globe and sparkles when off-screen
+
+---
+Task ID: premium-globe-redesign
+Agent: Main
+Task: Complete redesign of Global Presence globe — realistic 3D Earth with premium markers, camera sequence, arcs, card-globe interaction
+
+Work Log:
+- Created `/src/components/ui/earth-globe.tsx` (~740 lines) — Full Three.js premium Earth globe component
+- Custom ShaderMaterial for Earth surface: land/ocean detection via blue-channel heuristic, deep navy oceans, subtly illuminated landmasses, Fresnel atmosphere rim glow, directional + specular lighting
+- Loaded NASA Blue Marble texture from three-globe CDN, applied via shader uniform
+- 8 CBS location markers: 3D spheres + canvas-generated radial gradient sprites (additive blending, no depth test = always visible) + 2 staggered expanding pulse rings per location
+- Intelligent camera keyframe sequence: Africa (7s) → Middle East (5.5s) → Turkey (5s) → Southern Africa (5s) → loop, with smooth cubic interpolation (smoothstep) between keyframes
+- 6 animated connection arcs (Cairo↔Riyadh, Cairo↔Nairobi, Nairobi↔Addis Ababa, Accra↔Johannesburg, Istanbul↔Riyadh, Muscat↔Riyadh) with subtle opacity pulse
+- Interactive drag-to-rotate + scroll-to-zoom with smooth damping
+- Raycaster for marker hover detection, floating labels (name + country)
+- Bidirectional card-globe interaction: `highlightedRegion` prop + `onRegionHover`/`onRegionLeave` callbacks
+- Rewrote `/src/components/home/GlobalPresence.tsx` — integrated EarthGlobe with bidirectional hover state, card highlighting with border glow and blue shadow
+- Performance: IntersectionObserver pauses render loop, capped delta time, powerPreference: high-performance, pixel ratio capped at 2
+- Preserved Sparkles + glow zone with zero card overlap (confirmed by VLM)
+
+Stage Summary:
+- Globe shows recognizable continents (Africa, Middle East, Europe) — VLM confirmed
+- 8 glowing marker sprites visible — VLM confirmed YES
+- Blue atmospheric rim glow — confirmed
+- Zero glow bleed onto region cards — VLM confirmed
+- Card hover highlights corresponding marker on globe (and vice versa)
+- Intelligent camera showcases Africa, Middle East, Turkey, Southern Africa in sequence
+- Clean lint, no runtime errors, 7/10 VLM quality rating
