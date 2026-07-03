@@ -622,3 +622,21 @@ Work Log:
 Stage Summary:
 - Scroll-spy now highlights strictly in nav order (Home → Events → Regions → Speakers → Sponsors → Gallery)
 - Loading screen fires on every full page load regardless of how user arrives
+
+---
+Task ID: globe-replacement
+Agent: Main
+Task: Replace broken cobe globe with Earth + Sparkles combo, fix glow overlap on region cards
+
+Work Log:
+- Created `/src/components/ui/sparkles.tsx` — Canvas-based twinkling particle system with responsive density (25% on mobile, 50% tablet, 100% desktop), IntersectionObserver pause, configurable color/size/density props
+- Rewrote `/src/components/ui/globe.tsx` — New `Earth` default-export component using cobe v2 with: 18000 mapSamples (10000 mobile) for clear landmasses, mapBrightness 2.0, 8 CBS region markers with cyan-blue highlights, responsive scale, IntersectionObserver pause, accepts `markers` prop for extensibility
+- Rewrote `/src/components/home/GlobalPresence.tsx` — Self-contained dark bg-black globe area, Earth globe, sparkles+glow zone with overflow-hidden containment and CSS mask, curved horizon pseudo-element, bottom gradient fade transition, region cards with pt-12 padding (no negative margin, zero glow overlap)
+- Removed all old arc data, old globe config, and World component import
+
+Stage Summary:
+- Globe now renders clear dot-matrix Earth with recognizable landmasses (Africa, Middle East, Europe visible)
+- 8 CBS region markers (Egypt, Kenya, Ethiopia, Ghana, South Africa, Oman, Saudi Arabia, Turkey) highlighted as bright cyan dots
+- Sparkles particle effect with contained blue glow below globe
+- Zero glow bleed onto region cards — verified by DOM measurement (0px overlap) and VLM visual analysis
+- Performance: responsive mapSamples and sparkle density, IntersectionObserver pauses both globe and sparkles when off-screen

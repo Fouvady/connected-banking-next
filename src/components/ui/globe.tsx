@@ -1,65 +1,60 @@
 'use client';
 
 import { useEffect, useRef, useCallback } from 'react';
-import createGlobe, { type Marker, type Arc } from 'cobe';
+import createGlobe from 'cobe';
+import type { Marker } from 'cobe';
 
 // ── Types ────────────────────────────────────
-export interface GlobeArcData {
-  order: number;
-  startLat: number;
-  startLng: number;
-  endLat: number;
-  endLng: number;
-  arcAlt?: number;
-  color: string;
+export interface EarthMarker {
+  /** [latitude, longitude] */
+  location: [number, number];
+  /** Human-readable label (for aria / future tooltip). */
+  label?: string;
+  /** Dot size (default 0.07). */
+  size?: number;
+  /** RGB tuple for the marker colour (default cyan-blue). */
+  color?: [number, number, number];
 }
 
-export interface GlobeConfig {
-  pointSize?: number;
-  globeColor?: string;
-  showAtmosphere?: boolean;
-  atmosphereColor?: string;
-  atmosphereAltitude?: number;
-  emissive?: string;
-  emissiveIntensity?: number;
-  shininess?: number;
-  polygonColor?: string;
-  ambientLight?: string;
-  directionalLeftLight?: string;
-  directionalTopLight?: string;
-  pointLight?: string;
-  arcTime?: number;
-  arcLength?: number;
-  rings?: number;
-  maxRings?: number;
-  initialPosition?: { lat: number; lng: number };
-  autoRotate?: boolean;
+interface EarthProps {
+  /** Region markers to highlight on the globe. Falls back to 8 CBS markets. */
+  markers?: EarthMarker[];
+  /** Additional CSS classes on the wrapper div. */
+  className?: string;
+  /** Auto-rotation speed in radians/frame. Default 0.3. Set 0 to disable. */
   autoRotateSpeed?: number;
+  /** Initial latitude for the camera. Default 20. */
+  initialLat?: number;
+  /** Initial longitude for the camera. Default 30. */
+  initialLng?: number;
 }
 
-interface WorldProps {
-  data: GlobeArcData[];
-  globeConfig?: GlobeConfig;
-}
-
-// ── Helpers ──────────────────────────────────
-function hexToRgb(hex: string): [number, number, number] {
-  const h = hex.replace('#', '');
-  return [
-    parseInt(h.substring(0, 2), 16) / 255,
-    parseInt(h.substring(2, 4), 16) / 255,
-    parseInt(h.substring(4, 6), 16) / 255,
-  ];
-}
+// ── Default CBS region markers ───────────────
+const CBS_MARKERS: EarthMarker[] = [
+  { location: [30.0444, 31.2357], label: 'Egypt', size: 0.09, color: [0.24, 0.71, 0.99] },
+  { location: [-1.2921, 36.8219], label: 'Kenya', size: 0.09, color: [0.24, 0.71, 0.99] },
+  { location: [9.0222, 38.7469], label: 'Ethiopia', size: 0.09, color: [0.24, 0.71, 0.99] },
+  { location: [5.6037, -0.1870], label: 'Ghana', size: 0.09, color: [0.24, 0.71, 0.99] },
+  { location: [-26.2041, 28.0473], label: 'South Africa', size: 0.09, color: [0.24, 0.71, 0.99] },
+  { location: [23.5880, 58.3829], label: 'Oman', size: 0.09, color: [0.24, 0.71, 0.99] },
+  { location: [24.7136, 46.6753], label: 'Saudi Arabia', size: 0.09, color: [0.24, 0.71, 0.99] },
+  { location: [41.0082, 28.9784], label: 'Turkey', size: 0.09, color: [0.24, 0.71, 0.99] },
+];
 
 // ── Component ────────────────────────────────
-export function World({ data, globeConfig: config = {} }: WorldProps) {
+export default function Earth({
+  markers,
+  className,
+  autoRotateSpeed = 0.3,
+  initialLat = 20,
+  initialLng = 30,
+}: EarthProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const phiRef = useRef(0);
   const globeRef = useRef<ReturnType<typeof createGlobe> | null>(null);
 
-  const getCssSize = useCallback(() => {
+  const getSize = useCallback(() => {
     const el = containerRef.current;
     if (!el) return null;
     const w = el.clientWidth;
@@ -72,111 +67,87 @@ export function World({ data, globeConfig: config = {} }: WorldProps) {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const cssSize = getCssSize();
-    if (!cssSize) return;
+    const size = getSize();
+    if (!size) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = `${size.width}px`;
+    canvas.style.height = `${size.height}px`;
 
-    // Set CSS display size
-    canvas.style.width = `${cssSize.width}px`;
-    canvas.style.height = `${cssSize.height}px`;
+    // Build cobe markers
+    const activeMarkers = (markers && markers.length > 0 ? markers : CBS_MARKERS);
+    const cobeMarkers: Marker[] = activeMarkers.map((m) => ({
+      location: m.location,
+      size: m.size ?? 0.09,
+      color: m.color ?? [0.24, 0.71, 0.99],
+    }));
 
-    // Convert hex config colors to RGB tuples
-    const globeColorRgb = hexToRgb(config.globeColor || '#062056');
-    const ambientRgb = hexToRgb(config.ambientLight || '#38bdf8');
+    // Responsive mapSamples — lighter on mobile
+    const isMobile = size.width < 768;
+    const mapSamples = isMobile ? 10000 : 18000;
 
-    // Build markers from arc endpoints
-    const markerMap = new Map<string, Marker>();
-    const addMarker = (lat: number, lng: number) => {
-      const key = `${lat.toFixed(2)},${lng.toFixed(2)}`;
-      if (!markerMap.has(key)) {
-        markerMap.set(key, {
-          location: [lat, lng],
-          size: config.pointSize || 0.04,
-          color: ambientRgb,
-        });
-      }
-    };
+    // Initial camera angles
+    phiRef.current = (initialLng * Math.PI) / 180;
+    const theta = (initialLat * Math.PI) / 180 - Math.PI / 2;
 
-    // Build arcs for cobe v2
-    const arcs: Arc[] = data.map((arc) => {
-      addMarker(arc.startLat, arc.startLng);
-      addMarker(arc.endLat, arc.endLng);
-      const rgb = hexToRgb(arc.color);
-      return {
-        from: [arc.startLat, arc.startLng] as [number, number],
-        to: [arc.endLat, arc.endLng] as [number, number],
-        color: rgb,
-      };
-    });
+    // Scale the globe to fill the container nicely
+    const shorterDim = Math.min(size.width, size.height);
+    const scale = Math.max(0.6, Math.min(1.4, shorterDim / 500));
 
-    const markers = Array.from(markerMap.values());
-
-    // Initial phi/theta from initialPosition
-    const initPos = config.initialPosition || { lat: 20, lng: 30 };
-    phiRef.current = (initPos.lng * Math.PI) / 180;
-    const theta = (initPos.lat * Math.PI) / 180 - Math.PI / 2;
-
-    // Create the globe — pass CSS pixel dimensions, let cobe handle DPR
     const globe = createGlobe(canvas, {
-      width: cssSize.width,
-      height: cssSize.height,
+      width: size.width,
+      height: size.height,
       devicePixelRatio: dpr,
       phi: phiRef.current,
-      theta: theta,
-      mapSamples: 6000,
-      mapBrightness: 1.2,
-      baseColor: globeColorRgb,
-      markerColor: ambientRgb,
-      glowColor: [0.15, 0.35, 0.65],
-      markers: markers,
-      arcs: arcs,
-      arcColor: ambientRgb,
-      arcWidth: 0.6,
-      arcHeight: 0.4,
-      markerElevation: 0.02,
-      diffuse: 1.2,
+      theta,
+      mapSamples,
+      mapBrightness: 2.0,
+      mapBaseBrightness: 0.3,
+      baseColor: [0.02, 0.06, 0.18] as [number, number, number],
+      markerColor: [0.24, 0.71, 0.99] as [number, number, number],
+      glowColor: [0.12, 0.35, 0.75] as [number, number, number],
+      markers: cobeMarkers,
+      diffuse: 1.0,
       dark: 1,
       opacity: 1,
+      scale,
     });
 
     globeRef.current = globe;
 
-    // Animation loop
+    // ── Animation loop ──
     let frameId: number;
-    const autoRotate = config.autoRotate !== false;
-    const speed = config.autoRotateSpeed || 0.5;
-
-    // Pause animation when off-screen
     let isVisible = true;
     const container = containerRef.current;
     const observer = new IntersectionObserver(
-      ([entry]) => { isVisible = entry.isIntersecting; },
-      { threshold: 0.05 }
+      ([e]) => { isVisible = e.isIntersecting; },
+      { threshold: 0.05 },
     );
     if (container) observer.observe(container);
 
     const animate = () => {
       frameId = requestAnimationFrame(animate);
       if (!isVisible) return;
-      if (autoRotate) {
-        phiRef.current += speed * 0.002;
+      if (autoRotateSpeed > 0) {
+        phiRef.current += autoRotateSpeed * 0.002;
         globe.update({ phi: phiRef.current });
       }
     };
     frameId = requestAnimationFrame(animate);
 
-    // Resize handler
+    // ── Resize handler ──
     const onResize = () => {
-      const s = getCssSize();
+      const s = getSize();
       if (s && globeRef.current && canvas) {
         const d = Math.min(window.devicePixelRatio || 1, 2);
         canvas.style.width = `${s.width}px`;
         canvas.style.height = `${s.height}px`;
+        const dim = Math.min(s.width, s.height);
         globeRef.current.update({
           width: s.width,
           height: s.height,
           devicePixelRatio: d,
+          scale: Math.max(0.6, Math.min(1.4, dim / 500)),
         });
       }
     };
@@ -189,17 +160,13 @@ export function World({ data, globeConfig: config = {} }: WorldProps) {
       globe.destroy();
       globeRef.current = null;
     };
-  }, [data, config, getCssSize]);
+  }, [markers, autoRotateSpeed, initialLat, initialLng, getSize]);
 
   return (
-    <div ref={containerRef} className="w-full h-full">
+    <div ref={containerRef} className={className}>
       <canvas
         ref={canvasRef}
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'block',
-        }}
+        style={{ width: '100%', height: '100%', display: 'block' }}
       />
     </div>
   );
