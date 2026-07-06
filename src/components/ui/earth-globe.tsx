@@ -47,7 +47,12 @@ export const CBS_LOCATIONS: GlobeLocation[] = [
 const CONNECTIONS: GlobeConnection[] = [
   { from: 'egypt', to: 'riyadh' },
   { from: 'egypt', to: 'kenya' },
+  { from: 'egypt', to: 'ethiopia' },
+  { from: 'egypt', to: 'ghana' },
+  { from: 'egypt', to: 'turkey' },
   { from: 'kenya', to: 'ethiopia' },
+  { from: 'kenya', to: 'johannesburg' },
+  { from: 'kenya', to: 'oman' },
   { from: 'ghana', to: 'johannesburg' },
   { from: 'turkey', to: 'riyadh' },
   { from: 'oman', to: 'riyadh' },
@@ -190,14 +195,14 @@ export default function EarthGlobe({
     /* ──────────── Lighting ──────────── */
     const sunDir = new THREE.Vector3(0.6, 0.3, 0.7).normalize();
 
-    const ambientLight = new THREE.AmbientLight(0x223355, 0.8);
+    const ambientLight = new THREE.AmbientLight(0x112244, 0.35);
     scene.add(ambientLight);
 
-    const sunLight = new THREE.DirectionalLight(0xffeedd, 1.5);
+    const sunLight = new THREE.DirectionalLight(0x88aadd, 0.8);
     sunLight.position.copy(sunDir.clone().multiplyScalar(10));
     scene.add(sunLight);
 
-    const rimLight = new THREE.DirectionalLight(0x4488cc, 0.6);
+    const rimLight = new THREE.DirectionalLight(0x3366bb, 1.0);
     rimLight.position.set(-4, -2, -5);
     scene.add(rimLight);
 
@@ -327,25 +332,25 @@ export default function EarthGlobe({
           float oceanMix = smoothstep(0.15, 0.40, blue - max(red, green) * 0.55);
           oceanMix *= smoothstep(0.04, 0.09, lum);
 
-          // Ocean: deep navy
-          vec3 oceanCol = vec3(0.008, 0.03, 0.09);
-          // Land: blend original colour with a cool tint
-          vec3 landCol = tex.rgb * 0.30 + vec3(0.08, 0.22, 0.42) * 0.70;
+          // Ocean: near-black with blue hint
+          vec3 oceanCol = vec3(0.003, 0.008, 0.025);
+          // Land: very dark blue-gray
+          vec3 landCol = vec3(0.012, 0.035, 0.09);
 
           vec3 surface = mix(landCol, oceanCol, oceanMix);
 
-          // Apply diffuse + wrap ambient
-          vec3 lit = surface * (0.12 + wrap * 0.88);
+          // Apply diffuse + wrap ambient (darker, cooler)
+          vec3 lit = surface * (0.08 + wrap * 0.55);
 
           // Specular on water (Blinn-Phong)
           vec3 halfDir = normalize(uSunDir + viewDir);
           float spec = pow(max(0.0, dot(n, halfDir)), 80.0);
-          lit += vec3(0.12, 0.20, 0.38) * spec * oceanMix * 0.45;
+          lit += vec3(0.10, 0.25, 0.55) * spec * oceanMix * 0.6;
 
-          // Rim / Fresnel atmosphere
+          // Rim / Fresnel atmosphere (stronger, more vivid)
           float fresnel = 1.0 - max(0.0, dot(viewDir, n));
-          fresnel = pow(fresnel, 3.2);
-          lit += vec3(0.07, 0.22, 0.58) * fresnel * 0.45;
+          fresnel = pow(fresnel, 2.8);
+          lit += vec3(0.10, 0.35, 0.85) * fresnel * 0.7;
 
           // Night-side darkening
           float nightFade = smoothstep(-0.05, 0.25, NdotL);
@@ -373,7 +378,7 @@ export default function EarthGlobe({
     );
 
     /* ──────────── Atmosphere Glow ──────────── */
-    const atmosGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.06, 64, 64);
+    const atmosGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.15, 64, 64);
     const atmosMat = new THREE.ShaderMaterial({
       vertexShader: `
         varying vec3 vWorldNormal;
@@ -392,9 +397,9 @@ export default function EarthGlobe({
         void main() {
           vec3 vd = normalize(uCamPos - vWorldPos);
           float f = 1.0 - max(0.0, dot(vd, vWorldNormal));
-          f = pow(f, 3.0);
-          vec3 col = mix(vec3(0.06, 0.22, 0.60), vec3(0.15, 0.45, 1.0), f);
-          gl_FragColor = vec4(col, f * 0.35);
+          f = pow(f, 2.5);
+          vec3 col = mix(vec3(0.08, 0.28, 0.75), vec3(0.22, 0.58, 1.0), f);
+          gl_FragColor = vec4(col, f * 0.6);
         }
       `,
       uniforms: { uCamPos: { value: camera.position } },
@@ -404,6 +409,94 @@ export default function EarthGlobe({
     });
     scene.add(new THREE.Mesh(atmosGeo, atmosMat));
     atmosMatRef.current = atmosMat;
+
+    /* ──────────── Inner Holographic Glow (front-face Fresnel) ──────────── */
+    const innerGlowGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.008, 64, 64);
+    const innerGlowMat = new THREE.ShaderMaterial({
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+        void main() {
+          vNormal = normalize(normalMatrix * normal);
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = mvPos.xyz;
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+        void main() {
+          vec3 viewDir = normalize(-vViewPos);
+          float f = 1.0 - max(0.0, dot(viewDir, vNormal));
+          f = pow(f, 3.5);
+          vec3 col = mix(vec3(0.06, 0.18, 0.55), vec3(0.15, 0.45, 1.0), f);
+          gl_FragColor = vec4(col, f * 0.35);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    scene.add(new THREE.Mesh(innerGlowGeo, innerGlowMat));
+
+    /* ──────────── Surface Flowing Particles ──────────── */
+    const SURF_COUNT = 1500;
+    const surfPos = new Float32Array(SURF_COUNT * 3);
+    const surfSz = new Float32Array(SURF_COUNT);
+    const surfPh = new Float32Array(SURF_COUNT);
+    const surfSp = new Float32Array(SURF_COUNT);
+    for (let i = 0; i < SURF_COUNT; i++) {
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.acos(2 * Math.random() - 1);
+      const r = GLOBE_RADIUS * 1.004;
+      surfPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+      surfPos[i * 3 + 1] = r * Math.cos(ph);
+      surfPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+      surfSz[i] = 0.3 + Math.random() * 1.2;
+      surfPh[i] = Math.random() * Math.PI * 2;
+      surfSp[i] = 0.15 + Math.random() * 0.6;
+    }
+    const surfGeo = new THREE.BufferGeometry();
+    surfGeo.setAttribute('position', new THREE.BufferAttribute(surfPos, 3));
+    surfGeo.setAttribute('aSize', new THREE.BufferAttribute(surfSz, 1));
+    surfGeo.setAttribute('aPhase', new THREE.BufferAttribute(surfPh, 1));
+    surfGeo.setAttribute('aSpeed', new THREE.BufferAttribute(surfSp, 1));
+    const surfMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: renderer.getPixelRatio() },
+      },
+      vertexShader: `
+        attribute float aSize;
+        attribute float aPhase;
+        attribute float aSpeed;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying float vAlpha;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mvPos;
+          gl_PointSize = aSize * uPixelRatio * (80.0 / -mvPos.z);
+          float pulse = sin(uTime * aSpeed + aPhase) * 0.5 + 0.5;
+          pulse = pow(pulse, 4.0);
+          vAlpha = pulse * 0.35;
+        }
+      `,
+      fragmentShader: `
+        varying float vAlpha;
+        void main() {
+          float d = length(gl_PointCoord - 0.5);
+          if (d > 0.5) discard;
+          float a = smoothstep(0.5, 0.0, d) * vAlpha;
+          gl_FragColor = vec4(0.35, 0.65, 1.0, a);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    scene.add(new THREE.Points(surfGeo, surfMat));
 
     /* ──────────── Markers ──────────── */
     const markersGroup = new THREE.Group();
@@ -662,8 +755,9 @@ export default function EarthGlobe({
       camera.lookAt(0, 0, 0);
       atmosMat.uniforms.uCamPos.value.copy(camera.position);
 
-      /* ── 5. Stars ── */
+      /* ── 5. Stars + surface particles ── */
       starMat.uniforms.uTime.value = time;
+      surfMat.uniforms.uTime.value = time;
 
       /* ── 6. Entrance animation (staged reveal) ── */
       if (revealStartTime >= 0) {
@@ -691,7 +785,7 @@ export default function EarthGlobe({
           const aStart = arcStart + i * 0.1;
           const aEnd = aStart + 0.6;
           const aT = smoothstep((age - aStart) / (aEnd - aStart));
-          arcEntries[i].mat.uniforms.uBaseOpacity.value = aT * 0.25;
+          arcEntries[i].mat.uniforms.uBaseOpacity.value = aT * 0.4;
         }
       }
 
@@ -869,6 +963,10 @@ export default function EarthGlobe({
       earthMat.dispose();
       atmosGeo.dispose();
       atmosMat.dispose();
+      innerGlowGeo.dispose();
+      innerGlowMat.dispose();
+      surfGeo.dispose();
+      surfMat.dispose();
       markerGeo.dispose();
       pulseGeo.dispose();
       sprTex.dispose();
