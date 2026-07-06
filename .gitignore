@@ -50,5 +50,17 @@ test
 prompt
 
 server.log
+
 # Skills directory
 /skills/
+
+# Tool artifacts
+/tool-results/
+/upload/
+
+# Database files
+/db/*.db
+/db/*.db-journal
+
+# Mini-services (local dev)
+/mini-services/node_modules/
