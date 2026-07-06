@@ -30,7 +30,7 @@ export interface EarthGlobeProps {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   DATA — 8 CBS markets + connections + camera keyframes
+   DATA — 8 CBS markets + connections
    ═══════════════════════════════════════════════════════════════ */
 
 export const CBS_LOCATIONS: GlobeLocation[] = [
@@ -58,29 +58,75 @@ const CONNECTIONS: GlobeConnection[] = [
   { from: 'oman', to: 'riyadh' },
 ];
 
-interface CameraKeyframe {
-  lat: number;
-  lng: number;
-  hold: number; // seconds to pause
-}
+/* ═══════════════════════════════════════════════════════════════
+   CONSTANTS
+   ═══════════════════════════════════════════════════════════════ */
 
-const CAMERA_KEYFRAMES: CameraKeyframe[] = [
-  { lat: 5, lng: 22, hold: 5 },    // Africa overview
-  { lat: 26, lng: 30, hold: 4 },    // Egypt
-  { lat: 24, lng: 46, hold: 4 },    // Saudi Arabia
-  { lat: 38, lng: 30, hold: 4 },    // Turkey
-];
-
-const TRANSITION_DURATION = 3;       // seconds between keyframes
-const AUTO_RESUME_DELAY = 4;        // seconds of inactivity before auto-rotation resumes
 const GLOBE_RADIUS = 2;
-const CAMERA_DISTANCE = 7.0;
+const CAMERA_DISTANCE = 5.0;
+const AUTO_ROTATION_SPEED = (2 * Math.PI) / 150; // 150s per revolution
+const IDLE_RESUME_DELAY = 3;
+const FLOW_PARTICLES_PER_CONNECTION = 160;
+const AMBIENT_PARTICLE_COUNT = 600;
+const STAR_COUNT = 350;
+
+/* ═══════════════════════════════════════════════════════════════
+   GLSL: SIMPLEX 3D NOISE (Ashima Arts)
+   ═══════════════════════════════════════════════════════════════ */
+
+const SIMPLEX_NOISE_GLSL = /* glsl */ `
+vec3 mod289v3(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289v4(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289v4(((x*34.0)+10.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1.0/6.0,1.0/3.0);
+  const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy));
+  vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz);
+  vec3 l=1.0-g;
+  vec3 i1=min(g.xyz,l.zxy);
+  vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx;
+  vec3 x2=x0-i2+C.yyy;
+  vec3 x3=x0-D.yyy;
+  i=mod289v3(i);
+  vec4 p=permute(permute(permute(
+    i.z+vec4(0.0,i1.z,i2.z,1.0))
+    +i.y+vec4(0.0,i1.y,i2.y,1.0))
+    +i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857;
+  vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.0*floor(p*ns.z*ns.z);
+  vec4 x_=floor(j*ns.z);
+  vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy;
+  vec4 y=y_*ns.x+ns.yyyy;
+  vec4 h=1.0-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);
+  vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.0+1.0;
+  vec4 s1=floor(b1)*2.0+1.0;
+  vec4 sh=-step(h,vec4(0.0));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;
+  vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x);
+  vec3 p1=vec3(a0.zw,h.y);
+  vec3 p2=vec3(a1.xy,h.z);
+  vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+  vec4 m=max(0.5-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);
+  m=m*m;
+  return 105.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+`;
 
 /* ═══════════════════════════════════════════════════════════════
    HELPERS
    ═══════════════════════════════════════════════════════════════ */
 
-/** Convert lat/lng to 3D position matching Three.js SphereGeometry UV mapping. */
 function latLngToVec3(lat: number, lng: number, r: number): THREE.Vector3 {
   const latRad = (lat * Math.PI) / 180;
   const lngRad = (lng * Math.PI) / 180;
@@ -98,6 +144,24 @@ function smoothstep(t: number): number {
 
 function getBySlug(slug: string): GlobeLocation | undefined {
   return CBS_LOCATIONS.find((l) => l.slug === slug);
+}
+
+/** Create a CatmullRom curve between two cities arcing above the surface */
+function createFlowCurve(from: GlobeLocation, to: GlobeLocation, seed: number): THREE.CatmullRomCurve3 {
+  const start = latLngToVec3(from.lat, from.lng, GLOBE_RADIUS * 1.004);
+  const end = latLngToVec3(to.lat, to.lng, GLOBE_RADIUS * 1.004);
+  const mid = start.clone().add(end).multiplyScalar(0.5);
+  const dist = start.distanceTo(end);
+  const arcHeight = GLOBE_RADIUS + dist * 0.22;
+  mid.normalize().multiplyScalar(arcHeight);
+
+  // Add organic variation via seed
+  const angle = Math.atan2(mid.z, mid.x);
+  const noise = Math.sin(seed * 7.31) * 0.2;
+  mid.applyAxisAngle(new THREE.Vector3(0, 1, 0), noise);
+  mid.normalize().multiplyScalar(arcHeight);
+
+  return new THREE.CatmullRomCurve3([start, mid, end]);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -119,32 +183,14 @@ export default function EarthGlobe({
     y: number;
   } | null>(null);
 
-  // ── Refs ────────────────────────────────────────────────
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-  const markerMeshesRef = useRef<Map<string, THREE.Mesh>>(new Map());
-  const pulseRingsRef = useRef<Map<string, THREE.Mesh[]>>(new Map());
-  const spritesRef = useRef<Map<string, THREE.Sprite>>(new Map());
-  const arcMaterialsRef = useRef<
-    { mat: THREE.ShaderMaterial; from: string; to: string }[]
-  >([]);
-  const starMaterialRef = useRef<THREE.ShaderMaterial | null>(null);
-  const atmosMatRef = useRef<THREE.ShaderMaterial | null>(null);
-  const earthMatRef = useRef<THREE.ShaderMaterial | null>(null);
   const frameIdRef = useRef(0);
 
-  // ── Camera / drag state ─────────────────────────────────
+  // Camera / drag state
   const cam = useRef({
-    lat: 5,
-    lng: 22,
-    // Auto-rotation state
-    kfIndex: 0,
-    kfElapsed: 0,
-    kfTransitioning: false,
-    kfTransElapsed: 0,
-    kfFrom: { lat: 0, lng: 0 },
-    kfTo: { lat: 0, lng: 0 },
-    // Drag + inertia
+    lat: 10,
+    lng: 20,
     isDragging: false,
     dragStartX: 0,
     dragStartY: 0,
@@ -156,19 +202,18 @@ export default function EarthGlobe({
     prevPointerY: 0,
     prevPointerTime: 0,
     lastInteractionTime: 0,
-    // Blend: 0 = manual, 1 = auto
-    autoBlend: 1,
-    // Highlight
+    // Highlight blend
     highlightLat: 0,
     highlightLng: 0,
     highlightBlend: 0,
   });
 
-  // ── Main setup effect ────────────────────────────────────
+  /* ═══════════════════════════════════════════════════════════
+     MAIN SETUP EFFECT
+     ═══════════════════════════════════════════════════════════ */
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-
     const w = container.clientWidth;
     const h = container.clientHeight;
     if (w === 0 || h === 0) return;
@@ -182,6 +227,9 @@ export default function EarthGlobe({
     renderer.setSize(w, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
@@ -189,40 +237,75 @@ export default function EarthGlobe({
     const scene = new THREE.Scene();
 
     /* ──────────── Camera ──────────── */
-    const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 200);
+    const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 200);
+    camera.position.set(0, 0, CAMERA_DISTANCE);
     cameraRef.current = camera;
 
-    /* ──────────── Lighting ──────────── */
-    const sunDir = new THREE.Vector3(0.6, 0.3, 0.7).normalize();
+    /* ──────────── Post-processing (async) ──────────── */
+    let composer: InstanceType<typeof import('postprocessing')['EffectComposer']> | null = null;
 
-    const ambientLight = new THREE.AmbientLight(0x112244, 0.35);
+    const initPostProcessing = async () => {
+      try {
+        const pp = await import('postprocessing');
+        const { EffectComposer, RenderPass, BloomEffect, EffectPass, VignetteEffect } = pp;
+        composer = new EffectComposer(renderer);
+        composer.addPass(new RenderPass(scene, camera));
+
+        const bloom = new BloomEffect({
+          intensity: 0.75,
+          luminanceThreshold: 0.6,
+          luminanceSmoothing: 0.35,
+          mipmapBlur: true,
+        });
+        composer.addPass(new EffectPass(camera, bloom));
+
+        const vignette = new VignetteEffect({ offset: 0.35, darkness: 0.3 });
+        composer.addPass(new EffectPass(camera, vignette));
+      } catch (e) {
+        console.warn('Postprocessing unavailable, using direct render:', e);
+      }
+    };
+    initPostProcessing();
+
+    /* ──────────── Cinematic Lighting ──────────── */
+    const sunDir = new THREE.Vector3(0.7, 0.3, 0.6).normalize();
+
+    const ambientLight = new THREE.AmbientLight(0x0a1628, 0.5);
     scene.add(ambientLight);
 
-    const sunLight = new THREE.DirectionalLight(0x88aadd, 0.8);
-    sunLight.position.copy(sunDir.clone().multiplyScalar(10));
+    const sunLight = new THREE.DirectionalLight(0xffeedd, 1.2);
+    sunLight.position.copy(sunDir.clone().multiplyScalar(12));
     scene.add(sunLight);
 
-    const rimLight = new THREE.DirectionalLight(0x3366bb, 1.0);
-    rimLight.position.set(-4, -2, -5);
+    const rimLight = new THREE.DirectionalLight(0x2244aa, 0.6);
+    rimLight.position.set(-5, -2, -6);
     scene.add(rimLight);
 
-    /* ──────────── Star Field ──────────── */
-    const STAR_COUNT = 600;
+    const fillLight = new THREE.DirectionalLight(0x112244, 0.3);
+    fillLight.position.set(0, 5, -3);
+    scene.add(fillLight);
+
+    const pointLight = new THREE.PointLight(0x3366cc, 0.4, 15);
+    pointLight.position.set(-3, 2, 4);
+    scene.add(pointLight);
+
+    /* ═══════════════════════════════════════════════════════
+       STAR FIELD — subtle tiny particles
+       ═══════════════════════════════════════════════════════ */
     const starPositions = new Float32Array(STAR_COUNT * 3);
     const starSizes = new Float32Array(STAR_COUNT);
     for (let i = 0; i < STAR_COUNT; i++) {
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
-      const r = 30 + Math.random() * 20;
+      const r = 35 + Math.random() * 25;
       starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       starPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
       starPositions[i * 3 + 2] = r * Math.cos(phi);
-      starSizes[i] = 0.3 + Math.random() * 1.0;
+      starSizes[i] = 0.2 + Math.random() * 0.6;
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
     starGeo.setAttribute('aSize', new THREE.BufferAttribute(starSizes, 1));
-
     const starMat = new THREE.ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
@@ -233,21 +316,21 @@ export default function EarthGlobe({
         uniform float uTime;
         uniform float uPixelRatio;
         varying float vOpacity;
-        void main() {
-          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-          gl_Position = projectionMatrix * mvPos;
-          gl_PointSize = aSize * uPixelRatio * (150.0 / -mvPos.z);
-          float twinkle = sin(uTime * 1.5 + position.x * 8.0 + position.y * 5.0) * 0.3 + 0.7;
-          vOpacity = twinkle * 0.5;
+        void main(){
+          vec4 mv=modelViewMatrix*vec4(position,1.0);
+          gl_Position=projectionMatrix*mv;
+          gl_PointSize=aSize*uPixelRatio*(120.0/-mv.z);
+          float twinkle=sin(uTime*1.2+position.x*6.0+position.y*4.0)*0.3+0.7;
+          vOpacity=twinkle*0.35;
         }
       `,
       fragmentShader: `
         varying float vOpacity;
-        void main() {
-          float d = length(gl_PointCoord - 0.5);
-          if (d > 0.5) discard;
-          float alpha = smoothstep(0.5, 0.05, d) * vOpacity;
-          gl_FragColor = vec4(0.75, 0.82, 1.0, alpha);
+        void main(){
+          float d=length(gl_PointCoord-0.5);
+          if(d>0.5)discard;
+          float a=smoothstep(0.5,0.02,d)*vOpacity;
+          gl_FragColor=vec4(0.75,0.82,1.0,a);
         }
       `,
       transparent: true,
@@ -255,289 +338,371 @@ export default function EarthGlobe({
       blending: THREE.AdditiveBlending,
     });
     scene.add(new THREE.Points(starGeo, starMat));
-    starMaterialRef.current = starMat;
 
-    /* ──────────── Nebula haze (subtle background sprites) ──────────── */
-    const nebCanvas = document.createElement('canvas');
-    nebCanvas.width = 128;
-    nebCanvas.height = 128;
-    const nebCtx = nebCanvas.getContext('2d')!;
-    const nebGrad = nebCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    nebGrad.addColorStop(0, 'rgba(15,45,110,0.18)');
-    nebGrad.addColorStop(0.5, 'rgba(8,25,70,0.06)');
-    nebGrad.addColorStop(1, 'rgba(0,0,0,0)');
-    nebCtx.fillStyle = nebGrad;
-    nebCtx.fillRect(0, 0, 128, 128);
-    const nebTex = new THREE.CanvasTexture(nebCanvas);
-    const nebPositions = [
-      [-8, 3, -18],
-      [10, -4, -22],
-      [0, 8, -20],
-    ];
-    for (const [nx, ny, nz] of nebPositions) {
-      const nebSpriteMat = new THREE.SpriteMaterial({
-        map: nebTex,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        opacity: 0.4,
-      });
-      const neb = new THREE.Sprite(nebSpriteMat);
-      neb.position.set(nx, ny, nz);
-      neb.scale.set(18, 18, 1);
-      scene.add(neb);
-    }
+    /* ═══════════════════════════════════════════════════════
+       PBR EARTH — multi-texture physically based
+       ═══════════════════════════════════════════════════════ */
+    // Default 1x1 black texture for unloaded texture uniforms
+    const defaultTex = new THREE.DataTexture(
+      new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat,
+    );
+    defaultTex.needsUpdate = true;
 
-    /* ──────────── Earth Sphere ──────────── */
-    const earthGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 80, 80);
+    const earthGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 128, 128);
     const earthMat = new THREE.ShaderMaterial({
       uniforms: {
-        uMap: { value: null as THREE.Texture | null },
+        uDayMap: { value: defaultTex },
+        uNightMap: { value: defaultTex },
+        uCloudMap: { value: defaultTex },
+        uBumpMap: { value: defaultTex },
         uSunDir: { value: sunDir },
+        uCloudOffset: { value: 0 },
+        uTime: { value: 0 },
       },
       vertexShader: `
         varying vec2 vUv;
         varying vec3 vNormal;
         varying vec3 vViewPos;
-        void main() {
-          vUv = uv;
-          vNormal = normalize(normalMatrix * normal);
-          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-          vViewPos = mvPos.xyz;
-          gl_Position = projectionMatrix * mvPos;
+        varying vec3 vWorldPos;
+        void main(){
+          vUv=uv;
+          vNormal=normalize(normalMatrix*normal);
+          vec4 mv=modelViewMatrix*vec4(position,1.0);
+          vViewPos=mv.xyz;
+          vWorldPos=(modelMatrix*vec4(position,1.0)).xyz;
+          gl_Position=projectionMatrix*mv;
         }
       `,
       fragmentShader: `
-        uniform sampler2D uMap;
+        uniform sampler2D uDayMap;
+        uniform sampler2D uNightMap;
+        uniform sampler2D uCloudMap;
+        uniform sampler2D uBumpMap;
         uniform vec3 uSunDir;
+        uniform float uCloudOffset;
+        uniform float uTime;
         varying vec2 vUv;
         varying vec3 vNormal;
         varying vec3 vViewPos;
+        varying vec3 vWorldPos;
 
-        void main() {
-          vec4 tex = texture2D(uMap, vUv);
-          vec3 n = normalize(vNormal);
-          vec3 viewDir = normalize(-vViewPos);
+        void main(){
+          vec3 n=normalize(vNormal);
+          vec3 viewDir=normalize(-vViewPos);
+          vec3 sunDir=normalize(uSunDir);
+
+          // Bump mapping for terrain
+          vec2 bUv=vUv;
+          float bCenter=texture2D(uBumpMap,bUv).r;
+          float bRight=texture2D(uBumpMap,bUv+vec2(0.001,0.0)).r;
+          float bUp=texture2D(uBumpMap,bUv+vec2(0.0,0.001)).r;
+          vec3 bumpNormal=normalize(n+vec3((bCenter-bRight)*2.0,(bCenter-bUp)*2.0,0.0));
+          n=mix(n,bumpNormal,0.35);
 
           // Sun lighting
-          float NdotL = dot(n, uSunDir);
-          float diffuse = max(0.0, NdotL);
-          float wrap = max(0.0, (NdotL + 0.25) / 1.25);
+          float NdotL=dot(n,sunDir);
+          float diffuse=max(0.0,NdotL);
+          float wrap=max(0.0,(NdotL+0.15)/1.15);
 
-          // Land / ocean detection
-          float blue = tex.b;
-          float green = tex.g;
-          float red = tex.r;
-          float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
-          float oceanMix = smoothstep(0.15, 0.40, blue - max(red, green) * 0.55);
-          oceanMix *= smoothstep(0.04, 0.09, lum);
+          // Day/night blend
+          float dayFactor=smoothstep(-0.12,0.35,NdotL);
 
-          // Ocean: near-black with blue hint
-          vec3 oceanCol = vec3(0.003, 0.008, 0.025);
-          // Land: very dark blue-gray
-          vec3 landCol = vec3(0.012, 0.035, 0.09);
+          // Sample textures
+          vec3 dayColor=texture2D(uDayMap,vUv).rgb;
+          vec3 nightColor=texture2D(uNightMap,vUv).rgb;
 
-          vec3 surface = mix(landCol, oceanCol, oceanMix);
+          // Ocean detection
+          float blue=dayColor.b;
+          float red=dayColor.r;
+          float green=dayColor.g;
+          float lum=dot(dayColor,vec3(0.299,0.587,0.114));
+          float ocean=smoothstep(0.12,0.32,blue-max(red,green)*0.55);
+          ocean*=smoothstep(0.04,0.09,lum);
 
-          // Apply diffuse + wrap ambient (darker, cooler)
-          vec3 lit = surface * (0.08 + wrap * 0.55);
+          // Darken oceans to deep navy, keep land recognizable
+          vec3 landCol=dayColor*vec3(0.78,0.82,0.92);
+          vec3 oceanCol=dayColor*vec3(0.10,0.22,0.42);
+          vec3 surfaceColor=mix(landCol,oceanCol,ocean);
 
-          // Specular on water (Blinn-Phong)
-          vec3 halfDir = normalize(uSunDir + viewDir);
-          float spec = pow(max(0.0, dot(n, halfDir)), 80.0);
-          lit += vec3(0.10, 0.25, 0.55) * spec * oceanMix * 0.6;
+          // Apply lighting to day side
+          vec3 dayLit=surfaceColor*(0.08+wrap*0.85);
 
-          // Rim / Fresnel atmosphere (stronger, more vivid)
-          float fresnel = 1.0 - max(0.0, dot(viewDir, n));
-          fresnel = pow(fresnel, 2.8);
-          lit += vec3(0.10, 0.35, 0.85) * fresnel * 0.7;
+          // Specular on oceans (Blinn-Phong, high power)
+          vec3 halfDir=normalize(sunDir+viewDir);
+          float spec=pow(max(0.0,dot(n,halfDir)),150.0);
+          dayLit+=vec3(0.15,0.3,0.6)*spec*ocean*0.5;
 
-          // Night-side darkening
-          float nightFade = smoothstep(-0.05, 0.25, NdotL);
-          lit *= (0.06 + 0.94 * nightFade);
+          // Secondary specular (broader, subtle)
+          float spec2=pow(max(0.0,dot(n,halfDir)),30.0);
+          dayLit+=vec3(0.06,0.12,0.25)*spec2*ocean*0.2;
 
-          gl_FragColor = vec4(lit, 1.0);
+          // Night side with warm golden city lights
+          vec3 nightLit=nightColor*vec3(1.1,0.88,0.5)*1.3;
+
+          // Blend day/night
+          vec3 surface=mix(nightLit,dayLit,dayFactor);
+
+          // Clouds
+          vec2 cloudUv=vec2(vUv.x+uCloudOffset,vUv.y);
+          float cloudAlpha=texture2D(uCloudMap,cloudUv).r;
+          vec3 cloudCol=vec3(1.0)*(0.15+wrap*0.7);
+          float cloudVis=cloudAlpha*0.35*(0.2+dayFactor*0.8);
+          surface=mix(surface,cloudCol,cloudVis);
+
+          // Fresnel rim atmosphere
+          float fresnel=1.0-max(0.0,dot(viewDir,n));
+          fresnel=pow(fresnel,3.2);
+          surface+=vec3(0.08,0.28,0.75)*fresnel*0.45;
+
+          // Subtle terminator transition (warm tint at day/night boundary)
+          float terminator=1.0-smoothstep(0.0,0.25,abs(NdotL));
+          surface+=vec3(0.15,0.06,0.02)*terminator*0.15;
+
+          gl_FragColor=vec4(surface,1.0);
         }
       `,
     });
     const earth = new THREE.Mesh(earthGeo, earthMat);
     scene.add(earth);
-    earthMatRef.current = earthMat;
 
-    // Load Earth texture
+    // Load Earth textures
     const texLoader = new THREE.TextureLoader();
     texLoader.crossOrigin = 'anonymous';
+
     texLoader.load(
       'https://unpkg.com/three-globe@2.31.1/example/img/earth-blue-marble.jpg',
-      (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        earthMat.uniforms.uMap.value = tex;
-      },
+      (tex) => { tex.colorSpace = THREE.SRGBColorSpace; earthMat.uniforms.uDayMap.value = tex; },
       undefined,
-      () => { /* texture failed — shader renders deep navy fallback */ },
+      () => { /* fallback: shader renders dark navy */ },
+    );
+    texLoader.load(
+      'https://unpkg.com/three-globe@2.31.1/example/img/earth-night.jpg',
+      (tex) => { tex.colorSpace = THREE.SRGBColorSpace; earthMat.uniforms.uNightMap.value = tex; },
+      undefined,
+      () => {},
+    );
+    texLoader.load(
+      'https://unpkg.com/three-globe@2.31.1/example/img/earth-clouds.png',
+      (tex) => { earthMat.uniforms.uCloudMap.value = tex; },
+      undefined,
+      () => {},
+    );
+    texLoader.load(
+      'https://unpkg.com/three-globe@2.31.1/example/img/earth-topology.png',
+      (tex) => { earthMat.uniforms.uBumpMap.value = tex; },
+      undefined,
+      () => {},
     );
 
-    /* ──────────── Atmosphere Glow ──────────── */
-    const atmosGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.15, 64, 64);
-    const atmosMat = new THREE.ShaderMaterial({
+    /* ═══════════════════════════════════════════════════════
+       ATMOSPHERE — 3 layers
+       ═══════════════════════════════════════════════════════ */
+
+    // Layer 1: Thin blue atmosphere (front-face Fresnel)
+    const atmosInnerGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.008, 80, 80);
+    const atmosInnerMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+        void main(){
+          vNormal=normalize(normalMatrix*normal);
+          vec4 mv=modelViewMatrix*vec4(position,1.0);
+          vViewPos=mv.xyz;
+          gl_Position=projectionMatrix*mv;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+        void main(){
+          vec3 vd=normalize(-vViewPos);
+          float f=1.0-max(0.0,dot(vd,normalize(vNormal)));
+          f=pow(f,3.8);
+          float breathe=sin(uTime*0.4)*0.08+1.0;
+          vec3 col=mix(vec3(0.06,0.2,0.6),vec3(0.15,0.45,1.0),f);
+          gl_FragColor=vec4(col,f*0.3*breathe);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    scene.add(new THREE.Mesh(atmosInnerGeo, atmosInnerMat));
+
+    // Layer 2: Volumetric halo (back-face)
+    const atmosMidGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.04, 64, 64);
+    const atmosMidMat = new THREE.ShaderMaterial({
+      uniforms: { uCamPos: { value: camera.position } },
       vertexShader: `
         varying vec3 vWorldNormal;
         varying vec3 vWorldPos;
-        void main() {
-          vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldPos = wp.xyz;
-          vWorldNormal = normalize(mat3(modelMatrix) * normal);
-          gl_Position = projectionMatrix * viewMatrix * wp;
+        void main(){
+          vec4 wp=modelMatrix*vec4(position,1.0);
+          vWorldPos=wp.xyz;
+          vWorldNormal=normalize(mat3(modelMatrix)*normal);
+          gl_Position=projectionMatrix*viewMatrix*wp;
         }
       `,
       fragmentShader: `
         uniform vec3 uCamPos;
         varying vec3 vWorldNormal;
         varying vec3 vWorldPos;
-        void main() {
-          vec3 vd = normalize(uCamPos - vWorldPos);
-          float f = 1.0 - max(0.0, dot(vd, vWorldNormal));
-          f = pow(f, 2.5);
-          vec3 col = mix(vec3(0.08, 0.28, 0.75), vec3(0.22, 0.58, 1.0), f);
-          gl_FragColor = vec4(col, f * 0.6);
+        void main(){
+          vec3 vd=normalize(uCamPos-vWorldPos);
+          float f=1.0-max(0.0,dot(vd,vWorldNormal));
+          f=pow(f,2.2);
+          vec3 col=mix(vec3(0.06,0.2,0.6),vec3(0.2,0.55,1.0),f);
+          gl_FragColor=vec4(col,f*0.35);
         }
       `,
-      uniforms: { uCamPos: { value: camera.position } },
       transparent: true,
       side: THREE.BackSide,
       depthWrite: false,
     });
-    scene.add(new THREE.Mesh(atmosGeo, atmosMat));
-    atmosMatRef.current = atmosMat;
+    scene.add(new THREE.Mesh(atmosMidGeo, atmosMidMat));
 
-    /* ──────────── Inner Holographic Glow (front-face Fresnel) ──────────── */
-    const innerGlowGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.008, 64, 64);
-    const innerGlowMat = new THREE.ShaderMaterial({
+    // Layer 3: Outer bloom glow
+    const atmosOuterGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.14, 48, 48);
+    const atmosOuterMat = new THREE.ShaderMaterial({
+      uniforms: { uCamPos: { value: camera.position } },
       vertexShader: `
-        varying vec3 vNormal;
-        varying vec3 vViewPos;
-        void main() {
-          vNormal = normalize(normalMatrix * normal);
-          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-          vViewPos = mvPos.xyz;
-          gl_Position = projectionMatrix * mvPos;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        void main(){
+          vec4 wp=modelMatrix*vec4(position,1.0);
+          vWorldPos=wp.xyz;
+          vWorldNormal=normalize(mat3(modelMatrix)*normal);
+          gl_Position=projectionMatrix*viewMatrix*wp;
         }
       `,
       fragmentShader: `
-        varying vec3 vNormal;
-        varying vec3 vViewPos;
-        void main() {
-          vec3 viewDir = normalize(-vViewPos);
-          float f = 1.0 - max(0.0, dot(viewDir, vNormal));
-          f = pow(f, 3.5);
-          vec3 col = mix(vec3(0.06, 0.18, 0.55), vec3(0.15, 0.45, 1.0), f);
-          gl_FragColor = vec4(col, f * 0.35);
+        uniform vec3 uCamPos;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPos;
+        void main(){
+          vec3 vd=normalize(uCamPos-vWorldPos);
+          float f=1.0-max(0.0,dot(vd,vWorldNormal));
+          f=pow(f,2.8);
+          vec3 col=mix(vec3(0.04,0.12,0.4),vec3(0.12,0.35,0.9),f);
+          gl_FragColor=vec4(col,f*0.22);
         }
       `,
       transparent: true,
+      side: THREE.BackSide,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
     });
-    scene.add(new THREE.Mesh(innerGlowGeo, innerGlowMat));
+    scene.add(new THREE.Mesh(atmosOuterGeo, atmosOuterMat));
 
-    /* ──────────── Surface Flowing Particles ──────────── */
-    const SURF_COUNT = 1500;
-    const surfPos = new Float32Array(SURF_COUNT * 3);
-    const surfSz = new Float32Array(SURF_COUNT);
-    const surfPh = new Float32Array(SURF_COUNT);
-    const surfSp = new Float32Array(SURF_COUNT);
-    for (let i = 0; i < SURF_COUNT; i++) {
-      const th = Math.random() * Math.PI * 2;
-      const ph = Math.acos(2 * Math.random() - 1);
-      const r = GLOBE_RADIUS * 1.004;
-      surfPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
-      surfPos[i * 3 + 1] = r * Math.cos(ph);
-      surfPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
-      surfSz[i] = 0.3 + Math.random() * 1.2;
-      surfPh[i] = Math.random() * Math.PI * 2;
-      surfSp[i] = 0.15 + Math.random() * 0.6;
-    }
-    const surfGeo = new THREE.BufferGeometry();
-    surfGeo.setAttribute('position', new THREE.BufferAttribute(surfPos, 3));
-    surfGeo.setAttribute('aSize', new THREE.BufferAttribute(surfSz, 1));
-    surfGeo.setAttribute('aPhase', new THREE.BufferAttribute(surfPh, 1));
-    surfGeo.setAttribute('aSpeed', new THREE.BufferAttribute(surfSp, 1));
-    const surfMat = new THREE.ShaderMaterial({
-      uniforms: {
-        uTime: { value: 0 },
-        uPixelRatio: { value: renderer.getPixelRatio() },
-      },
-      vertexShader: `
-        attribute float aSize;
-        attribute float aPhase;
-        attribute float aSpeed;
-        uniform float uTime;
-        uniform float uPixelRatio;
-        varying float vAlpha;
-        void main() {
-          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-          gl_Position = projectionMatrix * mvPos;
-          gl_PointSize = aSize * uPixelRatio * (80.0 / -mvPos.z);
-          float pulse = sin(uTime * aSpeed + aPhase) * 0.5 + 0.5;
-          pulse = pow(pulse, 4.0);
-          vAlpha = pulse * 0.35;
-        }
-      `,
-      fragmentShader: `
-        varying float vAlpha;
-        void main() {
-          float d = length(gl_PointCoord - 0.5);
-          if (d > 0.5) discard;
-          float a = smoothstep(0.5, 0.0, d) * vAlpha;
-          gl_FragColor = vec4(0.35, 0.65, 1.0, a);
-        }
-      `,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    scene.add(new THREE.Points(surfGeo, surfMat));
-
-    /* ──────────── Markers ──────────── */
+    /* ═══════════════════════════════════════════════════════
+       PREMIUM PULSE BEACONS
+       ═══════════════════════════════════════════════════════ */
     const markersGroup = new THREE.Group();
     scene.add(markersGroup);
 
-    const markerGeo = new THREE.SphereGeometry(0.035, 12, 12);
-    const pulseGeo = new THREE.RingGeometry(0.045, 0.07, 32);
     const markerMeshes = new Map<string, THREE.Mesh>();
     const pulseRings = new Map<string, THREE.Mesh[]>();
     const spriteMap = new Map<string, THREE.Sprite>();
+    const lightColumns = new Map<string, THREE.Mesh>();
 
-    // Glow sprite texture
+    // Shared geometries
+    const coreGeo = new THREE.SphereGeometry(0.022, 12, 12);
+    const ringGeo = new THREE.RingGeometry(0.04, 0.065, 32);
+    const columnGeo = new THREE.CylinderGeometry(0.003, 0.006, 0.28, 6);
+
+    // Glow sprite texture (white core → electric blue → transparent)
     const sprCanvas = document.createElement('canvas');
-    sprCanvas.width = 64;
-    sprCanvas.height = 64;
+    sprCanvas.width = 128;
+    sprCanvas.height = 128;
     const sprCtx = sprCanvas.getContext('2d')!;
-    const sprGrad = sprCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    sprGrad.addColorStop(0, 'rgba(120,210,255,1)');
-    sprGrad.addColorStop(0.15, 'rgba(70,180,255,0.85)');
-    sprGrad.addColorStop(0.4, 'rgba(40,120,255,0.25)');
-    sprGrad.addColorStop(1, 'rgba(20,60,255,0)');
+    const sprGrad = sprCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    sprGrad.addColorStop(0, 'rgba(255,255,255,1)');
+    sprGrad.addColorStop(0.08, 'rgba(180,220,255,0.9)');
+    sprGrad.addColorStop(0.2, 'rgba(80,160,255,0.5)');
+    sprGrad.addColorStop(0.45, 'rgba(30,100,255,0.15)');
+    sprGrad.addColorStop(1, 'rgba(10,50,200,0)');
     sprCtx.fillStyle = sprGrad;
-    sprCtx.fillRect(0, 0, 64, 64);
+    sprCtx.fillRect(0, 0, 128, 128);
     const sprTex = new THREE.CanvasTexture(sprCanvas);
 
-    for (const loc of CBS_LOCATIONS) {
-      const pos = latLngToVec3(loc.lat, loc.lng, GLOBE_RADIUS * 1.008);
+    // Light column shader material
+    const columnMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `
+        varying float vHeight;
+        void main(){
+          // CylinderGeometry UV.y maps 0→bottom, 1→top
+          vHeight=uv.y;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying float vHeight;
+        void main(){
+          float fade=pow(1.0-vHeight,2.0);
+          float pulse=sin(uTime*3.0+vHeight*6.28)*0.15+0.85;
+          float alpha=fade*0.55*pulse;
+          vec3 col=mix(vec3(0.6,0.85,1.0),vec3(0.15,0.4,1.0),vHeight);
+          gl_FragColor=vec4(col,alpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
 
-      // Bright dot
+    for (const loc of CBS_LOCATIONS) {
+      const pos = latLngToVec3(loc.lat, loc.lng, GLOBE_RADIUS * 1.003);
+      const normal = pos.clone().normalize();
+
+      // White core dot
       const dotMat = new THREE.MeshBasicMaterial({
-        color: 0x88ddff,
+        color: 0xffffff,
         depthWrite: false,
         transparent: true,
         opacity: 0,
       });
-      const dot = new THREE.Mesh(markerGeo, dotMat);
+      const dot = new THREE.Mesh(coreGeo, dotMat);
       dot.position.copy(pos);
       dot.userData = { slug: loc.slug };
       dot.scale.setScalar(0);
       markersGroup.add(dot);
       markerMeshes.set(loc.slug, dot);
+
+      // Electric blue ring
+      const rMat = new THREE.MeshBasicMaterial({
+        color: 0x3399ff,
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const ring = new THREE.Mesh(ringGeo, rMat);
+      ring.position.copy(pos.clone().add(normal.clone().multiplyScalar(0.002)));
+      ring.lookAt(pos.clone().multiplyScalar(2));
+      ring.scale.setScalar(0);
+      markersGroup.add(ring);
+
+      // Pulse rings (3 staggered for richer effect)
+      const rings: THREE.Mesh[] = [ring];
+      for (let j = 0; j < 3; j++) {
+        const pMat = new THREE.MeshBasicMaterial({
+          color: 0x2288ff,
+          transparent: true,
+          opacity: 0,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        const pRing = new THREE.Mesh(ringGeo, pMat);
+        pRing.position.copy(pos);
+        pRing.lookAt(pos.clone().multiplyScalar(2));
+        markersGroup.add(pRing);
+        rings.push(pRing);
+      }
+      pulseRings.set(loc.slug, rings);
 
       // Glow sprite
       const spMat = new THREE.SpriteMaterial({
@@ -549,109 +714,137 @@ export default function EarthGlobe({
         opacity: 0,
       });
       const sp = new THREE.Sprite(spMat);
-      sp.position.copy(pos.clone().multiplyScalar(1.018));
-      sp.scale.set(0.25, 0.25, 1);
+      sp.position.copy(pos.clone().add(normal.clone().multiplyScalar(0.015)));
+      sp.scale.set(0.28, 0.28, 1);
       markersGroup.add(sp);
       spriteMap.set(loc.slug, sp);
 
-      // Pulse rings (2 staggered)
-      const rings: THREE.Mesh[] = [];
-      for (let j = 0; j < 2; j++) {
-        const rMat = new THREE.MeshBasicMaterial({
-          color: 0x44aaff,
-          transparent: true,
-          opacity: 0,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-        });
-        const ring = new THREE.Mesh(pulseGeo, rMat);
-        ring.position.copy(pos);
-        ring.lookAt(pos.clone().multiplyScalar(2));
-        markersGroup.add(ring);
-        rings.push(ring);
-      }
-      pulseRings.set(loc.slug, rings);
+      // Vertical light column
+      const col = new THREE.Mesh(columnGeo, columnMat.clone());
+      const colPos = pos.clone().add(normal.clone().multiplyScalar(0.14));
+      col.position.copy(colPos);
+      col.lookAt(colPos.clone().add(normal));
+      col.rotateX(Math.PI / 2);
+      col.material = columnMat;
+      col.visible = false;
+      markersGroup.add(col);
+      lightColumns.set(loc.slug, col);
     }
 
-    markerMeshesRef.current = markerMeshes;
-    pulseRingsRef.current = pulseRings;
-    spritesRef.current = spriteMap;
+    /* ═══════════════════════════════════════════════════════
+       FLOW LINE PARTICLE SYSTEM
+       ═══════════════════════════════════════════════════════ */
+    const flowCurves: THREE.CatmullRomCurve3[] = [];
+    const curveConnections: { from: string; to: string }[] = [];
 
-    /* ──────────── Arc Connections ──────────── */
-    const arcsGroup = new THREE.Group();
-    scene.add(arcsGroup);
-    const arcEntries: { mat: THREE.ShaderMaterial; from: string; to: string }[] = [];
-
-    for (const conn of CONNECTIONS) {
+    for (let ci = 0; ci < CONNECTIONS.length; ci++) {
+      const conn = CONNECTIONS[ci];
       const fLoc = getBySlug(conn.from);
       const tLoc = getBySlug(conn.to);
       if (!fLoc || !tLoc) continue;
-
-      const start = latLngToVec3(fLoc.lat, fLoc.lng, GLOBE_RADIUS * 1.003);
-      const end = latLngToVec3(tLoc.lat, tLoc.lng, GLOBE_RADIUS * 1.003);
-      const mid = start.clone().add(end).multiplyScalar(0.5);
-      const dist = start.distanceTo(end);
-      mid.normalize().multiplyScalar(GLOBE_RADIUS + dist * 0.3);
-
-      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-      const numPts = 80;
-      const pts = curve.getPoints(numPts);
-      const positions = new Float32Array((numPts + 1) * 3);
-      const progresses = new Float32Array(numPts + 1);
-      for (let i = 0; i <= numPts; i++) {
-        positions[i * 3] = pts[i].x;
-        positions[i * 3 + 1] = pts[i].y;
-        positions[i * 3 + 2] = pts[i].z;
-        progresses[i] = i / numPts;
-      }
-
-      const arcGeo = new THREE.BufferGeometry();
-      arcGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      arcGeo.setAttribute('aProgress', new THREE.BufferAttribute(progresses, 1));
-
-      const arcMat = new THREE.ShaderMaterial({
-        uniforms: {
-          uTime: { value: 0 },
-          uBaseOpacity: { value: 0 },
-          uHighlight: { value: 0 },
-        },
-        vertexShader: `
-          attribute float aProgress;
-          varying float vProgress;
-          void main() {
-            vProgress = aProgress;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          }
-        `,
-        fragmentShader: `
-          uniform float uTime;
-          uniform float uBaseOpacity;
-          uniform float uHighlight;
-          varying float vProgress;
-          void main() {
-            float pulse = fract(vProgress * 2.0 - uTime * 0.25);
-            float glow = smoothstep(0.0, 0.12, pulse) * smoothstep(0.35, 0.12, pulse);
-            float alpha = uBaseOpacity * (0.2 + glow * 0.8) + uHighlight * glow * 0.6;
-            vec3 col = mix(vec3(0.25, 0.55, 1.0), vec3(0.5, 0.8, 1.0), uHighlight);
-            gl_FragColor = vec4(col, alpha);
-          }
-        `,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-
-      const arc = new THREE.Line(arcGeo, arcMat);
-      arcsGroup.add(arc);
-      arcEntries.push({ mat: arcMat, from: conn.from, to: conn.to });
+      flowCurves.push(createFlowCurve(fLoc, tLoc, ci));
+      curveConnections.push(conn);
     }
-    arcMaterialsRef.current = arcEntries;
 
-    /* ──────────── Raycaster ──────────── */
+    const totalFlowParticles = flowCurves.length * FLOW_PARTICLES_PER_CONNECTION;
+    const totalParticles = totalFlowParticles + AMBIENT_PARTICLE_COUNT;
+
+    const flowPositions = new Float32Array(totalParticles * 3);
+    const flowSizes = new Float32Array(totalParticles);
+    const flowAlphas = new Float32Array(totalParticles);
+    const flowSpeeds = new Float32Array(totalParticles);
+    const flowPhases = new Float32Array(totalParticles);
+    const flowSides = new Float32Array(totalParticles);
+
+    // Initialize flow particles
+    for (let ci = 0; ci < flowCurves.length; ci++) {
+      for (let pi = 0; pi < FLOW_PARTICLES_PER_CONNECTION; pi++) {
+        const idx = ci * FLOW_PARTICLES_PER_CONNECTION + pi;
+        flowSpeeds[idx] = 0.3 + Math.random() * 1.2;
+        flowPhases[idx] = Math.random();
+        flowSides[idx] = (Math.random() - 0.5) * 2.0;
+        // Size: larger at center of stream
+        const centerFactor = 1.0 - Math.abs(flowSides[idx]);
+        flowSizes[idx] = (0.6 + Math.random() * 1.4) * (0.5 + centerFactor * 0.5);
+        flowAlphas[idx] = 0.35 + centerFactor * 0.65;
+      }
+    }
+
+    // Initialize ambient particles
+    for (let i = 0; i < AMBIENT_PARTICLE_COUNT; i++) {
+      const idx = totalFlowParticles + i;
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.acos(2 * Math.random() - 1);
+      const r = GLOBE_RADIUS * 1.005;
+      flowPositions[idx * 3] = r * Math.sin(ph) * Math.cos(th);
+      flowPositions[idx * 3 + 1] = r * Math.cos(ph);
+      flowPositions[idx * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+      flowSpeeds[idx] = 0.05 + Math.random() * 0.15;
+      flowPhases[idx] = Math.random() * Math.PI * 2;
+      flowSides[idx] = 0;
+      flowSizes[idx] = 0.3 + Math.random() * 0.7;
+      flowAlphas[idx] = 0.1 + Math.random() * 0.15;
+    }
+
+    const flowGeo = new THREE.BufferGeometry();
+    flowGeo.setAttribute('position', new THREE.BufferAttribute(flowPositions, 3));
+    flowGeo.setAttribute('aSize', new THREE.BufferAttribute(flowSizes, 1));
+    flowGeo.setAttribute('aAlpha', new THREE.BufferAttribute(flowAlphas, 1));
+
+    const flowMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: renderer.getPixelRatio() },
+      },
+      vertexShader: `
+        attribute float aSize;
+        attribute float aAlpha;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying float vAlpha;
+        void main(){
+          vec4 mv=modelViewMatrix*vec4(position,1.0);
+          gl_Position=projectionMatrix*mv;
+          gl_PointSize=max(1.0, aSize*uPixelRatio*(120.0/-mv.z));
+          vAlpha=aAlpha;
+        }
+      `,
+      fragmentShader: `
+        varying float vAlpha;
+        void main(){
+          float d=length(gl_PointCoord-0.5);
+          if(d>0.5)discard;
+          float glow=exp(-d*d*10.0);
+          float softEdge=smoothstep(0.5,0.05,d);
+          float core=exp(-d*d*25.0);
+          // White center, electric blue edge
+          vec3 white=vec3(1.0,1.0,1.0);
+          vec3 blue=vec3(0.25,0.55,1.0);
+          vec3 col=mix(blue,white,core);
+          float alpha=softEdge*vAlpha*1.0+glow*vAlpha*0.5;
+          gl_FragColor=vec4(col,alpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+
+    const flowPoints = new THREE.Points(flowGeo, flowMat);
+    scene.add(flowPoints);
+
+    // Store flow curve index mapping for highlight
+    const flowCurveHighlight = new Float32Array(flowCurves.length).fill(0);
+
+    /* ═══════════════════════════════════════════════════════
+       RAYCASTER
+       ═══════════════════════════════════════════════════════ */
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
 
-    /* ──────────── Visibility Observer ──────────── */
+    /* ═══════════════════════════════════════════════════════
+       VISIBILITY OBSERVER
+       ═══════════════════════════════════════════════════════ */
     let isVisible = true;
     let revealStartTime = -1;
 
@@ -663,14 +856,14 @@ export default function EarthGlobe({
       { threshold: 0.02 },
     );
     observer.observe(container);
-
-    // Start reveal immediately if already visible
     if (isVisible) revealStartTime = performance.now();
 
-    /* ═══════════════════════════════════════════════════════════
+    /* ═══════════════════════════════════════════════════════
        ANIMATION LOOP
-       ═══════════════════════════════════════════════════════════ */
+       ═══════════════════════════════════════════════════════ */
     let prevTime = performance.now();
+    const upVec = new THREE.Vector3(0, 1, 0);
+    const tmpVec = new THREE.Vector3();
 
     const animate = () => {
       frameIdRef.current = requestAnimationFrame(animate);
@@ -682,91 +875,149 @@ export default function EarthGlobe({
       const c = cam.current;
       const time = now / 1000;
 
-      /* ── 1. Camera keyframe auto-rotation ── */
-      let autoLat = CAMERA_KEYFRAMES[0].lat;
-      let autoLng = CAMERA_KEYFRAMES[0].lng;
-
-      if (!c.isDragging) {
-        c.kfElapsed += dt;
-        const kf = CAMERA_KEYFRAMES[c.kfIndex];
-
-        if (c.kfElapsed >= kf.hold && !c.kfTransitioning) {
-          c.kfTransitioning = true;
-          c.kfTransElapsed = 0;
-          c.kfFrom = { lat: kf.lat, lng: kf.lng };
-          const nextIdx = (c.kfIndex + 1) % CAMERA_KEYFRAMES.length;
-          c.kfTo = { lat: CAMERA_KEYFRAMES[nextIdx].lat, lng: CAMERA_KEYFRAMES[nextIdx].lng };
-        }
-
-        if (c.kfTransitioning) {
-          c.kfTransElapsed += dt;
-          const t = smoothstep(Math.min(1, c.kfTransElapsed / TRANSITION_DURATION));
-          autoLat = c.kfFrom.lat + (c.kfTo.lat - c.kfFrom.lat) * t;
-          autoLng = c.kfFrom.lng + (c.kfTo.lng - c.kfFrom.lng) * t;
-          if (t >= 1) {
-            c.kfTransitioning = false;
-            c.kfElapsed = 0;
-            c.kfIndex = (c.kfIndex + 1) % CAMERA_KEYFRAMES.length;
-          }
-        } else {
-          autoLat = kf.lat;
-          autoLng = kf.lng;
-        }
-      }
-
-      /* ── 2. Highlight override ── */
-      if (highlightedRegion) {
-        c.highlightBlend = Math.min(1, c.highlightBlend + dt * 3);
-      } else {
-        c.highlightBlend = Math.max(0, c.highlightBlend - dt * 2);
-      }
-
-      /* ── 3. Inertia + auto-resume blend ── */
-      const hasInertia = Math.abs(c.velocityX) > 0.3 || Math.abs(c.velocityY) > 0.3;
+      /* ── 1. Camera: auto-rotation + drag + inertia + highlight ── */
+      const hasInertia = Math.abs(c.velocityX) > 0.2 || Math.abs(c.velocityY) > 0.2;
 
       if (c.isDragging) {
-        c.autoBlend = 0;
         c.lastInteractionTime = now;
       } else if (hasInertia) {
-        c.lat = Math.max(-50, Math.min(65, c.lat + c.velocityY * dt));
+        c.lat = Math.max(-55, Math.min(65, c.lat + c.velocityY * dt));
         c.lng = c.lng + c.velocityX * dt;
-        c.velocityX *= Math.pow(0.03, dt);
-        c.velocityY *= Math.pow(0.03, dt);
-        c.autoBlend = 0;
+        c.velocityX *= Math.pow(0.025, dt);
+        c.velocityY *= Math.pow(0.025, dt);
         c.lastInteractionTime = now;
       } else {
+        // Auto-rotate after idle
         const idle = (now - c.lastInteractionTime) / 1000;
-        if (idle > AUTO_RESUME_DELAY) {
-          c.autoBlend = Math.min(1, c.autoBlend + dt * 0.6);
+        if (idle > IDLE_RESUME_DELAY) {
+          c.lng += AUTO_ROTATION_SPEED * dt;
         }
       }
 
-      /* ── 4. Compute final camera lat/lng ── */
-      const hLat = c.highlightBlend * c.highlightLat + (1 - c.highlightBlend) * autoLat;
-      const hLng = c.highlightBlend * c.highlightLng + (1 - c.highlightBlend) * autoLng;
-      const finalLat = c.autoBlend * hLat + (1 - c.autoBlend) * c.lat;
-      const finalLng = c.autoBlend * hLng + (1 - c.autoBlend) * c.lng;
+      // Highlight blend
+      if (highlightedRegion) {
+        c.highlightBlend = Math.min(1, c.highlightBlend + dt * 3.5);
+      } else {
+        c.highlightBlend = Math.max(0, c.highlightBlend - dt * 2.5);
+      }
 
-      const targetPos = latLngToVec3(finalLat, finalLng, CAMERA_DISTANCE);
-      const lerpF = 1 - Math.pow(0.02, dt);
+      // Compute target camera position
+      const autoTarget = latLngToVec3(c.lat, c.lng, CAMERA_DISTANCE);
+      let targetPos = autoTarget;
+
+      if (c.highlightBlend > 0) {
+        const hlTarget = latLngToVec3(c.highlightLat, c.highlightLng, CAMERA_DISTANCE);
+        targetPos.lerpVectors(autoTarget, hlTarget, c.highlightBlend);
+      }
+
+      // Smooth camera movement
+      const lerpF = 1 - Math.pow(0.015, dt);
       const currentPos = new THREE.Vector3().copy(camera.position).normalize().multiplyScalar(CAMERA_DISTANCE);
       currentPos.lerp(targetPos, lerpF);
       camera.position.copy(currentPos);
       camera.lookAt(0, 0, 0);
-      atmosMat.uniforms.uCamPos.value.copy(camera.position);
 
-      /* ── 5. Stars + surface particles ── */
+      // Update atmosphere camera uniforms
+      atmosMidMat.uniforms.uCamPos.value.copy(camera.position);
+      atmosOuterMat.uniforms.uCamPos.value.copy(camera.position);
+
+      /* ── 2. Earth uniforms ── */
+      earthMat.uniforms.uCloudOffset.value += dt * 0.003;
+      earthMat.uniforms.uTime.value = time;
+      atmosInnerMat.uniforms.uTime.value = time;
+
+      /* ── 3. Stars ── */
       starMat.uniforms.uTime.value = time;
-      surfMat.uniforms.uTime.value = time;
 
-      /* ── 6. Entrance animation (staged reveal) ── */
+      /* ── 4. Update flow particles ── */
+      const posAttr = flowGeo.getAttribute('position') as THREE.BufferAttribute;
+      const posArr = posAttr.array as Float32Array;
+
+      for (let ci = 0; ci < flowCurves.length; ci++) {
+        const curve = flowCurves[ci];
+        const conn = curveConnections[ci];
+        const isHL = highlightedRegion === conn.from || highlightedRegion === conn.to;
+
+        // Smooth highlight transition
+        const target = isHL ? 1.0 : 0.0;
+        flowCurveHighlight[ci] += (target - flowCurveHighlight[ci]) * dt * 5;
+
+        for (let pi = 0; pi < FLOW_PARTICLES_PER_CONNECTION; pi++) {
+          const idx = ci * FLOW_PARTICLES_PER_CONNECTION + pi;
+          const speed = flowSpeeds[idx];
+          const phase = flowPhases[idx];
+          const side = flowSides[idx];
+
+          // Animate progress
+          const progress = (time * speed * 0.04 + phase) % 1.0;
+
+          // Get position on curve
+          const curvePos = curve.getPoint(progress);
+
+          // Get tangent for perpendicular offset
+          const tangent = curve.getTangent(progress);
+          tmpVec.set(0, 1, 0);
+          if (Math.abs(tangent.y) > 0.95) tmpVec.set(1, 0, 0);
+          const bitangent = new THREE.Vector3().crossVectors(tangent, tmpVec).normalize();
+
+          // Side offset (creates stream width)
+          const sideOffset = side * 0.018;
+
+          // Noise displacement for organic feel
+          const nx = Math.sin(curvePos.x * 5.0 + time * 0.4 + phase * 6.28) *
+                     Math.cos(curvePos.y * 4.0 + time * 0.3) * 0.008;
+          const ny = Math.cos(curvePos.y * 6.0 + time * 0.5) *
+                     Math.sin(curvePos.z * 3.0 + time * 0.35) * 0.008;
+          const nz = Math.sin(curvePos.z * 4.5 + time * 0.45 + phase * 3.14) *
+                     Math.cos(curvePos.x * 3.5 + time * 0.25) * 0.008;
+
+          // Final position
+          posArr[idx * 3] = curvePos.x + bitangent.x * sideOffset + nx;
+          posArr[idx * 3 + 1] = curvePos.y + bitangent.y * sideOffset + ny;
+          posArr[idx * 3 + 2] = curvePos.z + bitangent.z * sideOffset + nz;
+        }
+      }
+
+      // Ambient particles: slow drift
+      for (let i = 0; i < AMBIENT_PARTICLE_COUNT; i++) {
+        const idx = totalFlowParticles + i;
+        const phase = flowPhases[idx];
+        const speed = flowSpeeds[idx];
+
+        // Slight orbital drift
+        const x = posArr[idx * 3];
+        const y = posArr[idx * 3 + 1];
+        const z = posArr[idx * 3 + 2];
+
+        // Rotate slowly around Y axis
+        const angle = speed * dt * 0.05;
+        posArr[idx * 3] = x * Math.cos(angle) - z * Math.sin(angle);
+        posArr[idx * 3 + 2] = x * Math.sin(angle) + z * Math.cos(angle);
+
+        // Subtle vertical oscillation
+        posArr[idx * 3 + 1] += Math.sin(time * speed * 2 + phase) * dt * 0.002;
+
+        // Keep on surface
+        tmpVec.set(posArr[idx * 3], posArr[idx * 3 + 1], posArr[idx * 3 + 2]);
+        tmpVec.normalize().multiplyScalar(GLOBE_RADIUS * 1.005);
+        posArr[idx * 3] = tmpVec.x;
+        posArr[idx * 3 + 1] = tmpVec.y;
+        posArr[idx * 3 + 2] = tmpVec.z;
+      }
+
+      posAttr.needsUpdate = true;
+
+      // Update flow material highlight
+      flowMat.uniforms.uTime.value = time;
+
+      /* ── 5. Entrance animation ── */
       if (revealStartTime >= 0) {
         const age = (now - revealStartTime) / 1000;
 
-        // Markers: appear 0.6s after visible, staggered
+        // Markers: appear 0.8s after visible, staggered
         for (let i = 0; i < CBS_LOCATIONS.length; i++) {
           const loc = CBS_LOCATIONS[i];
-          const mStart = 0.6 + i * 0.12;
+          const mStart = 0.8 + i * 0.12;
           const mEnd = mStart + 0.5;
           const mT = smoothstep((age - mStart) / (mEnd - mStart));
 
@@ -776,36 +1027,57 @@ export default function EarthGlobe({
             (dot.material as THREE.MeshBasicMaterial).opacity = mT;
           }
           const sp = spriteMap.get(loc.slug);
-          if (sp) (sp.material as THREE.SpriteMaterial).opacity = mT * 0.6;
+          if (sp) (sp.material as THREE.SpriteMaterial).opacity = mT * 0.55;
+          const rings = pulseRings.get(loc.slug);
+          if (rings) {
+            const baseRing = rings[0];
+            if (baseRing) {
+              baseRing.scale.setScalar(mT);
+              (baseRing.material as THREE.MeshBasicMaterial).opacity = mT * 0.7;
+            }
+          }
+          const col = lightColumns.get(loc.slug);
+          if (col) col.visible = age > mEnd + 0.3;
         }
 
-        // Arcs: appear after all markers
-        const arcStart = 0.6 + CBS_LOCATIONS.length * 0.12 + 0.3;
-        for (let i = 0; i < arcEntries.length; i++) {
-          const aStart = arcStart + i * 0.1;
-          const aEnd = aStart + 0.6;
-          const aT = smoothstep((age - aStart) / (aEnd - aStart));
-          arcEntries[i].mat.uniforms.uBaseOpacity.value = aT * 0.4;
-        }
+        // Flow particles: appear after markers
+        const flowStart = 0.8 + CBS_LOCATIONS.length * 0.12 + 0.3;
+        const flowT = smoothstep((age - flowStart) / 1.2);
+        flowMat.opacity = flowT;
       }
 
-      /* ── 7. Marker pulse animation ── */
+      /* ── 6. Marker pulse animation ── */
+      columnMat.uniforms.uTime.value = time;
+
       for (const loc of CBS_LOCATIONS) {
         const isHL =
           highlightedRegion === loc.slug ||
           (activeLabel && activeLabel.slug === loc.slug);
 
-        // Pulse rings
+        // Pulse rings (indices 1-3 are the expanding ones)
         const rings = pulseRings.get(loc.slug);
         if (rings) {
-          const bScale = isHL ? 1.8 : 1;
-          const bOp = isHL ? 0.65 : 0.4;
-          for (let j = 0; j < rings.length; j++) {
+          for (let j = 1; j < rings.length; j++) {
             const ring = rings[j];
-            const phase = (time * 0.6 + j * 0.5) % 1;
-            ring.scale.set(bScale * (1 + phase * 1.8), bScale * (1 + phase * 1.8), 1);
+            const bScale = isHL ? 1.5 : 1;
+            const bOp = isHL ? 0.55 : 0.35;
+            const phase = (time * 0.5 + j * 0.33) % 1;
+            ring.scale.set(bScale * (1 + phase * 2.2), bScale * (1 + phase * 2.2), 1);
             (ring.material as THREE.MeshBasicMaterial).opacity =
-              bOp * (1 - phase);
+              bOp * (1 - phase) * (1 - phase);
+          }
+
+          // Base ring highlight
+          const baseRing = rings[0];
+          if (baseRing && revealStartTime >= 0) {
+            const age = (now - revealStartTime) / 1000;
+            const mEnd = 0.8 + CBS_LOCATIONS.indexOf(loc) * 0.12 + 0.5;
+            if (age > mEnd) {
+              const mat = baseRing.material as THREE.MeshBasicMaterial;
+              mat.color.set(isHL ? 0x66bbff : 0x3399ff);
+              mat.opacity = isHL ? 1.0 : 0.7;
+              baseRing.scale.setScalar(isHL ? 1.4 : 1);
+            }
           }
         }
 
@@ -813,44 +1085,48 @@ export default function EarthGlobe({
         const dot = markerMeshes.get(loc.slug);
         if (dot && revealStartTime >= 0) {
           const age = (now - revealStartTime) / 1000;
-          const mEnd = 0.6 + CBS_LOCATIONS.indexOf(loc) * 0.12 + 0.5;
+          const mEnd = 0.8 + CBS_LOCATIONS.indexOf(loc) * 0.12 + 0.5;
           if (age > mEnd) {
             const mat = dot.material as THREE.MeshBasicMaterial;
-            mat.color.set(isHL ? 0xaaeeff : 0x88ddff);
-            dot.scale.setScalar(isHL ? 1.8 : 1);
+            mat.color.set(isHL ? 0xffffff : 0xe8f0ff);
+            dot.scale.setScalar(isHL ? 1.6 : 1);
           }
         }
 
         // Sprite highlight
         const sp = spriteMap.get(loc.slug);
         if (sp) {
-          const sz = isHL ? 0.45 : 0.25;
-          sp.scale.set(sz, sz, 1);
+          const sz = isHL ? 0.5 : 0.28;
+          sp.scale.lerp(new THREE.Vector3(sz, sz, 1), dt * 8);
           if (revealStartTime >= 0) {
             const age = (now - revealStartTime) / 1000;
-            const mEnd = 0.6 + CBS_LOCATIONS.indexOf(loc) * 0.12 + 0.5;
+            const mEnd = 0.8 + CBS_LOCATIONS.indexOf(loc) * 0.12 + 0.5;
             if (age > mEnd) {
-              (sp.material as THREE.SpriteMaterial).opacity = isHL ? 1 : 0.6;
+              (sp.material as THREE.SpriteMaterial).opacity = isHL ? 1 : 0.55;
             }
           }
         }
+
+        // Light column visibility
+        const col = lightColumns.get(loc.slug);
+        if (col && col.visible) {
+          col.scale.setScalar(isHL ? 1.3 : 0.8);
+        }
       }
 
-      /* ── 8. Arc highlight + time update ── */
-      for (const entry of arcEntries) {
-        const isHL =
-          highlightedRegion === entry.from || highlightedRegion === entry.to;
-        entry.mat.uniforms.uHighlight.value += ((isHL ? 1 : 0) - entry.mat.uniforms.uHighlight.value) * dt * 4;
-        entry.mat.uniforms.uTime.value = time;
+      /* ── 7. Render ── */
+      if (composer) {
+        composer.render(dt);
+      } else {
+        renderer.render(scene, camera);
       }
-
-      /* ── 9. Render ── */
-      renderer.render(scene, camera);
     };
 
     frameIdRef.current = requestAnimationFrame(animate);
 
-    /* ──────────── Event Handlers ──────────── */
+    /* ═══════════════════════════════════════════════════════
+       EVENT HANDLERS
+       ═══════════════════════════════════════════════════════ */
     const onPointerDown = (e: PointerEvent) => {
       const c = cam.current;
       c.isDragging = true;
@@ -872,7 +1148,6 @@ export default function EarthGlobe({
       mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
-      // Raycaster hover (always active)
       const cc = cam.current;
       if (!cc.isDragging) {
         raycaster.setFromCamera(mouse, camera);
@@ -905,19 +1180,16 @@ export default function EarthGlobe({
 
       const now2 = performance.now();
       const dt2 = Math.max(1, now2 - cc.prevPointerTime);
-
-      // Track velocity for inertia
-      cc.velocityX = (e.clientX - cc.prevPointerX) / dt2 * 16; // normalise to ~60fps
-      cc.velocityY = (e.clientY - cc.prevPointerY) / dt2 * 16;
+      cc.velocityX = ((e.clientX - cc.prevPointerX) / dt2) * 16;
+      cc.velocityY = ((e.clientY - cc.prevPointerY) / dt2) * 16;
       cc.prevPointerX = e.clientX;
       cc.prevPointerY = e.clientY;
       cc.prevPointerTime = now2;
 
-      // Apply drag rotation
       const dx = e.clientX - cc.dragStartX;
       const dy = e.clientY - cc.dragStartY;
-      const sensitivity = 0.12;
-      cc.lat = Math.max(-50, Math.min(65, cc.dragStartLat + dy * sensitivity));
+      const sensitivity = 0.1;
+      cc.lat = Math.max(-55, Math.min(65, cc.dragStartLat + dy * sensitivity));
       cc.lng = cc.dragStartLng - dx * sensitivity;
     };
 
@@ -926,9 +1198,8 @@ export default function EarthGlobe({
       if (c.isDragging) {
         c.isDragging = false;
         c.lastInteractionTime = performance.now();
-        // Clamp velocity
-        c.velocityX = Math.max(-8, Math.min(8, c.velocityX));
-        c.velocityY = Math.max(-8, Math.min(8, c.velocityY));
+        c.velocityX = Math.max(-10, Math.min(10, c.velocityX));
+        c.velocityY = Math.max(-10, Math.min(10, c.velocityY));
       }
       renderer.domElement.style.cursor = 'grab';
     };
@@ -947,6 +1218,8 @@ export default function EarthGlobe({
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
       starMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+      flowMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+      if (composer) composer.setSize(nw, nh);
     };
     window.addEventListener('resize', onResize);
 
@@ -959,24 +1232,24 @@ export default function EarthGlobe({
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('resize', onResize);
 
+      defaultTex.dispose();
       earthGeo.dispose();
       earthMat.dispose();
-      atmosGeo.dispose();
-      atmosMat.dispose();
-      innerGlowGeo.dispose();
-      innerGlowMat.dispose();
-      surfGeo.dispose();
-      surfMat.dispose();
-      markerGeo.dispose();
-      pulseGeo.dispose();
-      sprTex.dispose();
-      nebTex.dispose();
+      atmosInnerGeo.dispose();
+      atmosInnerMat.dispose();
+      atmosMidGeo.dispose();
+      atmosMidMat.dispose();
+      atmosOuterGeo.dispose();
+      atmosOuterMat.dispose();
+      flowGeo.dispose();
+      flowMat.dispose();
       starGeo.dispose();
       starMat.dispose();
-      arcEntries.forEach((e) => {
-        e.mat.dispose();
-        (e.mat as unknown as { geometry: { dispose: () => void } }).geometry?.dispose?.();
-      });
+      coreGeo.dispose();
+      ringGeo.dispose();
+      columnGeo.dispose();
+      columnMat.dispose();
+      sprTex.dispose();
       markerMeshes.forEach((m) => (m.material as THREE.Material).dispose());
       pulseRings.forEach((rs) => rs.forEach((r) => (r.material as THREE.Material).dispose()));
       spriteMap.forEach((s) => (s.material as THREE.Material).dispose());
@@ -988,7 +1261,7 @@ export default function EarthGlobe({
     };
   }, []);
 
-  // ── Respond to highlightedRegion prop ────────────
+  /* ── Respond to highlightedRegion prop ──────────── */
   useEffect(() => {
     if (!highlightedRegion) return;
     const loc = getBySlug(highlightedRegion);
@@ -997,7 +1270,6 @@ export default function EarthGlobe({
     cam.current.highlightLat = loc.lat;
     cam.current.highlightLng = loc.lng;
 
-    // Show label
     const camera = cameraRef.current;
     const renderer = rendererRef.current;
     const container = containerRef.current;
