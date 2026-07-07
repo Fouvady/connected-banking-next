@@ -106,18 +106,18 @@ export default function Hero() {
         >
           <div className="relative w-full h-full rounded-xl overflow-hidden bg-black">
             <img
-              src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&q=80"
+              src="/hero-tablet-bg.png"
               alt="Connected Banking Summit"
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-900/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-cyan-900/20 to-transparent" />
 
             {/* Overlay content */}
             <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-10">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-                <span className="text-xs uppercase tracking-widest text-blue-300/80">
+                <div className="w-2 h-2 rounded-full bg-[#00daff] animate-pulse" />
+                <span className="text-xs uppercase tracking-widest text-[#06B6D4]/80">
                   Live Across 8 Regions
                 </span>
               </div>

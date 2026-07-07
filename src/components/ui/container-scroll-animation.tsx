@@ -96,9 +96,9 @@ export const Card = ({
         translateY: translate,
         boxShadow:
           "0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003",
-      }}
+        '--glow-bg': '#222222',
+      } as React.CSSProperties}
       className="max-w-7xl -mt-12 mx-auto h-[30rem] md:h-[40rem] w-full border-[3px] border-transparent bg-[#222222] rounded-[30px] shadow-2xl flex flex-col overflow-hidden glow-border"
-      style={{ '--glow-bg': '#222222' } as React.CSSProperties}
     >
       <div className="pt-2 px-4 md:pt-6 md:px-10 flex-1 min-h-0">
         <div className="h-full w-full overflow-hidden rounded-2xl bg-gray-100 dark:bg-zinc-900 md:rounded-2xl md:p-4">
