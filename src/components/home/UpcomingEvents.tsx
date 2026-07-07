@@ -65,7 +65,7 @@ export default function UpcomingEvents() {
               </div>
 
               <div className="p-6">
-                <div className="flex items-center gap-2 text-xs text-blue-400/80 mb-3">
+                <div className="flex items-center gap-2 text-xs text-[#06B6D4]/80 mb-3">
                   <MapPin className="w-3.5 h-3.5" />
                   <span>{event.city}, {event.country}</span>
                 </div>
@@ -82,7 +82,7 @@ export default function UpcomingEvents() {
                   </div>
                   <div className="w-full h-1 bg-foreground/5 rounded-full overflow-hidden">
                     <motion.div
-                      className="h-full bg-gradient-to-r from-blue-500 to-blue-400 rounded-full"
+                      className="h-full bg-gradient-to-r from-[#06B6D4] to-[#00daff] rounded-full"
                       initial={{ width: 0 }}
                       animate={isVisible ? { width: `${(event.registered / event.capacity) * 100}%` } : {}}
                       transition={{ duration: 1.5, delay: i * 0.15 + 0.5 }}
@@ -91,7 +91,7 @@ export default function UpcomingEvents() {
                 </div>
                 <button
                   onClick={() => navigate('register')}
-                  className="flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300 transition-colors group/btn"
+                  className="flex items-center gap-2 text-sm text-[#06B6D4] hover:text-[#00daff] transition-colors group/btn"
                 >
                   Register Now
                   <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
