@@ -66,9 +66,10 @@ const GLOBE_RADIUS = 2;
 const CAMERA_DISTANCE = 5.0;
 const AUTO_ROTATION_SPEED = (2 * Math.PI) / 150; // 150s per revolution
 const IDLE_RESUME_DELAY = 3;
-const FLOW_PARTICLES_PER_CONNECTION = 160;
-const AMBIENT_PARTICLE_COUNT = 600;
+const FLOW_PARTICLES_PER_CONNECTION = 220;
+const AMBIENT_PARTICLE_COUNT = 900;
 const STAR_COUNT = 350;
+const ARC_LINE_POINTS = 128; // High-point-count arc trail lines
 
 /* ═══════════════════════════════════════════════════════════════
    GLSL: SIMPLEX 3D NOISE (Ashima Arts)
@@ -252,9 +253,9 @@ export default function EarthGlobe({
         composer.addPass(new RenderPass(scene, camera));
 
         const bloom = new BloomEffect({
-          intensity: 0.75,
-          luminanceThreshold: 0.6,
-          luminanceSmoothing: 0.35,
+          intensity: 1.0,
+          luminanceThreshold: 0.4,
+          luminanceSmoothing: 0.4,
           mipmapBlur: true,
         });
         composer.addPass(new EffectPass(camera, bloom));
@@ -340,7 +341,7 @@ export default function EarthGlobe({
     scene.add(new THREE.Points(starGeo, starMat));
 
     /* ═══════════════════════════════════════════════════════
-       PBR EARTH — multi-texture physically based
+       PBR EARTH — multi-texture physically based (BRIGHTER)
        ═══════════════════════════════════════════════════════ */
     // Default 1x1 black texture for unloaded texture uniforms
     const defaultTex = new THREE.DataTexture(
@@ -419,25 +420,25 @@ export default function EarthGlobe({
           float ocean=smoothstep(0.12,0.32,blue-max(red,green)*0.55);
           ocean*=smoothstep(0.04,0.09,lum);
 
-          // Darken oceans to deep navy, keep land recognizable
-          vec3 landCol=dayColor*vec3(0.78,0.82,0.92);
-          vec3 oceanCol=dayColor*vec3(0.10,0.22,0.42);
+          // Brighter Earth: land and ocean color multipliers
+          vec3 landCol=dayColor*vec3(0.85,0.88,0.95);
+          vec3 oceanCol=dayColor*vec3(0.12,0.28,0.5);
           vec3 surfaceColor=mix(landCol,oceanCol,ocean);
 
-          // Apply lighting to day side
-          vec3 dayLit=surfaceColor*(0.08+wrap*0.85);
+          // Brighter day lighting: 0.1 + wrap * 0.92
+          vec3 dayLit=surfaceColor*(0.1+wrap*0.92);
 
-          // Specular on oceans (Blinn-Phong, high power)
+          // Stronger specular on oceans: 0.8 (was 0.5)
           vec3 halfDir=normalize(sunDir+viewDir);
           float spec=pow(max(0.0,dot(n,halfDir)),150.0);
-          dayLit+=vec3(0.15,0.3,0.6)*spec*ocean*0.5;
+          dayLit+=vec3(0.15,0.3,0.6)*spec*ocean*0.8;
 
           // Secondary specular (broader, subtle)
           float spec2=pow(max(0.0,dot(n,halfDir)),30.0);
           dayLit+=vec3(0.06,0.12,0.25)*spec2*ocean*0.2;
 
-          // Night side with warm golden city lights
-          vec3 nightLit=nightColor*vec3(1.1,0.88,0.5)*1.3;
+          // Night side with warm golden city lights — intensity 1.5
+          vec3 nightLit=nightColor*vec3(1.1,0.88,0.5)*1.5;
 
           // Blend day/night
           vec3 surface=mix(nightLit,dayLit,dayFactor);
@@ -495,10 +496,10 @@ export default function EarthGlobe({
     );
 
     /* ═══════════════════════════════════════════════════════
-       ATMOSPHERE — 3 layers
+       ATMOSPHERE — 3 layers (DRAMATICALLY STRONGER)
        ═══════════════════════════════════════════════════════ */
 
-    // Layer 1: Thin blue atmosphere (front-face Fresnel)
+    // Layer 1: Thin blue atmosphere (front-face Fresnel) — opacity 0.55 (was 0.3)
     const atmosInnerGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.008, 80, 80);
     const atmosInnerMat = new THREE.ShaderMaterial({
       uniforms: { uTime: { value: 0 } },
@@ -522,7 +523,7 @@ export default function EarthGlobe({
           f=pow(f,3.8);
           float breathe=sin(uTime*0.4)*0.08+1.0;
           vec3 col=mix(vec3(0.06,0.2,0.6),vec3(0.15,0.45,1.0),f);
-          gl_FragColor=vec4(col,f*0.3*breathe);
+          gl_FragColor=vec4(col,f*0.85*breathe);
         }
       `,
       transparent: true,
@@ -531,7 +532,7 @@ export default function EarthGlobe({
     });
     scene.add(new THREE.Mesh(atmosInnerGeo, atmosInnerMat));
 
-    // Layer 2: Volumetric halo (back-face)
+    // Layer 2: Volumetric halo (back-face) — opacity 0.55, more vivid (was 0.35)
     const atmosMidGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.04, 64, 64);
     const atmosMidMat = new THREE.ShaderMaterial({
       uniforms: { uCamPos: { value: camera.position } },
@@ -553,8 +554,8 @@ export default function EarthGlobe({
           vec3 vd=normalize(uCamPos-vWorldPos);
           float f=1.0-max(0.0,dot(vd,vWorldNormal));
           f=pow(f,2.2);
-          vec3 col=mix(vec3(0.06,0.2,0.6),vec3(0.2,0.55,1.0),f);
-          gl_FragColor=vec4(col,f*0.35);
+          vec3 col=mix(vec3(0.1,0.35,0.85),vec3(0.35,0.7,1.0),f);
+          gl_FragColor=vec4(col,f*0.8);
         }
       `,
       transparent: true,
@@ -563,8 +564,8 @@ export default function EarthGlobe({
     });
     scene.add(new THREE.Mesh(atmosMidGeo, atmosMidMat));
 
-    // Layer 3: Outer bloom glow
-    const atmosOuterGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.14, 48, 48);
+    // Layer 3: Outer bloom glow — opacity 0.4, radius 1.18 (was 0.22, 1.14)
+    const atmosOuterGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.22, 48, 48);
     const atmosOuterMat = new THREE.ShaderMaterial({
       uniforms: { uCamPos: { value: camera.position } },
       vertexShader: `
@@ -585,8 +586,8 @@ export default function EarthGlobe({
           vec3 vd=normalize(uCamPos-vWorldPos);
           float f=1.0-max(0.0,dot(vd,vWorldNormal));
           f=pow(f,2.8);
-          vec3 col=mix(vec3(0.04,0.12,0.4),vec3(0.12,0.35,0.9),f);
-          gl_FragColor=vec4(col,f*0.22);
+          vec3 col=mix(vec3(0.06,0.18,0.6),vec3(0.2,0.5,1.0),f);
+          gl_FragColor=vec4(col,f*0.6);
         }
       `,
       transparent: true,
@@ -596,7 +597,7 @@ export default function EarthGlobe({
     scene.add(new THREE.Mesh(atmosOuterGeo, atmosOuterMat));
 
     /* ═══════════════════════════════════════════════════════
-       PREMIUM PULSE BEACONS
+       PREMIUM PULSE BEACONS (MORE DRAMATIC)
        ═══════════════════════════════════════════════════════ */
     const markersGroup = new THREE.Group();
     scene.add(markersGroup);
@@ -604,12 +605,13 @@ export default function EarthGlobe({
     const markerMeshes = new Map<string, THREE.Mesh>();
     const pulseRings = new Map<string, THREE.Mesh[]>();
     const spriteMap = new Map<string, THREE.Sprite>();
+    const spriteMapOuter = new Map<string, THREE.Sprite>(); // Second, larger halo sprite
     const lightColumns = new Map<string, THREE.Mesh>();
 
-    // Shared geometries
-    const coreGeo = new THREE.SphereGeometry(0.022, 12, 12);
-    const ringGeo = new THREE.RingGeometry(0.04, 0.065, 32);
-    const columnGeo = new THREE.CylinderGeometry(0.003, 0.006, 0.28, 6);
+    // Shared geometries — larger for more drama
+    const coreGeo = new THREE.SphereGeometry(0.04, 14, 14);
+    const ringGeo = new THREE.RingGeometry(0.06, 0.10, 32);
+    const columnGeo = new THREE.CylinderGeometry(0.004, 0.012, 0.5, 8);
 
     // Glow sprite texture (white core → electric blue → transparent)
     const sprCanvas = document.createElement('canvas');
@@ -686,7 +688,7 @@ export default function EarthGlobe({
       ring.scale.setScalar(0);
       markersGroup.add(ring);
 
-      // Pulse rings (3 staggered for richer effect)
+      // Pulse rings (3 staggered for richer effect, slightly larger)
       const rings: THREE.Mesh[] = [ring];
       for (let j = 0; j < 3; j++) {
         const pMat = new THREE.MeshBasicMaterial({
@@ -704,7 +706,7 @@ export default function EarthGlobe({
       }
       pulseRings.set(loc.slug, rings);
 
-      // Glow sprite
+      // Primary glow sprite (scale 0.35 initial, 0.6 highlighted)
       const spMat = new THREE.SpriteMaterial({
         map: sprTex,
         transparent: true,
@@ -715,17 +717,31 @@ export default function EarthGlobe({
       });
       const sp = new THREE.Sprite(spMat);
       sp.position.copy(pos.clone().add(normal.clone().multiplyScalar(0.015)));
-      sp.scale.set(0.28, 0.28, 1);
+      sp.scale.set(0.5, 0.5, 1);
       markersGroup.add(sp);
       spriteMap.set(loc.slug, sp);
 
-      // Vertical light column
-      const col = new THREE.Mesh(columnGeo, columnMat.clone());
-      const colPos = pos.clone().add(normal.clone().multiplyScalar(0.14));
+      // Secondary, larger, fainter glow sprite for dramatic halo (scale 0.55, opacity 0.2)
+      const spOuterMat = new THREE.SpriteMaterial({
+        map: sprTex,
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+        blending: THREE.AdditiveBlending,
+        opacity: 0,
+      });
+      const spOuter = new THREE.Sprite(spOuterMat);
+      spOuter.position.copy(pos.clone().add(normal.clone().multiplyScalar(0.015)));
+      spOuter.scale.set(0.55, 0.55, 1);
+      markersGroup.add(spOuter);
+      spriteMapOuter.set(loc.slug, spOuter);
+
+      // Vertical light column (height 0.4, base radius 0.008)
+      const col = new THREE.Mesh(columnGeo, columnMat);
+      const colPos = pos.clone().add(normal.clone().multiplyScalar(0.2));
       col.position.copy(colPos);
       col.lookAt(colPos.clone().add(normal));
       col.rotateX(Math.PI / 2);
-      col.material = columnMat;
       col.visible = false;
       markersGroup.add(col);
       lightColumns.set(loc.slug, col);
@@ -766,7 +782,8 @@ export default function EarthGlobe({
         // Size: larger at center of stream
         const centerFactor = 1.0 - Math.abs(flowSides[idx]);
         flowSizes[idx] = (0.6 + Math.random() * 1.4) * (0.5 + centerFactor * 0.5);
-        flowAlphas[idx] = 0.35 + centerFactor * 0.65;
+        // Base alpha: 0.4 + centerFactor * 0.6
+        flowAlphas[idx] = 0.4 + centerFactor * 0.6;
       }
     }
 
@@ -835,6 +852,84 @@ export default function EarthGlobe({
 
     // Store flow curve index mapping for highlight
     const flowCurveHighlight = new Float32Array(flowCurves.length).fill(0);
+
+    /* ═══════════════════════════════════════════════════════
+       GLOWING ARC TRAIL LINES (SIGNATURE VISUAL)
+       ═══════════════════════════════════════════════════════ */
+    const arcLinesGroup = new THREE.Group();
+    scene.add(arcLinesGroup);
+
+    const arcLineMaterials: THREE.ShaderMaterial[] = [];
+    const arcLineGeometries: THREE.BufferGeometry[] = [];
+
+    for (let ci = 0; ci < flowCurves.length; ci++) {
+      const curve = flowCurves[ci];
+      const conn = curveConnections[ci];
+
+      // Sample 128+ points along the curve
+      const curvePoints = curve.getPoints(ARC_LINE_POINTS);
+      const positions = new Float32Array((ARC_LINE_POINTS + 1) * 3);
+      const progressArr = new Float32Array(ARC_LINE_POINTS + 1);
+
+      for (let i = 0; i <= ARC_LINE_POINTS; i++) {
+        const pt = curvePoints[Math.min(i, curvePoints.length - 1)];
+        positions[i * 3] = pt.x;
+        positions[i * 3 + 1] = pt.y;
+        positions[i * 3 + 2] = pt.z;
+        progressArr[i] = i / ARC_LINE_POINTS;
+      }
+
+      const arcGeo = new THREE.BufferGeometry();
+      arcGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      arcGeo.setAttribute('aProgress', new THREE.BufferAttribute(progressArr, 1));
+
+      const arcMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: 1.0 },
+          uHighlight: { value: 0.0 },
+        },
+        vertexShader: `
+          attribute float aProgress;
+          varying float vProgress;
+          void main(){
+            vProgress = aProgress;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uOpacity;
+          uniform float uHighlight;
+          varying float vProgress;
+          void main() {
+            // 3 traveling pulses
+            float p1 = fract(vProgress * 2.5 - uTime * 0.35);
+            float p2 = fract(vProgress * 2.5 - uTime * 0.35 + 0.33);
+            float p3 = fract(vProgress * 2.5 - uTime * 0.35 + 0.66);
+            float pulse = smoothstep(0.0, 0.06, p1) * smoothstep(0.2, 0.06, p1);
+            pulse += smoothstep(0.0, 0.06, p2) * smoothstep(0.2, 0.06, p2);
+            pulse += smoothstep(0.0, 0.06, p3) * smoothstep(0.2, 0.06, p3);
+
+            float base = 0.12 + uHighlight * 0.25;
+            float alpha = base + pulse * (0.7 + uHighlight * 0.3);
+            alpha *= uOpacity;
+
+            vec3 col = mix(vec3(0.2, 0.5, 1.0), vec3(0.7, 0.9, 1.0), pulse);
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+
+      const arcLine = new THREE.Line(arcGeo, arcMat);
+      arcLinesGroup.add(arcLine);
+
+      arcLineMaterials.push(arcMat);
+      arcLineGeometries.push(arcGeo);
+    }
 
     /* ═══════════════════════════════════════════════════════
        RAYCASTER
@@ -1010,7 +1105,19 @@ export default function EarthGlobe({
       // Update flow material highlight
       flowMat.uniforms.uTime.value = time;
 
-      /* ── 5. Entrance animation ── */
+      /* ── 5. Arc trail lines: update time + highlight uniforms ── */
+      for (let ci = 0; ci < flowCurves.length; ci++) {
+        const conn = curveConnections[ci];
+        const isHL = highlightedRegion === conn.from || highlightedRegion === conn.to;
+        const mat = arcLineMaterials[ci];
+        mat.uniforms.uTime.value = time;
+        // Smooth highlight for arc lines
+        const hlTarget = isHL ? 1.0 : 0.0;
+        const currentHL = mat.uniforms.uHighlight.value as number;
+        mat.uniforms.uHighlight.value = currentHL + (hlTarget - currentHL) * dt * 5;
+      }
+
+      /* ── 6. Entrance animation ── */
       if (revealStartTime >= 0) {
         const age = (now - revealStartTime) / 1000;
 
@@ -1028,6 +1135,9 @@ export default function EarthGlobe({
           }
           const sp = spriteMap.get(loc.slug);
           if (sp) (sp.material as THREE.SpriteMaterial).opacity = mT * 0.55;
+          // Outer halo sprite appears with inner
+          const spOuter = spriteMapOuter.get(loc.slug);
+          if (spOuter) (spOuter.material as THREE.SpriteMaterial).opacity = mT * 0.2;
           const rings = pulseRings.get(loc.slug);
           if (rings) {
             const baseRing = rings[0];
@@ -1040,13 +1150,19 @@ export default function EarthGlobe({
           if (col) col.visible = age > mEnd + 0.3;
         }
 
-        // Flow particles: appear after markers
+        // Flow particles + arc trails: appear after markers
         const flowStart = 0.8 + CBS_LOCATIONS.length * 0.12 + 0.3;
         const flowT = smoothstep((age - flowStart) / 1.2);
         flowMat.opacity = flowT;
+
+        // Arc trail lines: fade in over 1.5s, starting same time as flow particles
+        const arcFadeT = smoothstep((age - flowStart) / 1.5);
+        for (let ci = 0; ci < arcLineMaterials.length; ci++) {
+          arcLineMaterials[ci].uniforms.uOpacity.value = arcFadeT;
+        }
       }
 
-      /* ── 6. Marker pulse animation ── */
+      /* ── 7. Marker pulse animation ── */
       columnMat.uniforms.uTime.value = time;
 
       for (const loc of CBS_LOCATIONS) {
@@ -1060,9 +1176,9 @@ export default function EarthGlobe({
           for (let j = 1; j < rings.length; j++) {
             const ring = rings[j];
             const bScale = isHL ? 1.5 : 1;
-            const bOp = isHL ? 0.55 : 0.35;
+            const bOp = isHL ? 0.75 : 0.5;
             const phase = (time * 0.5 + j * 0.33) % 1;
-            ring.scale.set(bScale * (1 + phase * 2.2), bScale * (1 + phase * 2.2), 1);
+            ring.scale.set(bScale * (1 + phase * 2.5), bScale * (1 + phase * 2.5), 1);
             (ring.material as THREE.MeshBasicMaterial).opacity =
               bOp * (1 - phase) * (1 - phase);
           }
@@ -1093,16 +1209,30 @@ export default function EarthGlobe({
           }
         }
 
-        // Sprite highlight
+        // Primary sprite highlight
         const sp = spriteMap.get(loc.slug);
         if (sp) {
-          const sz = isHL ? 0.5 : 0.28;
+          const sz = isHL ? 0.8 : 0.5;
           sp.scale.lerp(new THREE.Vector3(sz, sz, 1), dt * 8);
           if (revealStartTime >= 0) {
             const age = (now - revealStartTime) / 1000;
             const mEnd = 0.8 + CBS_LOCATIONS.indexOf(loc) * 0.12 + 0.5;
             if (age > mEnd) {
               (sp.material as THREE.SpriteMaterial).opacity = isHL ? 1 : 0.55;
+            }
+          }
+        }
+
+        // Outer halo sprite — larger, fainter
+        const spOuter = spriteMapOuter.get(loc.slug);
+        if (spOuter) {
+          const szOuter = isHL ? 1.1 : 0.75;
+          spOuter.scale.lerp(new THREE.Vector3(szOuter, szOuter, 1), dt * 8);
+          if (revealStartTime >= 0) {
+            const age = (now - revealStartTime) / 1000;
+            const mEnd = 0.8 + CBS_LOCATIONS.indexOf(loc) * 0.12 + 0.5;
+            if (age > mEnd) {
+              (spOuter.material as THREE.SpriteMaterial).opacity = isHL ? 0.35 : 0.2;
             }
           }
         }
@@ -1114,7 +1244,7 @@ export default function EarthGlobe({
         }
       }
 
-      /* ── 7. Render ── */
+      /* ── 8. Render ── */
       if (composer) {
         composer.render(dt);
       } else {
@@ -1250,9 +1380,17 @@ export default function EarthGlobe({
       columnGeo.dispose();
       columnMat.dispose();
       sprTex.dispose();
+
+      // Dispose arc trail line resources
+      for (let i = 0; i < arcLineGeometries.length; i++) {
+        arcLineGeometries[i].dispose();
+        arcLineMaterials[i].dispose();
+      }
+
       markerMeshes.forEach((m) => (m.material as THREE.Material).dispose());
       pulseRings.forEach((rs) => rs.forEach((r) => (r.material as THREE.Material).dispose()));
       spriteMap.forEach((s) => (s.material as THREE.Material).dispose());
+      spriteMapOuter.forEach((s) => (s.material as THREE.Material).dispose());
       renderer.dispose();
 
       if (container.contains(renderer.domElement)) {

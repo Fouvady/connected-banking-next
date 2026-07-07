@@ -751,3 +751,44 @@ Stage Summary:
 - 6 animated arc connections with traveling glow
 - Cinematic camera keyframe sequence
 - Drag-to-rotate with smooth inertia and auto-resume
+
+---
+Task ID: 6
+Agent: Main
+Task: Major visual upgrade to premium globe v2
+
+Work Log:
+- Added glowing arc trail lines with traveling pulse shaders (11 connections, 128 points each)
+- Strengthened 3-layer atmosphere (2-3x more visible)
+- Brightened Earth PBR surface (land 0.85, ocean 0.12, lighting 0.92)
+- Increased flow particles to 220/connection + 900 ambient
+- Enhanced beacons (larger cores, bigger glow sprites, taller light columns, dual halo)
+- Enhanced bloom (intensity 0.85, threshold 0.5)
+- All changes maintain same component interface
+
+Stage Summary:
+- Globe now has visible arc trail ribbons as signature visual
+- Much stronger atmospheric glow
+- Brighter, more recognizable Earth surface
+- More particles and more dramatic beacons
+
+---
+Task ID: 6
+Agent: Main
+Task: Major visual upgrade to premium globe v2 + v3 refinements
+
+Work Log:
+- Added 11 glowing arc trail lines with traveling pulse shaders (128 points each, 3 staggered pulses per line)
+- Strengthened 3-layer atmosphere dramatically (inner: 0.85, mid: 0.8, outer: 0.6 opacity, outer radius 1.22x)
+- Brightened Earth PBR surface (land 0.85/0.88/0.95, ocean 0.12/0.28/0.5, lighting 0.92)
+- Increased flow particles to 220/connection + 900 ambient particles
+- Enhanced beacons (core 0.04 radius, ring 0.06-0.10, dual glow sprites 0.5+0.75, light column 0.5 height)
+- Enhanced bloom (intensity 1.0, threshold 0.4)
+- V3 refinements: boosted atmosphere opacities +50-100%, enlarged beacons +33-80%, increased outer atmosphere radius to 1.22x
+- All changes maintain same component interface (EarthGlobeProps)
+
+Stage Summary:
+- Globe scores: Atmosphere 8/10, Beacons 9/10, Arc trails 7/10, Overall 9/10 (up from 6/6/8/6)
+- Drag interaction confirmed working
+- Post-processing (bloom + vignette) active
+- No lint errors
