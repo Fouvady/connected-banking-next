@@ -22,18 +22,19 @@ function MarqueeRow({ tierSponsors, direction = 'normal', size = 'base' }: {
   };
 
   return (
-    <div className="overflow-hidden mb-6">
+    <div className="overflow-hidden mb-6 [contain:layout_style]">
       <div
-        className="flex gap-4 w-max"
+        className="flex gap-4 w-max [backface-visibility:hidden]"
         style={{
           animation: `marquee ${tierSponsors.length * 4}s linear infinite`,
           animationDirection: direction,
+          willChange: 'transform',
         }}
       >
         {doubled.map((s, i) => (
           <div
             key={`${s.id}-${i}`}
-            className={`glass glow-border rounded-xl ${sizeClasses[size]} whitespace-nowrap text-foreground/70 hover:text-foreground transition-colors duration-300 select-none`}
+            className={`glass rounded-xl ${sizeClasses[size]} whitespace-nowrap text-foreground/70 hover:text-foreground transition-colors duration-300 select-none border border-white/[0.08] hover:border-cyan-400/30`}
           >
             {s.name}
           </div>

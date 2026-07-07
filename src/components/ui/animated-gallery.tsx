@@ -19,11 +19,10 @@ interface ContainerScrollContextValue {
 
 const SPRING_CONFIG = {
   type: "spring" as const,
-  stiffness: 100,
-  damping: 16,
-  mass: 0.75,
-  restDelta: 0.005,
-  duration: 0.3,
+  stiffness: 80,
+  damping: 24,
+  mass: 1,
+  restDelta: 0.001,
 }
 const fadeVariants: Variants = {
   hidden: {

@@ -387,7 +387,7 @@ body {
   background-origin: padding-box, border-box;
   background-clip: padding-box, border-box;
   /* No per-element animation — inherits from :root */
-  transform: translateZ(0);
+  contain: layout style paint;
 }
 
 .testimonial-border-inner {
@@ -415,10 +415,9 @@ body {
   background-origin: padding-box, border-box !important;
   background-clip: padding-box, border-box !important;
   /* No per-element animation — inherits from :root */
-  /* GPU-composited layer */
-  transform: translateZ(0);
-  will-change: box-shadow;
-  /* 2 outer + 1 inset shadow layers (reduced from 3+1) */
+  /* Contain paint to avoid cross-element repaints */
+  contain: layout style paint;
+  /* Single composited layer for border animation */
   box-shadow:
     0 0 12px rgba(6, 182, 212, 0.2),
     0 0 30px rgba(6, 182, 212, 0.1),
