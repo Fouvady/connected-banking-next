@@ -74,7 +74,7 @@ export default function SpeakersPage() {
 
       {/* ─── Speakers Grid ─── */}
       <section className="pb-20 px-6">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-[90rem] mx-auto">
           <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             <AnimatePresence mode="popLayout">
               {filteredSpeakers.map((speaker, i) => (

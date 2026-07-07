@@ -8,7 +8,6 @@ import { ContainerScroll } from '@/components/ui/container-scroll-animation';
 import { ShaderAnimation } from '@/components/ui/shader-animation';
 
 const LineWaves = dynamic(() => import('@/components/ui/LineWaves'), { ssr: false });
-const HeroFuturistic = dynamic(() => import('@/components/ui/hero-futuristic'), { ssr: false });
 
 export default function Hero() {
   const navigate = useNavigation((s) => s.navigate);
@@ -106,7 +105,13 @@ export default function Hero() {
           }
         >
           <div className="relative w-full h-full rounded-xl overflow-hidden bg-black">
-            <HeroFuturistic />
+            <img
+              src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&q=80"
+              alt="Connected Banking Summit"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-900/20 to-transparent" />
 
             {/* Overlay content */}
             <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-10">
@@ -149,7 +154,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="w-full max-w-5xl flex flex-col sm:flex-row gap-0 overflow-hidden rounded-b-[26px]"
+            className="w-full max-w-7xl flex flex-col sm:flex-row gap-0 overflow-hidden rounded-b-[26px]"
           >
             <button
               onClick={() => navigate('events')}

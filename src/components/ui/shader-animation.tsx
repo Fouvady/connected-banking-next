@@ -53,6 +53,9 @@ export function ShaderAnimation() {
       void main(void) {
         vec2 uv = (gl_FragCoord.xy * 2.0 - uResolution.xy) / min(uResolution.x, uResolution.y);
 
+        // Scale ring range to cover full screen width on any aspect ratio
+        float aspectScale = max(uResolution.x, uResolution.y) / min(uResolution.x, uResolution.y);
+
         vec2 fMosaicScal = vec2(4.0, 2.0);
         vec2 vScreenSize = vec2(256.0, 256.0);
         uv.x = floor(uv.x * vScreenSize.x / fMosaicScal.x) / (vScreenSize.x / fMosaicScal.x);
@@ -65,7 +68,7 @@ export function ShaderAnimation() {
         for (int j = 0; j < 3; j++) {
           for (int i = 0; i < 5; i++) {
             color[j] += lineWidth * float(i * i) / abs(
-              fract(t - 0.01 * float(j) + float(i) * 0.01) * 1.0 - length(uv)
+              fract(t - 0.01 * float(j) + float(i) * 0.01) * aspectScale - length(uv)
             );
           }
         }
