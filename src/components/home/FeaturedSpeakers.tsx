@@ -42,7 +42,7 @@ export default function FeaturedSpeakers() {
             >
               <CometCard className="my-6 md:my-10">
                 <div
-                  className="flex w-72 sm:w-80 cursor-pointer flex-col items-stretch rounded-[16px] border border-foreground/[0.06] bg-[#141414] p-2 sm:p-2.5 saturate-0 hover:saturate-100 transition-[filter] duration-700 glow-border"
+                  className="group flex w-72 sm:w-80 cursor-pointer flex-col items-stretch rounded-[16px] border border-foreground/[0.06] bg-[#141414] p-2 sm:p-2.5 glow-border"
                   style={{
                     transformStyle: 'preserve-3d',
                     '--glow-bg': '#141414',
@@ -53,7 +53,7 @@ export default function FeaturedSpeakers() {
                     <div className="relative mt-1 sm:mt-2 aspect-[3/4] w-full">
                       <Image
                         loading="lazy"
-                        className="absolute inset-0 h-full w-full rounded-[12px] bg-[#0a0a0a] object-cover"
+                        className="absolute inset-0 h-full w-full rounded-[12px] bg-[#0a0a0a] object-cover grayscale group-hover:grayscale-0 transition-[filter] duration-700"
                         alt={speaker.name}
                         src={speaker.photo}
                         fill
