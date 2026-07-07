@@ -153,22 +153,22 @@ export default function Hero() {
         </ContainerScroll>
 
         {/* CTA Buttons */}
-        <div className="relative z-10 -mt-8 md:-mt-4 mb-16 flex justify-center">
+        <div className="relative z-10 -mt-48 md:-mt-36 mb-16 flex justify-center px-0">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="flex flex-col sm:flex-row gap-3"
+            className="w-full max-w-5xl flex flex-col sm:flex-row gap-0 overflow-hidden rounded-b-[26px]"
           >
             <button
               onClick={() => navigate('events')}
-              className="btn-luxury btn-primary-luxury px-8 py-3.5 text-sm"
+              className="btn-luxury btn-primary-luxury flex-1 py-4 text-sm !rounded-none sm:!rounded-l-[26px] sm:!rounded-r-none border-r-0"
             >
               Explore Events
             </button>
             <button
               onClick={() => navigate('sponsors')}
-              className="btn-luxury px-8 py-3.5 text-sm"
+              className="btn-luxury flex-1 py-4 text-sm !rounded-none sm:!rounded-r-[26px] sm:!rounded-l-none border-l-0"
             >
               Become a Sponsor
             </button>

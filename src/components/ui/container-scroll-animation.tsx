@@ -5,9 +5,11 @@ import { useScroll, useTransform, motion, MotionValue } from "motion/react";
 export const ContainerScroll = ({
   titleComponent,
   children,
+  footer,
 }: {
   titleComponent: string | React.ReactNode;
   children: React.ReactNode;
+  footer?: React.ReactNode;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -46,7 +48,7 @@ export const ContainerScroll = ({
         }}
       >
         <Header translate={translate} titleComponent={titleComponent} />
-        <Card rotate={rotate} translate={translate} scale={scale}>
+        <Card rotate={rotate} translate={translate} scale={scale} footer={footer}>
           {children}
         </Card>
       </div>
@@ -78,11 +80,13 @@ export const Card = ({
   scale,
   translate,
   children,
+  footer,
 }: {
   rotate: MotionValue<number>;
   scale: MotionValue<number>;
   translate: MotionValue<number>;
   children: React.ReactNode;
+  footer?: React.ReactNode;
 }) => {
   return (
     <motion.div
@@ -93,11 +97,18 @@ export const Card = ({
         boxShadow:
           "0 0 #0000004d, 0 9px 20px #0000004a, 0 37px 37px #00000042, 0 84px 50px #00000026, 0 149px 60px #0000000a, 0 233px 65px #00000003",
       }}
-      className="max-w-5xl -mt-12 mx-auto h-[30rem] md:h-[40rem] w-full border-4 border-[#6C6C6C] pt-2 pb-16 px-4 md:pt-6 md:pb-24 md:px-10 bg-[#222222] rounded-[30px] shadow-2xl"
+      className="max-w-5xl -mt-12 mx-auto h-[30rem] md:h-[40rem] w-full border-4 border-[#6C6C6C] bg-[#222222] rounded-[30px] shadow-2xl flex flex-col overflow-hidden"
     >
-      <div className="h-full w-full overflow-hidden rounded-2xl bg-gray-100 dark:bg-zinc-900 md:rounded-2xl md:p-4">
-        {children}
+      <div className="pt-2 px-4 md:pt-6 md:px-10">
+        <div className="h-full overflow-hidden rounded-2xl bg-gray-100 dark:bg-zinc-900 md:rounded-2xl md:p-4" style={{ minHeight: 0 }}>
+          {children}
+        </div>
       </div>
+      {footer && (
+        <div className="mt-auto pb-4 px-4 md:pb-6 md:px-10 flex-shrink-0">
+          {footer}
+        </div>
+      )}
     </motion.div>
   );
 };
