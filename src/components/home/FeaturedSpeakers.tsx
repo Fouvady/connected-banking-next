@@ -45,7 +45,8 @@ export default function FeaturedSpeakers() {
                   className="flex w-72 sm:w-80 cursor-pointer flex-col items-stretch rounded-[16px] border border-foreground/[0.06] bg-[#141414] p-2 sm:p-2.5 saturate-0 hover:saturate-100 transition-[filter] duration-700 glow-border"
                   style={{
                     transformStyle: 'preserve-3d',
-                  }}
+                    '--glow-bg': '#141414',
+                  } as React.CSSProperties}
                 >
                   {/* Photo */}
                   <div className="mx-1.5 sm:mx-2 flex-1">

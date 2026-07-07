@@ -114,8 +114,8 @@ export default function GlobalPresence() {
                   transition-all duration-500
                   ${
                     isHighlighted
-                      ? 'glass-strong border-blue-400/30 shadow-[0_0_30px_rgba(59,130,246,0.15)]'
-                      : 'glass hover:border-foreground/12'
+                      ? 'glow-border glass-strong border-cyan-400/30 shadow-[0_0_30px_rgba(6,182,212,0.2)]'
+                      : 'glow-border glass hover:border-foreground/12'
                   }
                 `}
               >

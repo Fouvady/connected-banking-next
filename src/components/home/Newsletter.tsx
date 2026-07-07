@@ -63,24 +63,26 @@ export default function Newsletter() {
             <p className="text-sm text-muted-foreground">You&apos;ll receive our next update soon.</p>
           </motion.div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email address"
-              className="flex-1 glass rounded-full px-6 py-4 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-blue-400/30 transition-colors bg-transparent"
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn-luxury btn-primary-luxury px-8 py-4 rounded-full flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {loading ? 'Subscribing...' : 'Subscribe'}
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
+          <div className="glow-border glass rounded-2xl p-6 sm:p-8 max-w-lg mx-auto">
+            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email address"
+                className="flex-1 rounded-full px-6 py-4 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-cyan-400/30 transition-colors bg-white/5 border border-white/10"
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn-luxury btn-primary-luxury px-8 py-4 rounded-full flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                {loading ? 'Subscribing...' : 'Subscribe'}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
         )}
 
         <p className="text-xs text-muted-foreground/60 mt-4">

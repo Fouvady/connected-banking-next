@@ -357,11 +357,11 @@ body {
   border: 2px solid transparent;
   background-image: linear-gradient(black, black), conic-gradient(
     from var(--border-angle),
-    rgba(71, 85, 105, 0.48) 80%,
-    #6366f1 86%,
-    #a5b4fc 90%,
-    #6366f1 94%,
-    rgba(71, 85, 105, 0.48)
+    rgba(6, 182, 212, 0.25) 65%,
+    #06B6D4 78%,
+    #00daff 88%,
+    #06B6D4 94%,
+    rgba(6, 182, 212, 0.25)
   );
   background-origin: padding-box, border-box;
   background-clip: padding-box, border-box;
@@ -377,28 +377,35 @@ body {
 /* ─── Animated Glow Border (reusable) ── */
 .glow-border {
   position: relative;
+  border: 2.5px solid transparent !important;
+  background-image:
+    linear-gradient(var(--glow-bg, #0a0a0a), var(--glow-bg, #0a0a0a)),
+    conic-gradient(
+      from var(--border-angle),
+      rgba(6, 182, 212, 0.3) 40%,
+      rgba(6, 182, 212, 0.6) 65%,
+      #06B6D4 76%,
+      #00daff 85%,
+      #06B6D4 90%,
+      rgba(6, 182, 212, 0.6) 95%,
+      rgba(6, 182, 212, 0.3)
+    ) !important;
+  background-origin: padding-box, border-box !important;
+  background-clip: padding-box, border-box !important;
+  animation: border 4s linear infinite;
+  box-shadow:
+    0 0 8px rgba(6, 182, 212, 0.25),
+    0 0 20px rgba(6, 182, 212, 0.15),
+    0 0 40px rgba(6, 182, 212, 0.08),
+    inset 0 0 8px rgba(6, 182, 212, 0.06);
 }
 
-.glow-border::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--border-angle),
-    rgba(71, 85, 105, 0.35) 70%,
-    rgba(99, 102, 241, 0.6) 82%,
-    rgba(165, 180, 252, 0.8) 88%,
-    rgba(99, 102, 241, 0.6) 94%,
-    rgba(71, 85, 105, 0.35)
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: border 4s linear infinite;
-  pointer-events: none;
-  z-index: 10;
+.glow-border:hover {
+  box-shadow:
+    0 0 12px rgba(6, 182, 212, 0.35),
+    0 0 28px rgba(6, 182, 212, 0.2),
+    0 0 56px rgba(6, 182, 212, 0.1),
+    inset 0 0 12px rgba(6, 182, 212, 0.08);
 }
 
 /* ─── Reduced Motion ────────────────────── */
