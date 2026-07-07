@@ -3,6 +3,11 @@
 import { motion } from 'framer-motion';
 import { sponsors } from '@/lib/data';
 import { useScrollReveal } from '@/hooks/use-animations';
+import dynamic from 'next/dynamic';
+
+const LightPillar = dynamic(() => import('@/components/ui/LightPillar'), {
+  ssr: false,
+});
 
 function MarqueeRow({ tierSponsors, direction = 'normal', size = 'base' }: {
   tierSponsors: typeof sponsors;
@@ -55,8 +60,26 @@ export default function SponsorsMarquee() {
 
   return (
     <section id="sponsors" className="relative py-32 px-4" ref={ref}>
-      <div className="section-divider max-w-7xl mx-auto mb-32" />
-      <div className="max-w-7xl mx-auto">
+      {/* Light Pillar background */}
+      <div className="pointer-events-none absolute inset-0 z-0" style={{ height: '100%' }}>
+        <LightPillar
+          topColor="#06B6D4"
+          bottomColor="#00daff"
+          intensity={1.1}
+          rotationSpeed={2}
+          glowAmount={0.005}
+          pillarWidth={5.3}
+          pillarHeight={0.6}
+          noiseIntensity={0}
+          pillarRotation={90}
+          interactive={false}
+          mixBlendMode="normal"
+          quality="medium"
+        />
+      </div>
+
+      <div className="section-divider max-w-7xl mx-auto mb-32 relative z-10" />
+      <div className="max-w-7xl mx-auto relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={isVisible ? { opacity: 1, y: 0 } : {}}

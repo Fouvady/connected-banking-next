@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigation } from '@/store/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import Navbar from '@/components/layout/Navbar';
@@ -17,89 +17,94 @@ import Gallery from '@/components/home/Gallery';
 import Testimonials from '@/components/home/Testimonials';
 import Newsletter from '@/components/home/Newsletter';
 
-// Page components
-import AboutPage from '@/components/pages/AboutPage';
-import EventsPage from '@/components/pages/EventsPage';
-import RegionsPage from '@/components/pages/RegionsPage';
-import SponsorsPage from '@/components/pages/SponsorsPage';
-import SpeakersPage from '@/components/pages/SpeakersPage';
-import GalleryPage from '@/components/pages/GalleryPage';
-import ContactPage from '@/components/pages/ContactPage';
-import RegisterPage from '@/components/pages/RegisterPage';
-import RegionDetailPage from '@/components/pages/RegionDetailPage';
-
+// Page components — dynamic imports for code splitting
 import dynamic from 'next/dynamic';
+
+const AboutPage = dynamic(() => import('@/components/pages/AboutPage'));
+const EventsPage = dynamic(() => import('@/components/pages/EventsPage'));
+const RegionsPage = dynamic(() => import('@/components/pages/RegionsPage'));
+const SponsorsPage = dynamic(() => import('@/components/pages/SponsorsPage'));
+const SpeakersPage = dynamic(() => import('@/components/pages/SpeakersPage'));
+const GalleryPage = dynamic(() => import('@/components/pages/GalleryPage'));
+const ContactPage = dynamic(() => import('@/components/pages/ContactPage'));
+const RegisterPage = dynamic(() => import('@/components/pages/RegisterPage'));
+const RegionDetailPage = dynamic(() => import('@/components/pages/RegionDetailPage'));
+
+const LoadingScreen = dynamic(
+  () => import('@/components/common/LoadingScreen'),
+  { ssr: false }
+);
 import { regions, navLinks } from '@/lib/data';
+import type { PageName } from '@/types';
 
 /** Section IDs that scroll on the homepage rather than navigating */
 const SECTION_IDS = new Set(
   navLinks.filter((l) => l.sectionId).map((l) => l.sectionId!)
 );
 
-const LoadingScreen = dynamic(
-  () => import('@/components/common/LoadingScreen'),
-  { ssr: false }
-);
-import type { PageName } from '@/types';
-
 const regionSlugs = new Set(regions.map((r) => r.slug));
 
-function getComponent(page: PageName) {
-  switch (page) {
-    case 'home':
-      return (
-        <>
-          <Hero />
-          <UpcomingEvents />
-          <GlobalPresence />
-          <Statistics />
-          <FeaturedSpeakers />
-          <SponsorsMarquee />
-          <Gallery />
-          <Testimonials />
-          <Newsletter />
-        </>
-      );
-    case 'about':
-      return <AboutPage />;
-    case 'events':
-      return <EventsPage />;
-    case 'regions':
-      return <RegionsPage />;
-    case 'sponsors':
-      return <SponsorsPage />;
-    case 'speakers':
-      return <SpeakersPage />;
-    case 'gallery':
-      return <GalleryPage />;
-    case 'contact':
-      return <ContactPage />;
-    case 'register':
-      return <RegisterPage />;
-    default:
-      if (regionSlugs.has(page)) {
-        return <RegionDetailPage slug={page} />;
-      }
-      return (
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-6xl font-extralight gradient-text mb-4">404</h1>
-            <p className="text-neutral-400 mb-8">Page not found</p>
-            <button
-              onClick={() => useNavigation.getState().navigate('home')}
-              className="btn-luxury btn-primary-luxury px-8 py-3"
-            >
-              Go Home
-            </button>
-          </div>
-        </div>
-      );
-  }
+/** Memoized homepage — avoids recreating JSX tree on every render */
+function HomePageSections() {
+  return useMemo(() => (
+    <>
+      <Hero />
+      <UpcomingEvents />
+      <GlobalPresence />
+      <Statistics />
+      <FeaturedSpeakers />
+      <SponsorsMarquee />
+      <Gallery />
+      <Testimonials />
+      <Newsletter />
+    </>
+  ), []);
 }
 
 function PageContent() {
   const currentPage = useNavigation((s) => s.currentPage);
-  const component = getComponent(currentPage);
+  const homeSections = useMemo(() => <HomePageSections />, []);
+
+  const pageComponent = useMemo(() => {
+    switch (currentPage) {
+      case 'home':
+        return homeSections;
+      case 'about':
+        return <AboutPage />;
+      case 'events':
+        return <EventsPage />;
+      case 'regions':
+        return <RegionsPage />;
+      case 'sponsors':
+        return <SponsorsPage />;
+      case 'speakers':
+        return <SpeakersPage />;
+      case 'gallery':
+        return <GalleryPage />;
+      case 'contact':
+        return <ContactPage />;
+      case 'register':
+        return <RegisterPage />;
+      default:
+        if (regionSlugs.has(currentPage)) {
+          return <RegionDetailPage slug={currentPage} />;
+        }
+        return (
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="text-center">
+              <h1 className="text-6xl font-extralight gradient-text mb-4">404</h1>
+              <p className="text-neutral-400 mb-8">Page not found</p>
+              <button
+                onClick={() => useNavigation.getState().navigate('home')}
+                className="btn-luxury btn-primary-luxury px-8 py-3"
+              >
+                Go Home
+              </button>
+            </div>
+          </div>
+        );
+    }
+  }, [currentPage, homeSections]);
 
   return (
     <AnimatePresence mode="wait">
@@ -111,7 +116,7 @@ function PageContent() {
         transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
         className="flex-1"
       >
-        {component}
+        {pageComponent}
       </motion.main>
     </AnimatePresence>
   );
@@ -139,10 +144,8 @@ export default function HomePage() {
       const { navigate } = useNavigation.getState();
 
       if (SECTION_IDS.has(hash)) {
-        // Homepage section → navigate to home, then scroll to section
         if (useNavigation.getState().currentPage !== 'home') {
           navigate('home');
-          // After the page transition renders, scroll to the section
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
               document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
@@ -171,7 +174,7 @@ export default function HomePage() {
   }, [currentPage]);
 
   return (
-    <div className="noise-overlay">
+    <div>
       {showLoader && <LoadingScreen onComplete={handleLoadComplete} />}
       <Navbar />
       <PageContent />

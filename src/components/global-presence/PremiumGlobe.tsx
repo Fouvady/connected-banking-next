@@ -279,7 +279,12 @@ function DottedGlobeMesh() {
   const pointsRef = useRef<THREE.Points>(null);
   const uTimeRef = useRef(0);
 
-  const { geometry, uniforms } = useMemo(() => {
+  const uniformsRef = useRef({
+    uTime: { value: 0 },
+    uPixelRatio: { value: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio, 2) : 1 },
+  });
+
+  const geometry = useMemo(() => {
     const DOT_COUNT = 18000;
     const positions = new Float32Array(DOT_COUNT * 3);
     const aSizes = new Float32Array(DOT_COUNT);
@@ -308,17 +313,12 @@ function DottedGlobeMesh() {
     geo.setAttribute('aOpacity', new THREE.BufferAttribute(aOpacities, 1));
     geo.setAttribute('aPhase', new THREE.BufferAttribute(aPhases, 1));
 
-    const u = {
-      uTime: { value: 0 },
-      uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
-    };
-
-    return { geometry: geo, uniforms: u };
+    return geo;
   }, []);
 
   useFrame((_, delta) => {
     uTimeRef.current += delta;
-    uniforms.uTime.value = uTimeRef.current;
+    uniformsRef.current.uTime.value = uTimeRef.current;
   });
 
   return (
@@ -326,7 +326,7 @@ function DottedGlobeMesh() {
       <shaderMaterial
         vertexShader={dotVertexShader}
         fragmentShader={dotFragmentShader}
-        uniforms={uniforms}
+        uniforms={uniformsRef.current}
         transparent
         depthWrite={false}
         blending={THREE.AdditiveBlending}
@@ -702,7 +702,7 @@ function Scene({ globeRef, onCursorChange }: { globeRef: React.RefObject<THREE.G
       </group>
 
       <EffectComposer>
-        <Bloom intensity={1.2} luminanceThreshold={0.2} luminanceSmoothing={0.9} mipmapBlur />
+        <Bloom intensity={1.0} luminanceThreshold={0.25} luminanceSmoothing={0.9} mipmapBlur />
       </EffectComposer>
     </>
   );
@@ -726,7 +726,7 @@ export default function PremiumGlobe() {
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.1,
         }}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         style={{ background: 'transparent' }}
       >
         <Scene globeRef={globeRef} onCursorChange={setCursor} />

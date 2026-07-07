@@ -56,15 +56,20 @@
   --ring: rgba(255, 255, 255, 0.2);
 }
 
-/* ─── Base ─────────────────────────────── */
-* {
+/* ═══════════════════════════════════════════════════════════
+   PERFORMANCE FOUNDATION
+   ═══════════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
   @apply border-border outline-ring/50;
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Smooth scrolling handled by JS — avoid double-smooth conflict */
 }
 
 body {
@@ -72,7 +77,9 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
   overflow-x: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  /* No transition on body — prevents full-page repaint on theme change */
+  text-rendering: optimizeLegibility;
+  -webkit-text-rendering: optimizeLegibility;
 }
 
 /* ─── Custom Scrollbar ─────────────────── */
@@ -96,12 +103,14 @@ body {
   background: #555;
 }
 
-/* ─── Glass Card ───────────────────────── */
+/* ─── Glass Card (performance-optimized) ── */
 .glass {
   background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(0, 0, 0, 0.06);
+  transform: translateZ(0);
+  will-change: transform;
   transition: background 0.3s, border-color 0.3s;
 }
 
@@ -110,6 +119,8 @@ body {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(0, 0, 0, 0.08);
+  transform: translateZ(0);
+  will-change: transform;
   transition: background 0.3s, border-color 0.3s;
 }
 
@@ -157,7 +168,7 @@ body {
   );
   background-size: 400% 400%;
   animation: gradientShift 15s ease infinite;
-  transition: background 0.3s;
+  will-change: background-position;
 }
 
 .dark .animated-gradient {
@@ -184,10 +195,6 @@ body {
   text-shadow: 0 0 40px rgba(255, 255, 255, 0.1);
 }
 
-/* ─── Noise Overlay ────────────────────── */
-.noise-overlay {
-}
-
 /* ─── Luxury Button ────────────────────── */
 .btn-luxury {
   position: relative;
@@ -201,6 +208,7 @@ body {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   overflow: hidden;
+  will-change: transform, box-shadow;
 }
 
 .btn-luxury::before {
@@ -279,6 +287,7 @@ body {
 
 .animate-float {
   animation: float 6s ease-in-out infinite;
+  will-change: transform;
 }
 
 /* ─── Pulse Ring ───────────────────────── */
@@ -289,6 +298,7 @@ body {
 
 .animate-pulse-ring {
   animation: pulseRing 2s ease-out infinite;
+  will-change: transform, opacity;
 }
 
 /* ─── Masonry Grid ─────────────────────── */
@@ -340,15 +350,26 @@ body {
   color: white;
 }
 
-/* ─── Animated Gradient Border (Testimonial Card) ── */
+/* ═══════════════════════════════════════════════════════════
+   ANIMATED BORDERS (GPU-optimized)
+   Single animation on :root — all 78+ .glow-border elements
+   inherit the same --border-angle value each frame, so the
+   browser only performs ONE style recalculation instead of 78.
+   ═══════════════════════════════════════════════════════════ */
 @property --border-angle {
-  inherits: false;
+  inherits: true;
   initial-value: 0deg;
   syntax: '<angle>';
 }
 
 @keyframes border {
   to { --border-angle: 360deg; }
+}
+
+/* Animate once on :root — inherited by all children */
+:root {
+  animation: border 4s linear infinite;
+  will-change: --border-angle;
 }
 
 .testimonial-border {
@@ -365,7 +386,8 @@ body {
   );
   background-origin: padding-box, border-box;
   background-clip: padding-box, border-box;
-  animation: border 4s linear infinite;
+  /* No per-element animation — inherits from :root */
+  transform: translateZ(0);
 }
 
 .testimonial-border-inner {
@@ -374,7 +396,7 @@ body {
   border-radius: 1rem;
 }
 
-/* ─── Animated Glow Border (reusable) ── */
+/* ─── Animated Glow Border (reusable, GPU-lifted) ── */
 .glow-border {
   position: relative;
   border: 2.5px solid transparent !important;
@@ -392,12 +414,15 @@ body {
     ) !important;
   background-origin: padding-box, border-box !important;
   background-clip: padding-box, border-box !important;
-  animation: border 4s linear infinite;
+  /* No per-element animation — inherits from :root */
+  /* GPU-composited layer */
+  transform: translateZ(0);
+  will-change: box-shadow;
+  /* 2 outer + 1 inset shadow layers (reduced from 3+1) */
   box-shadow:
-    0 0 8px rgba(6, 182, 212, 0.25),
-    0 0 20px rgba(6, 182, 212, 0.15),
-    0 0 40px rgba(6, 182, 212, 0.08),
-    inset 0 0 8px rgba(6, 182, 212, 0.06);
+    0 0 12px rgba(6, 182, 212, 0.2),
+    0 0 30px rgba(6, 182, 212, 0.1),
+    inset 0 0 8px rgba(6, 182, 212, 0.05);
 }
 
 .dark .glow-border {
@@ -419,13 +444,22 @@ body {
 
 .glow-border:hover {
   box-shadow:
-    0 0 12px rgba(6, 182, 212, 0.35),
-    0 0 28px rgba(6, 182, 212, 0.2),
-    0 0 56px rgba(6, 182, 212, 0.1),
-    inset 0 0 12px rgba(6, 182, 212, 0.08);
+    0 0 16px rgba(6, 182, 212, 0.3),
+    0 0 40px rgba(6, 182, 212, 0.12),
+    inset 0 0 10px rgba(6, 182, 212, 0.06);
 }
 
-/* ─── Reduced Motion ────────────────────── */
+/* ═══════════════════════════════════════════════════════════
+   CONTENT VISIBILITY — Skip off-screen sections entirely
+   ═══════════════════════════════════════════════════════════ */
+section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ═══════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -434,5 +468,6 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+    will-change: auto !important;
   }
 }

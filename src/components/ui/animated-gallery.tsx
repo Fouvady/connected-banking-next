@@ -25,14 +25,14 @@ const SPRING_CONFIG = {
   restDelta: 0.005,
   duration: 0.3,
 }
-const blurVariants: Variants = {
+const fadeVariants: Variants = {
   hidden: {
-    filter: "blur(10px)",
     opacity: 0,
+    y: 12,
   },
   visible: {
-    filter: "blur(0px)",
     opacity: 1,
+    y: 0,
   },
 }
 
@@ -183,7 +183,7 @@ export const ContainerAnimated = React.forwardRef<
     <motion.div
       ref={ref}
       className={cn(className)}
-      variants={blurVariants}
+      variants={fadeVariants}
       transition={SPRING_CONFIG || transition}
       {...props}
     />

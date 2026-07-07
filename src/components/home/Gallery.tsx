@@ -84,6 +84,8 @@ export default function Gallery() {
                 >
                   <img
                     className="aspect-video block h-auto max-h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
                     src={imageUrl}
                     alt={`Summit moment ${index + 1}`}
                   />
@@ -99,6 +101,8 @@ export default function Gallery() {
                 >
                   <img
                     className="aspect-video block h-auto max-h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
                     src={imageUrl}
                     alt={`Summit moment ${index + 5}`}
                   />
@@ -114,6 +118,8 @@ export default function Gallery() {
                 >
                   <img
                     className="aspect-video block h-auto max-h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
                     src={imageUrl}
                     alt={`Summit moment ${index + 9}`}
                   />

@@ -17,9 +17,18 @@ export default function Navbar() {
   const { currentPage, navigate } = useNavigation();
   const observerRef = useRef<IntersectionObserver | null>(null);
 
-  // ── Track scroll position for blur effect ──
+  // ── Track scroll position for blur effect (rAF throttled) ──
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(() => {
+          setScrolled(window.scrollY > 20);
+          ticking = false;
+        });
+      }
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -134,9 +143,9 @@ export default function Navbar() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300 will-change-[background-color,backdrop-filter] ${
           scrolled
-            ? 'bg-white/70 dark:bg-black/60 backdrop-blur-xl border-b border-black/5 dark:border-white/5'
+            ? 'bg-white/70 dark:bg-black/60 backdrop-blur-md border-b border-black/5 dark:border-white/5'
             : 'bg-transparent'
         }`}
       >
