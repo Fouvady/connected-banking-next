@@ -45,7 +45,7 @@ export default function UpcomingEvents() {
               animate={isVisible ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: i * 0.15 }}
               whileHover={{ y: -8 }}
-              className="group glass rounded-2xl overflow-hidden transition-all duration-500 hover:border-foreground/10 hover:shadow-2xl hover:shadow-blue-500/5"
+              className="group glass glow-border rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-blue-500/5"
             >
               <div className="relative h-48 overflow-hidden">
                 <Image

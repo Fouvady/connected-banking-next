@@ -374,6 +374,33 @@ body {
   border-radius: 1rem;
 }
 
+/* ─── Animated Glow Border (reusable) ── */
+.glow-border {
+  position: relative;
+}
+
+.glow-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--border-angle),
+    rgba(71, 85, 105, 0.35) 70%,
+    rgba(99, 102, 241, 0.6) 82%,
+    rgba(165, 180, 252, 0.8) 88%,
+    rgba(99, 102, 241, 0.6) 94%,
+    rgba(71, 85, 105, 0.35)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: border 4s linear infinite;
+  pointer-events: none;
+  z-index: 10;
+}
+
 /* ─── Reduced Motion ────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,

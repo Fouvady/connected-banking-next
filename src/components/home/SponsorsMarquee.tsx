@@ -28,7 +28,7 @@ function MarqueeRow({ tierSponsors, direction = 'normal', size = 'base' }: {
         {doubled.map((s, i) => (
           <div
             key={`${s.id}-${i}`}
-            className={`glass rounded-xl ${sizeClasses[size]} whitespace-nowrap text-foreground/70 hover:text-foreground hover:border-foreground/15 transition-colors duration-300 select-none`}
+            className={`glass glow-border rounded-xl ${sizeClasses[size]} whitespace-nowrap text-foreground/70 hover:text-foreground transition-colors duration-300 select-none`}
           >
             {s.name}
           </div>
