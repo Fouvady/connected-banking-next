@@ -56,32 +56,38 @@ export default function Newsletter() {
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="glass rounded-2xl p-8 flex flex-col items-center gap-3"
+            className="glass rounded-2xl p-8 flex flex-col items-center gap-3 glow-border"
+            style={{ '--glow-bg': '#0a0a0a' } as React.CSSProperties}
           >
             <CheckCircle className="w-10 h-10 text-blue-400" />
             <p className="text-lg text-foreground">Thank you for subscribing!</p>
             <p className="text-sm text-muted-foreground">You&apos;ll receive our next update soon.</p>
           </motion.div>
         ) : (
-          <div className="glow-border glass rounded-2xl p-6 sm:p-8 max-w-lg mx-auto">
-            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email address"
-                className="flex-1 rounded-full px-6 py-4 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-cyan-400/30 transition-colors bg-white/5 border border-white/10"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                className="btn-luxury btn-primary-luxury px-8 py-4 rounded-full flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {loading ? 'Subscribing...' : 'Subscribe'}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </form>
+          <div
+            className="glow-border rounded-2xl max-w-lg mx-auto"
+            style={{ '--glow-bg': '#0a0a0a' } as React.CSSProperties}
+          >
+            <div className="rounded-[14px] p-6 sm:p-8" style={{ background: 'rgba(255,255,255,0.03)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
+              <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email address"
+                  className="flex-1 rounded-full px-6 py-4 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-cyan-400/30 transition-colors bg-white/5 border border-white/10"
+                />
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="btn-luxury btn-primary-luxury px-8 py-4 rounded-full flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {loading ? 'Subscribing...' : 'Subscribe'}
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+            </div>
           </div>
         )}
 

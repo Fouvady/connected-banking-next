@@ -813,3 +813,24 @@ Stage Summary:
 - `/src/components/home/Hero.tsx` — Dynamic import of HeroFuturistic, clean integration
 - Lint passes clean, 200s on all requests, zero console errors
 - Canvas verified at 968x497 inside tablet, no runtime errors
+
+---
+Task ID: glow-borders
+Agent: Main
+Task: Add animated glowing cyan border (#06B6D4 / #00daff) to Events, Speakers, Sponsors, Newsletter, and Global Presence cards
+
+Work Log:
+- Created reusable `.glow-border` CSS class in globals.css using conic-gradient + @property --border-angle animation (same technique as .testimonial-border)
+- Added `.dark .glow-border` rule to match specificity of `.dark .glass` and prevent background-image override
+- Applied `glow-border` to UpcomingEvents.tsx card wrappers
+- Applied `glow-border` to FeaturedSpeakers.tsx inner card divs with `--glow-bg: #141414`
+- Applied `glow-border` to SponsorsMarquee.tsx marquee items
+- Applied `glow-border` to GlobalPresence.tsx region cards
+- Restructured Newsletter.tsx to use two-div wrapper (outer glow-border + inner glass) to avoid CSS conflict
+- Updated .testimonial-border to use same #06B6D4 / #00daff colors
+- Increased border to 2.5px, expanded conic-gradient bright arc (40%→95%), added multi-layer box-shadow glow
+
+Stage Summary:
+- All 57 card elements across 5 sections now have animated rotating cyan border
+- Colors: #06B6D4 (cyan-500) and #00daff (bright cyan) with rgba(6,182,212) glow
+- Verified via computed styles: conic-gradient applied, animation running, box-shadow glowing on all elements
