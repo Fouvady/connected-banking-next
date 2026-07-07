@@ -3,7 +3,7 @@
 
 import { useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useTexture, Html } from '@react-three/drei';
+import { Html } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 
@@ -60,53 +60,51 @@ const RIBBON_PATHS: [number, number][][] = [
 // GLSL SHADERS
 // ═══════════════════════════════════════════════════════════════
 
-const earthVertexShader = /* glsl */ `
-  varying vec2 vUv;
-  varying vec3 vNormal;
-  varying vec3 vWorldPosition;
-  void main() {
-    vUv = uv;
-    vNormal = normalize(normalMatrix * normal);
-    vec4 worldPos = modelMatrix * vec4(position, 1.0);
-    vWorldPosition = worldPos.xyz;
-    gl_Position = projectionMatrix * viewMatrix * worldPos;
-  }
-`;
-
-const earthFragmentShader = /* glsl */ `
-  uniform sampler2D dayTexture;
-  uniform sampler2D nightTexture;
-  uniform sampler2D bumpTexture;
-  uniform sampler2D specularTexture;
-  uniform vec3 uSunDirection;
+// ─── Dotted Globe ──────────────────────────────────────
+const dotVertexShader = /* glsl */ `
+  attribute float aSize;
+  attribute float aOpacity;
+  attribute float aPhase;
+  varying float vOpacity;
+  varying float vPhase;
   uniform float uTime;
-  varying vec2 vUv;
-  varying vec3 vNormal;
-  varying vec3 vWorldPosition;
+  uniform float uPixelRatio;
+
   void main() {
-    vec3 normal = normalize(vNormal);
-    vec3 sunDir = normalize(uSunDirection);
-    float bumpVal = texture2D(bumpTexture, vUv).r;
-    vec3 perturbedNormal = normal + (dFdx(vUv).y * dFdy(bumpVal) - dFdy(vUv).y * dFdx(bumpVal)) * 0.8;
-    perturbedNormal = normalize(perturbedNormal);
-    float NdotL = dot(perturbedNormal, sunDir);
-    float dayFactor = smoothstep(-0.12, 0.28, NdotL);
-    vec4 dayColor = texture2D(dayTexture, vUv);
-    float diffuse = max(NdotL, 0.0);
-    vec3 litDay = dayColor.rgb * (0.12 + 0.88 * diffuse);
-    float specMap = texture2D(specularTexture, vUv).r;
-    vec3 viewDir = normalize(cameraPosition - vWorldPosition);
-    vec3 halfDir = normalize(sunDir + viewDir);
-    float spec = pow(max(dot(perturbedNormal, halfDir), 0.0), 96.0) * specMap;
-    litDay += vec3(0.35, 0.55, 0.85) * spec * 0.5 * dayFactor;
-    vec4 nightColor = texture2D(nightTexture, vUv);
-    float nightFactor = pow(1.0 - dayFactor, 1.5);
-    vec3 litNight = nightColor.rgb * 2.0 * nightFactor;
-    vec3 color = litDay + litNight + dayColor.rgb * 0.015;
-    gl_FragColor = vec4(color, 1.0);
+    vOpacity = aOpacity;
+    vPhase = aPhase;
+
+    // Subtle breathing effect
+    float breathe = 1.0 + 0.08 * sin(uTime * 0.4 + aPhase * 6.2831);
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    gl_PointSize = aSize * uPixelRatio * (1.0 / -mvPosition.z) * breathe;
+    gl_Position = projectionMatrix * mvPosition;
   }
 `;
 
+const dotFragmentShader = /* glsl */ `
+  varying float vOpacity;
+  varying float vPhase;
+
+  void main() {
+    float dist = length(gl_PointCoord - vec2(0.5));
+    if (dist > 0.5) discard;
+
+    // Soft glowing circle
+    float core = smoothstep(0.5, 0.1, dist);
+    float glow = smoothstep(0.5, 0.0, dist) * 0.3;
+    float alpha = (core + glow) * vOpacity;
+
+    // Cyan colour (#06B6D4 → #00daff gradient based on phase)
+    vec3 c1 = vec3(0.024, 0.714, 0.831);
+    vec3 c2 = vec3(0.0, 0.855, 1.0);
+    vec3 color = mix(c1, c2, vPhase * 0.3 + 0.15);
+
+    gl_FragColor = vec4(color, alpha * 0.7);
+  }
+`;
+
+// ─── Atmosphere (Fresnel glow – cyan) ─────────────────
 const atmosphereVertexShader = /* glsl */ `
   varying vec3 vNormal;
   varying vec3 vWorldPosition;
@@ -124,12 +122,15 @@ const atmosphereFragmentShader = /* glsl */ `
   void main() {
     vec3 viewDir = normalize(cameraPosition - vWorldPosition);
     float rim = 1.0 - max(dot(vNormal, viewDir), 0.0);
-    float intensity = pow(rim, 4.5) * 1.4;
-    vec3 color = mix(vec3(0.08, 0.35, 0.85), vec3(0.15, 0.55, 1.0), rim);
-    gl_FragColor = vec4(color, intensity * 0.55);
+    float intensity = pow(rim, 4.0) * 1.2;
+    vec3 c1 = vec3(0.024, 0.714, 0.831);  // #06B6D4
+    vec3 c2 = vec3(0.0, 0.855, 1.0);      // #00daff
+    vec3 color = mix(c1, c2, rim);
+    gl_FragColor = vec4(color, intensity * 0.45);
   }
 `;
 
+// ─── Flowing Ribbons (cyan) ────────────────────────────
 const ribbonVertexShader = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -159,14 +160,15 @@ const ribbonFragmentShader = /* glsl */ `
     float n2 = noise1D(t * 12.0 - uTime * 0.15 + 50.0) * 0.4 + 0.6;
     n *= n2;
     float crossFade = pow(1.0 - smoothstep(0.0, 0.5, abs(r)), 1.5);
-    vec3 blue = vec3(0.12, 0.42, 0.95);
-    vec3 white = vec3(0.7, 0.88, 1.0);
-    vec3 color = mix(blue, white, pulse * 0.85) * n;
-    float alpha = pulse * crossFade * 0.35 * n;
+    vec3 cyan = vec3(0.024, 0.714, 0.831);
+    vec3 cyanBright = vec3(0.4, 0.93, 1.0);
+    vec3 color = mix(cyan, cyanBright, pulse * 0.85) * n;
+    float alpha = pulse * crossFade * 0.4 * n;
     gl_FragColor = vec4(color * 1.5, alpha);
   }
 `;
 
+// ─── Connection Arcs (cyan) ────────────────────────────
 const arcVertexShader = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -187,9 +189,9 @@ const arcFragmentShader = /* glsl */ `
     float brightness = smoothstep(0.0, 0.12, pulse) * smoothstep(0.35, 0.1, pulse);
     float crossFade = pow(1.0 - smoothstep(0.0, 0.5, abs(r)), 1.3);
     float base = 0.08;
-    vec3 color = vec3(0.18, 0.5, 1.0);
-    float alpha = (base + brightness * 0.7) * crossFade * 0.45;
-    gl_FragColor = vec4(color * 1.3, alpha);
+    vec3 cyan = vec3(0.024, 0.714, 0.831);
+    float alpha = (base + brightness * 0.7) * crossFade * 0.5;
+    gl_FragColor = vec4(cyan * 1.4, alpha);
   }
 `;
 
@@ -221,9 +223,7 @@ function slerpVec3(v1: THREE.Vector3, v2: THREE.Vector3, t: number): THREE.Vecto
   const omega = Math.acos(dot);
   if (omega < 0.001) return a.clone().lerp(b, t).normalize().multiplyScalar(R);
   const sinO = Math.sin(omega);
-  // Guard against antipodal points (omega ≈ π) where sinO → 0
   if (sinO < 0.001) {
-    // Pick an orthogonal axis and rotate 90° at t
     const ortho = new THREE.Vector3(1, 0, 0);
     if (Math.abs(a.dot(ortho)) > 0.9) ortho.set(0, 1, 0);
     const mid = a.clone().add(b).normalize();
@@ -274,56 +274,72 @@ function greatCirclePoints(
 // SUB-COMPONENTS
 // ═══════════════════════════════════════════════════════════════
 
-// ─── Earth (Day/Night custom shader) ───────────────────
-function EarthMesh() {
-  const meshRef = useRef<THREE.Mesh>(null);
+// ─── Dotted Globe (Fibonacci sphere) ───────────────────
+function DottedGlobeMesh() {
+  const pointsRef = useRef<THREE.Points>(null);
   const uTimeRef = useRef(0);
-  const [dayMap, nightMap, bumpMap, specMap] = useTexture([
-    '/textures/earth-blue-marble.jpg',
-    '/textures/earth-night.jpg',
-    '/textures/earth-topology.png',
-    '/textures/earth-water.png',
-  ]);
 
-  const uniformsRef = useRef({
-    dayTexture: { value: dayMap },
-    nightTexture: { value: nightMap },
-    bumpTexture: { value: bumpMap },
-    specularTexture: { value: specMap },
-    uSunDirection: { value: new THREE.Vector3(5, 3, 5).normalize() },
-    uTime: { value: 0 },
-  });
+  const { geometry, uniforms } = useMemo(() => {
+    const DOT_COUNT = 18000;
+    const positions = new Float32Array(DOT_COUNT * 3);
+    const aSizes = new Float32Array(DOT_COUNT);
+    const aOpacities = new Float32Array(DOT_COUNT);
+    const aPhases = new Float32Array(DOT_COUNT);
 
-  // Keep texture refs in sync when loaded
-  useEffect(() => {
-    uniformsRef.current.dayTexture.value = dayMap;
-    uniformsRef.current.nightTexture.value = nightMap;
-    uniformsRef.current.bumpTexture.value = bumpMap;
-    uniformsRef.current.specularTexture.value = specMap;
-  }, [dayMap, nightMap, bumpMap, specMap]);
+    const goldenRatio = (1 + Math.sqrt(5)) / 2;
+    const radius = R * 0.998;
+
+    for (let i = 0; i < DOT_COUNT; i++) {
+      const theta = 2 * Math.PI * i / goldenRatio;
+      const phi = Math.acos(1 - 2 * (i + 0.5) / DOT_COUNT);
+
+      positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3 + 1] = radius * Math.cos(phi);
+      positions[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+
+      aSizes[i] = 1.2 + Math.random() * 0.8;
+      aOpacities[i] = 0.35 + Math.random() * 0.65;
+      aPhases[i] = Math.random();
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(aSizes, 1));
+    geo.setAttribute('aOpacity', new THREE.BufferAttribute(aOpacities, 1));
+    geo.setAttribute('aPhase', new THREE.BufferAttribute(aPhases, 1));
+
+    const u = {
+      uTime: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+    };
+
+    return { geometry: geo, uniforms: u };
+  }, []);
 
   useFrame((_, delta) => {
     uTimeRef.current += delta;
-    uniformsRef.current.uTime.value = uTimeRef.current;
+    uniforms.uTime.value = uTimeRef.current;
   });
 
   return (
-    <mesh ref={meshRef}>
-      <sphereGeometry args={[R, 128, 128]} />
+    <points ref={pointsRef} geometry={geometry}>
       <shaderMaterial
-        vertexShader={earthVertexShader}
-        fragmentShader={earthFragmentShader}
-        uniforms={uniformsRef.current}
+        vertexShader={dotVertexShader}
+        fragmentShader={dotFragmentShader}
+        uniforms={uniforms}
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
       />
-    </mesh>
+    </points>
   );
 }
 
-// ─── Atmosphere (Fresnel glow) ────────────────────────
+// ─── Atmosphere Glow (cyan) ───────────────────────────
 function AtmosphereGlow() {
   return (
     <mesh>
-      <sphereGeometry args={[R * 1.16, 64, 64]} />
+      <sphereGeometry args={[R * 1.12, 64, 64]} />
       <shaderMaterial
         vertexShader={atmosphereVertexShader}
         fragmentShader={atmosphereFragmentShader}
@@ -336,40 +352,13 @@ function AtmosphereGlow() {
   );
 }
 
-// ─── Cloud Layer ──────────────────────────────────────
-function CloudLayer() {
-  const ref = useRef<THREE.Mesh>(null);
-  const [cloudMap] = useTexture(['/textures/earth-clouds.png']);
-
-  useFrame(() => {
-    if (ref.current) {
-      ref.current.rotation.y += 0.00006;
-    }
-  });
-
-  return (
-    <mesh ref={ref}>
-      <sphereGeometry args={[R * 1.006, 64, 64]} />
-      <meshBasicMaterial
-        map={cloudMap}
-        transparent
-        opacity={0.12}
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </mesh>
-  );
-}
-
 // ─── Single Light Ribbon ──────────────────────────────
 function LightRibbon({ path, speed, seed }: { path: THREE.Vector3[]; speed: number; seed: number }) {
   const uTimeRef = useRef(0);
 
   const { curve, tubeGeo } = useMemo(() => {
-    // Validate: need at least 4 valid, distinct points
     const valid = path.filter(isValidVec3);
     if (valid.length < 4) return { curve: null as unknown as THREE.CatmullRomCurve3, tubeGeo: null as unknown as THREE.TubeGeometry };
-    // Deduplicate near-duplicate points
     const deduped = [valid[0]];
     for (let i = 1; i < valid.length; i++) {
       if (valid[i].distanceTo(deduped[deduped.length - 1]) > 0.0001) {
@@ -544,31 +533,31 @@ function LocationMarker({
         onPointerLeave={(e) => { e.stopPropagation(); onUnhover(); }}
       >
         <sphereGeometry args={[0.012, 16, 16]} />
-        <meshBasicMaterial color="#3b9eff" />
+        <meshBasicMaterial color="#06B6D4" />
       </mesh>
       <mesh>
         <sphereGeometry args={[0.022, 16, 16]} />
-        <meshBasicMaterial color="#3b9eff" transparent opacity={isHovered ? 0.4 : 0.15} depthWrite={false} blending={THREE.AdditiveBlending} />
+        <meshBasicMaterial color="#06B6D4" transparent opacity={isHovered ? 0.4 : 0.15} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
       <mesh ref={ringRef} rotation-x={-Math.PI / 2}>
         <ringGeometry args={[0.015, 0.025, 48]} />
-        <meshBasicMaterial color="#3b9eff" transparent opacity={0.3} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#00daff" transparent opacity={0.3} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} />
       </mesh>
       {isHovered && (
         <Html distanceFactor={8} style={{ pointerEvents: 'none' }} position={[0, 0.08, 0]}>
           <div
             style={{
-              background: 'rgba(10, 15, 30, 0.75)',
+              background: 'rgba(5, 15, 25, 0.8)',
               backdropFilter: 'blur(16px)',
               WebkitBackdropFilter: 'blur(16px)',
-              border: '1px solid rgba(59, 158, 255, 0.25)',
+              border: '1px solid rgba(6, 182, 212, 0.3)',
               borderRadius: '12px',
               padding: '14px 18px',
-              color: '#f0f4ff',
+              color: '#e0f7fa',
               fontSize: '13px',
               lineHeight: 1.5,
               whiteSpace: 'nowrap',
-              boxShadow: '0 8px 32px rgba(0, 40, 120, 0.3), inset 0 1px 0 rgba(255,255,255,0.06)',
+              boxShadow: '0 8px 32px rgba(0, 50, 70, 0.3), inset 0 1px 0 rgba(6,182,212,0.08)',
               transform: 'translateX(-50%)',
               minWidth: '180px',
             }}
@@ -576,12 +565,12 @@ function LocationMarker({
             <div style={{ fontSize: '15px', fontWeight: 600, marginBottom: '4px', color: '#fff' }}>
               {location.name}
             </div>
-            <div style={{ color: 'rgba(180, 210, 255, 0.8)', fontSize: '11px', marginBottom: '10px' }}>
+            <div style={{ color: 'rgba(180, 240, 250, 0.8)', fontSize: '11px', marginBottom: '10px' }}>
               {location.tagline}
             </div>
-            <div style={{ display: 'flex', gap: '16px', fontSize: '12px', color: 'rgba(160, 200, 255, 0.7)' }}>
-              <span><strong style={{ color: '#5eaaff' }}>{location.events}</strong> Events</span>
-              <span><strong style={{ color: '#5eaaff' }}>{location.delegates.toLocaleString()}</strong> Delegates</span>
+            <div style={{ display: 'flex', gap: '16px', fontSize: '12px', color: 'rgba(160, 230, 240, 0.7)' }}>
+              <span><strong style={{ color: '#00daff' }}>{location.events}</strong> Events</span>
+              <span><strong style={{ color: '#00daff' }}>{location.delegates.toLocaleString()}</strong> Delegates</span>
             </div>
           </div>
         </Html>
@@ -685,7 +674,7 @@ function SceneController({ globeRef, onCursorChange }: { globeRef: React.RefObje
       if (Math.abs(velocity.current.x) < 0.00001) velocity.current.x = 0;
       if (Math.abs(velocity.current.y) < 0.00001) velocity.current.y = 0;
       if (autoRotateActive.current) {
-        globe.rotation.y += 0.00078;
+        globe.rotation.y += 0.0005;
       }
     }
   });
@@ -699,22 +688,21 @@ function SceneController({ globeRef, onCursorChange }: { globeRef: React.RefObje
 function Scene({ globeRef, onCursorChange }: { globeRef: React.RefObject<THREE.Group | null>; onCursorChange: (c: string) => void }) {
   return (
     <>
-      <ambientLight intensity={0.06} color="#b0c4ff" />
-      <directionalLight position={[5, 3, 5]} intensity={2.0} color="#fff5e8" />
-      <directionalLight position={[-3, -1, -3]} intensity={0.4} color="#4488cc" />
-      <directionalLight position={[0, 5, 0]} intensity={0.3} color="#aaccff" />
+      <ambientLight intensity={0.04} color="#a0e0e8" />
+      <directionalLight position={[5, 3, 5]} intensity={1.5} color="#e0fafc" />
+      <directionalLight position={[-3, -1, -3]} intensity={0.3} color="#06B6D4" />
+      <directionalLight position={[0, 5, 0]} intensity={0.2} color="#80f0ff" />
 
       <group ref={globeRef} rotation-y={-0.35}>
-        <EarthMesh />
+        <DottedGlobeMesh />
         <AtmosphereGlow />
-        <CloudLayer />
         <FlowingRibbons />
         <ConnectionArcs />
         <SceneController globeRef={globeRef} onCursorChange={onCursorChange} />
       </group>
 
       <EffectComposer>
-        <Bloom intensity={1.4} luminanceThreshold={0.35} luminanceSmoothing={0.9} mipmapBlur />
+        <Bloom intensity={1.2} luminanceThreshold={0.2} luminanceSmoothing={0.9} mipmapBlur />
       </EffectComposer>
     </>
   );

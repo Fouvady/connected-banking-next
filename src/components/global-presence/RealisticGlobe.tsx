@@ -9,7 +9,7 @@ const PremiumGlobe = dynamic(
     ssr: false,
     loading: () => (
       <div className="w-full h-full flex items-center justify-center">
-        <div className="w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-gradient-to-br from-blue-500/10 via-cyan-500/5 to-transparent blur-3xl animate-pulse" />
+        <div className="w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-gradient-to-br from-[#06B6D4]/10 via-[#00daff]/5 to-transparent blur-3xl animate-pulse" />
       </div>
     ),
   },
@@ -33,7 +33,7 @@ export default function RealisticGlobe() {
   if (!isInView) {
     return (
       <div ref={wrapperRef} className="w-full h-full flex items-center justify-center">
-        <div className="w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-gradient-to-br from-blue-500/10 via-cyan-500/5 to-transparent blur-3xl" />
+        <div className="w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-gradient-to-br from-[#06B6D4]/10 via-[#00daff]/5 to-transparent blur-3xl" />
       </div>
     );
   }
