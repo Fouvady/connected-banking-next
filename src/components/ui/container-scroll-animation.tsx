@@ -99,11 +99,12 @@ export const Card = ({
       }}
       className="max-w-5xl -mt-12 mx-auto h-[30rem] md:h-[40rem] w-full border-4 border-[#6C6C6C] bg-[#222222] rounded-[30px] shadow-2xl flex flex-col overflow-hidden"
     >
-      <div className="pt-2 px-4 md:pt-6 md:px-10">
-        <div className="h-full overflow-hidden rounded-2xl bg-gray-100 dark:bg-zinc-900 md:rounded-2xl md:p-4" style={{ minHeight: 0 }}>
+      <div className="pt-2 px-4 md:pt-6 md:px-10 flex-1 min-h-0">
+        <div className="h-full w-full overflow-hidden rounded-2xl bg-gray-100 dark:bg-zinc-900 md:rounded-2xl md:p-4">
           {children}
         </div>
       </div>
+      <div className="flex-shrink-0 pb-8 md:pb-20 px-4 md:px-10" />
       {footer && (
         <div className="mt-auto pb-4 px-4 md:pb-6 md:px-10 flex-shrink-0">
           {footer}

@@ -2,14 +2,13 @@
 
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import Image from 'next/image';
-import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { useNavigation } from '@/store/navigation';
 import { ContainerScroll } from '@/components/ui/container-scroll-animation';
 import { ShaderAnimation } from '@/components/ui/shader-animation';
 
 const LineWaves = dynamic(() => import('@/components/ui/LineWaves'), { ssr: false });
+const HeroFuturistic = dynamic(() => import('@/components/ui/hero-futuristic'), { ssr: false });
 
 export default function Hero() {
   const navigate = useNavigation((s) => s.navigate);
@@ -106,16 +105,8 @@ export default function Hero() {
             </motion.div>
           }
         >
-          <div className="relative w-full h-full rounded-xl overflow-hidden">
-            <Image
-              src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&q=80"
-              alt="Connected Banking Summit Conference"
-              fill
-              className="object-cover"
-              unoptimized
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-900/20 to-transparent" />
+          <div className="relative w-full h-full rounded-xl overflow-hidden bg-black">
+            <HeroFuturistic />
 
             {/* Overlay content */}
             <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-10">

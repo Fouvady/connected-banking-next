@@ -792,3 +792,24 @@ Stage Summary:
 - Drag interaction confirmed working
 - Post-processing (bloom + vignette) active
 - No lint errors
+---
+Task ID: 1
+Agent: Main Agent
+Task: Integrate futuristic 3D WebGPU scene inside hero tablet mockup
+
+Work Log:
+- Verified three@0.185.1 has WebGPU/TSL/BloomNode support
+- Installed @react-three/fiber@9.6.1 and @react-three/drei@10.7.7
+- First attempt: R3F Canvas with async WebGPU gl factory — R3F fell back to WebGL2, TSL shaders rendered nothing (transparent pixels)
+- Rewrote to vanilla Three.js WebGPU (no R3F) — same pattern as earth-globe.tsx
+- Changed colors from red to blue: scan line vec3(0.15, 0.55, 1), dots vec3(1, 5, 10)
+- Performance optimizations: dpr capped at 2, single rAF loop, opacity lerp via ref (no React setState), no bloom over-rendering
+- Added error boundary with fallback to original conference photo
+- Added WebGPU availability check with graceful fallback
+- Hero.tsx: removed unused imports, removed duplicate gradient overlays (fallback handles them)
+
+Stage Summary:
+- `/src/components/ui/hero-futuristic.tsx` — Complete vanilla Three.js WebGPU scene with blue scan line, blue dot matrix, depth parallax, bloom
+- `/src/components/home/Hero.tsx` — Dynamic import of HeroFuturistic, clean integration
+- Lint passes clean, 200s on all requests, zero console errors
+- Canvas verified at 968x497 inside tablet, no runtime errors
