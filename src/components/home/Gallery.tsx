@@ -77,32 +77,47 @@ export default function Gallery() {
           <GalleryContainer className="p-2">
             <GalleryCol yRange={['-10%', '2%']} className="-mt-2">
               {IMAGES_COL_1.map((imageUrl, index) => (
-                <img
+                <div
                   key={index}
-                  className="aspect-video block h-auto max-h-full w-full rounded-md object-cover shadow-2xl"
-                  src={imageUrl}
-                  alt={`Summit moment ${index + 1}`}
-                />
+                  className="glow-border rounded-lg overflow-hidden"
+                  style={{ '--glow-bg': '#0a0a0a' } as React.CSSProperties}
+                >
+                  <img
+                    className="aspect-video block h-auto max-h-full w-full object-cover"
+                    src={imageUrl}
+                    alt={`Summit moment ${index + 1}`}
+                  />
+                </div>
               ))}
             </GalleryCol>
             <GalleryCol className="mt-[-50%]" yRange={['15%', '5%']}>
               {IMAGES_COL_2.map((imageUrl, index) => (
-                <img
+                <div
                   key={index}
-                  className="aspect-video block h-auto max-h-full w-full rounded-md object-cover shadow-2xl"
-                  src={imageUrl}
-                  alt={`Summit moment ${index + 5}`}
-                />
+                  className="glow-border rounded-lg overflow-hidden"
+                  style={{ '--glow-bg': '#0a0a0a' } as React.CSSProperties}
+                >
+                  <img
+                    className="aspect-video block h-auto max-h-full w-full object-cover"
+                    src={imageUrl}
+                    alt={`Summit moment ${index + 5}`}
+                  />
+                </div>
               ))}
             </GalleryCol>
             <GalleryCol yRange={['-10%', '2%']} className="-mt-2">
               {IMAGES_COL_3.map((imageUrl, index) => (
-                <img
+                <div
                   key={index}
-                  className="aspect-video block h-auto max-h-full w-full rounded-md object-cover shadow-2xl"
-                  src={imageUrl}
-                  alt={`Summit moment ${index + 9}`}
-                />
+                  className="glow-border rounded-lg overflow-hidden"
+                  style={{ '--glow-bg': '#0a0a0a' } as React.CSSProperties}
+                >
+                  <img
+                    className="aspect-video block h-auto max-h-full w-full object-cover"
+                    src={imageUrl}
+                    alt={`Summit moment ${index + 9}`}
+                  />
+                </div>
               ))}
             </GalleryCol>
           </GalleryContainer>
