@@ -139,7 +139,7 @@ body {
 }
 
 .gradient-text-accent {
-  background: linear-gradient(135deg, #6eb4f7 0%, #3b82f6 50%, #818cf8 100%);
+  background: linear-gradient(135deg, #06B6D4 0%, #00daff 50%, #06B6D4 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

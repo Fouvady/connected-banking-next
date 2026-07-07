@@ -42,8 +42,8 @@ export default function Statistics() {
       {/* MagicRings background effect */}
       <div className="absolute inset-0 z-0">
         <MagicRings
-          color="#4d94ff"
-          colorTwo="#8ecaff"
+          color="#06B6D4"
+          colorTwo="#00daff"
           ringCount={6}
           speed={1.0}
           attenuation={10}
