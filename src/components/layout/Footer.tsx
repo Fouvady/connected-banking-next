@@ -87,10 +87,10 @@ export default function Footer() {
         >
           <div className="glass rounded-2xl p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-center md:text-left">
-              <h3 className="text-xl md:text-2xl font-light gradient-text">
+              <h3 className="text-xl md:text-2xl font-semibold gradient-text">
                 Stay Updated
               </h3>
-              <p className="text-neutral-400 text-sm mt-1 max-w-md">
+              <p className="text-[#C6D0E0] text-sm mt-1 max-w-md">
                 Subscribe for exclusive speaker announcements, early-bird
                 offers, and summit updates.
               </p>
@@ -107,7 +107,7 @@ export default function Footer() {
                   onChange={(e) => setEmail(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSubscribe()}
                   placeholder="Enter your email"
-                  className="w-full pl-11 pr-4 py-3 bg-white/[0.04] border border-white/10 rounded-full text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/20 transition-all"
+                  className="w-full pl-11 pr-4 py-3 bg-white/[0.04] border border-white/10 rounded-full text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#6EE7FF]/50 focus:ring-1 focus:ring-[#6EE7FF]/20 transition-all"
                 />
               </div>
               <button
@@ -132,11 +132,11 @@ export default function Footer() {
             {/* Brand Column */}
             <motion.div variants={fadeUp} className="sm:col-span-2 lg:col-span-1">
               <button onClick={() => handleNav('home')} className="group">
-                <span className="text-2xl font-bold tracking-[0.25em] text-white group-hover:text-blue-400 transition-colors">
+                <span className="text-2xl font-bold tracking-[0.25em] text-white group-hover:text-[#6EE7FF] transition-colors">
                   CBS
                 </span>
               </button>
-              <p className="mt-4 text-sm text-neutral-400 leading-relaxed max-w-xs">
+              <p className="mt-4 text-sm text-[#C6D0E0] leading-relaxed max-w-xs">
                 Connecting Financial Leaders Across Africa and the Middle East
               </p>
 
@@ -147,7 +147,7 @@ export default function Footer() {
                     key={label}
                     href={href}
                     aria-label={label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.04] border border-white/[0.06] text-neutral-400 hover:text-white hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.04] border border-white/[0.06] text-neutral-400 hover:text-[#6EE7FF] hover:bg-white/[0.08] hover:border-white/10 transition-all duration-300"
                   >
                     <Icon size={16} strokeWidth={1.5} />
                   </a>
@@ -157,7 +157,7 @@ export default function Footer() {
 
             {/* Quick Links */}
             <motion.div variants={fadeUp}>
-              <h4 className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-5">
+              <h4 className="section-label mb-5">
                 Quick Links
               </h4>
               <ul className="space-y-3">
@@ -165,7 +165,7 @@ export default function Footer() {
                   <li key={link.page}>
                     <button
                       onClick={() => handleNav(link.page)}
-                      className="text-sm text-neutral-400 hover:text-white transition-colors duration-200"
+                      className="text-sm text-neutral-400 hover:text-[#6EE7FF] transition-colors duration-200"
                     >
                       {link.label}
                     </button>
@@ -176,7 +176,7 @@ export default function Footer() {
 
             {/* Events */}
             <motion.div variants={fadeUp}>
-              <h4 className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-5">
+              <h4 className="section-label mb-5">
                 Events
               </h4>
               <ul className="space-y-3">
@@ -184,7 +184,7 @@ export default function Footer() {
                   <li key={event.id}>
                     <button
                       onClick={() => handleNav('events')}
-                      className="text-left text-sm text-neutral-400 hover:text-white transition-colors duration-200 line-clamp-2"
+                      className="text-left text-sm text-neutral-400 hover:text-[#6EE7FF] transition-colors duration-200 line-clamp-2"
                     >
                       {event.title}
                     </button>
@@ -198,7 +198,7 @@ export default function Footer() {
 
             {/* Contact */}
             <motion.div variants={fadeUp}>
-              <h4 className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-5">
+              <h4 className="section-label mb-5">
                 Contact
               </h4>
               <ul className="space-y-4">
@@ -236,7 +236,7 @@ export default function Footer() {
 
             {/* Legal */}
             <motion.div variants={fadeUp}>
-              <h4 className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 mb-5">
+              <h4 className="section-label mb-5">
                 Legal
               </h4>
               <ul className="space-y-3">
@@ -244,7 +244,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <button
                       onClick={() => handleNav(link.page)}
-                      className="text-sm text-neutral-400 hover:text-white transition-colors duration-200"
+                      className="text-sm text-neutral-400 hover:text-[#6EE7FF] transition-colors duration-200"
                     >
                       {link.label}
                     </button>
@@ -262,7 +262,7 @@ export default function Footer() {
         >
           <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-xs text-neutral-500">
-              © 2025 Connected Banking Summit. All rights reserved.
+              © {new Date().getFullYear()} Connected Banking Summit. All rights reserved.
             </p>
             <p className="text-xs text-neutral-600">
               Designed with precision for financial leaders.

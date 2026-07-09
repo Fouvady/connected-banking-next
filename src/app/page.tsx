@@ -15,8 +15,6 @@ import FeaturedSpeakers from '@/components/home/FeaturedSpeakers';
 import SponsorsMarquee from '@/components/home/SponsorsMarquee';
 import Gallery from '@/components/home/Gallery';
 import Testimonials from '@/components/home/Testimonials';
-import Newsletter from '@/components/home/Newsletter';
-
 // Page components — dynamic imports for code splitting
 import dynamic from 'next/dynamic';
 
@@ -56,7 +54,6 @@ function HomePageSections() {
       <SponsorsMarquee />
       <Gallery />
       <Testimonials />
-      <Newsletter />
     </>
   ), []);
 }

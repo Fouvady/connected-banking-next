@@ -77,7 +77,7 @@ function RegionHighlights() {
     },
     {
       value: nextEvent?.city || 'Cairo',
-      desc: `Next: ${nextEvent?.upcomingEvent?.date ? new Date(nextEvent.upcomingEvent.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '2025'}`,
+      desc: `Next: ${nextEvent?.upcomingEvent?.date ? new Date(nextEvent.upcomingEvent.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '2026'}`,
       icon: TrendingUp,
     },
   ];

@@ -34,7 +34,7 @@ function MarqueeRow({ tierSponsors, direction = 'normal', size = 'base' }: {
         {doubled.map((s, i) => (
           <div
             key={`${s.id}-${i}`}
-            className={`glass rounded-xl ${sizeClasses[size]} whitespace-nowrap text-foreground/70 hover:text-foreground transition-colors duration-300 select-none border border-white/[0.08] hover:border-cyan-400/30`}
+            className={`glass rounded-xl ${sizeClasses[size]} whitespace-nowrap text-foreground/70 hover:text-foreground transition-colors duration-300 select-none border border-white/[0.08] hover:border-[#6EE7FF]/30`}
           >
             {s.name}
           </div>
@@ -64,8 +64,8 @@ export default function SponsorsMarquee() {
       {/* Light Pillar background */}
       <div className="pointer-events-none absolute inset-0 z-0" style={{ height: '100%' }}>
         <LightPillar
-          topColor="#06B6D4"
-          bottomColor="#00daff"
+          topColor="#6EE7FF"
+          bottomColor="#8FDFFF"
           intensity={1.1}
           rotationSpeed={2}
           glowAmount={0.005}
@@ -82,22 +82,22 @@ export default function SponsorsMarquee() {
       <div className="section-divider max-w-7xl mx-auto mb-32 relative z-10" />
       <div className="max-w-7xl mx-auto relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isVisible ? { opacity: 1, y: 0 } : {}}
+          initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+          animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
+          <p className="section-label mb-4">
             Trusted By The Best
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text mb-6">
             Our Sponsors & Partners
           </h2>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={isVisible ? { opacity: 1 } : {}}
+          initial={{ opacity: 0, filter: 'blur(10px)' }}
+          animate={isVisible ? { opacity: 1, filter: 'blur(0px)' } : {}}
           transition={{ duration: 1, delay: 0.3 }}
           className="space-y-8"
         >

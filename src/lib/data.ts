@@ -36,8 +36,8 @@ export const regions: Region[] = [
     heroImage: 'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?w=1920&q=80',
     coordinates: { lat: 30.0444, lng: 31.2357 },
     upcomingEvent: {
-      id: 'e1', title: 'Connected Banking Summit Egypt 2025', country: 'Egypt', city: 'Cairo',
-      date: '2025-09-15', endDate: '2025-09-17', venue: 'The Nile Ritz-Carlton, Cairo',
+      id: 'e1', title: 'Connected Banking Summit Egypt 2026', country: 'Egypt', city: 'Cairo',
+      date: '2026-09-15', endDate: '2026-09-17', venue: 'The Nile Ritz-Carlton, Cairo',
       theme: 'Digital Transformation in African Banking: From Vision to Reality',
       description: 'Join 800+ banking leaders for the premier financial technology summit in North Africa.',
       region: 'egypt', status: 'upcoming',
@@ -53,8 +53,8 @@ export const regions: Region[] = [
     heroImage: 'https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?w=1920&q=80',
     coordinates: { lat: -1.2921, lng: 36.8219 },
     upcomingEvent: {
-      id: 'e2', title: 'Connected Banking Summit Kenya 2025', country: 'Kenya', city: 'Nairobi',
-      date: '2025-11-10', endDate: '2025-11-12', venue: 'KICC, Nairobi',
+      id: 'e2', title: 'Connected Banking Summit Kenya 2026', country: 'Kenya', city: 'Nairobi',
+      date: '2026-11-10', endDate: '2026-11-12', venue: 'KICC, Nairobi',
       theme: 'Mobile-First Banking: Scaling Financial Inclusion Across East Africa',
       description: 'East Africa\'s definitive banking technology conference returns to Nairobi.',
       region: 'kenya', status: 'upcoming',
@@ -70,8 +70,8 @@ export const regions: Region[] = [
     heroImage: 'https://images.unsplash.com/photo-1523805009345-7448845a9e53?w=1920&q=80',
     coordinates: { lat: 9.0222, lng: 38.7469 },
     upcomingEvent: {
-      id: 'e3', title: 'Connected Banking Summit Ethiopia 2025', country: 'Ethiopia', city: 'Addis Ababa',
-      date: '2025-12-05', endDate: '2025-12-07', venue: 'Sheraton Addis, Skylight Hotel',
+      id: 'e3', title: 'Connected Banking Summit Ethiopia 2026', country: 'Ethiopia', city: 'Addis Ababa',
+      date: '2026-12-05', endDate: '2026-12-07', venue: 'Sheraton Addis, Skylight Hotel',
       theme: 'Banking Reforms and Digital Inclusion: The Ethiopian Opportunity',
       description: 'Explore Ethiopia\'s emerging banking landscape at this landmark summit.',
       region: 'ethiopia', status: 'upcoming',
@@ -98,14 +98,14 @@ export const regions: Region[] = [
     pastEvents: 2, totalDelegates: 1400,
   },
   {
-    id: 'r5', name: 'Johannesburg', slug: 'johannesburg', country: 'South Africa', city: 'Johannesburg',
+    id: 'r5', name: 'South Africa', slug: 'johannesburg', country: 'South Africa', city: 'Johannesburg',
     description: 'Johannesburg is the financial capital of Africa, home to the continent\'s largest banking institutions and most sophisticated financial markets. South Africa\'s banking sector leads the continent in digital transformation, open banking initiatives, and fintech investment. The Connected Banking Summit Johannesburg is the flagship event for Southern Africa\'s financial elite.',
     tagline: 'Africa\'s Financial Powerhouse',
     heroImage: 'https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=1920&q=80',
     coordinates: { lat: -26.2041, lng: 28.0473 },
     upcomingEvent: {
-      id: 'e5', title: 'Connected Banking Summit South Africa 2025', country: 'South Africa', city: 'Johannesburg',
-      date: '2025-10-20', endDate: '2025-10-22', venue: 'Sandton Convention Centre, Johannesburg',
+      id: 'e5', title: 'Connected Banking Summit South Africa 2026', country: 'South Africa', city: 'Johannesburg',
+      date: '2026-10-20', endDate: '2026-10-22', venue: 'Sandton Convention Centre, Johannesburg',
       theme: 'Open Banking and the Future of African Financial Services',
       description: 'Southern Africa\'s most prestigious banking technology summit.',
       region: 'johannesburg', status: 'upcoming',
@@ -115,7 +115,7 @@ export const regions: Region[] = [
     pastEvents: 5, totalDelegates: 4500,
   },
   {
-    id: 'r6', name: 'Muscat', slug: 'muscat', country: 'Oman', city: 'Muscat',
+    id: 'r6', name: 'Oman', slug: 'muscat', country: 'Oman', city: 'Muscat',
     description: 'Muscat represents the emerging opportunities in GCC banking, with Oman\'s Central Bank driving forward-thinking regulations that promote digital banking and fintech innovation. The Sultanate\'s strategic location and ambitious Vision 2040 economic plan make it a compelling destination for banking technology investment and partnership.',
     tagline: 'The Rising Star of GCC Banking',
     heroImage: 'https://images.unsplash.com/photo-1580674684081-7617fbf3d745?w=1920&q=80',
@@ -132,14 +132,14 @@ export const regions: Region[] = [
     pastEvents: 1, totalDelegates: 500,
   },
   {
-    id: 'r7', name: 'Riyadh', slug: 'riyadh', country: 'Saudi Arabia', city: 'Riyadh',
+    id: 'r7', name: 'Saudi Arabia', slug: 'riyadh', country: 'Saudi Arabia', city: 'Riyadh',
     description: 'Riyadh is the epicenter of Saudi Arabia\'s ambitious Vision 2030 transformation, with the banking sector at the forefront of digital innovation. The Saudi Central Bank (SAMA) has championed open banking, digital currencies, and fintech sandbox initiatives that are reshaping the Kingdom\'s financial landscape. As the largest economy in the Middle East, Saudi Arabia is a must-attend market for global banking technology.',
     tagline: 'Vision 2030 — The Future of Middle East Banking',
     heroImage: 'https://images.unsplash.com/photo-1597659840241-37e2b9c2f55f?w=1920&q=80',
     coordinates: { lat: 24.7136, lng: 46.6753 },
     upcomingEvent: {
-      id: 'e7', title: 'Connected Banking Summit Saudi Arabia 2025', country: 'Saudi Arabia', city: 'Riyadh',
-      date: '2025-11-25', endDate: '2025-11-27', venue: 'Riyadh International Convention & Exhibition Center',
+      id: 'e7', title: 'Connected Banking Summit Saudi Arabia 2026', country: 'Saudi Arabia', city: 'Riyadh',
+      date: '2026-11-25', endDate: '2026-11-27', venue: 'Riyadh International Convention & Exhibition Center',
       theme: 'Open Banking, Digital Currencies, and Vision 2030',
       description: 'The Kingdom\'s premier banking technology and innovation summit.',
       region: 'riyadh', status: 'upcoming',
@@ -170,7 +170,8 @@ export const regions: Region[] = [
 // ─── Events ───────────────────────────────
 export const events: Event[] = regions
   .map((r) => r.upcomingEvent)
-  .filter((e): e is Event => e !== undefined);
+  .filter((e): e is Event => e !== undefined)
+  .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
 // ─── Speakers ─────────────────────────────
 export const speakers: Speaker[] = [
@@ -183,7 +184,7 @@ export const speakers: Speaker[] = [
   },
   {
     id: 's2', name: 'James Mwangi', title: 'CEO & Managing Director', company: 'Equity Group Holdings',
-    photo: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&q=80',
+    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80',
     country: 'Kenya', region: 'kenya', featured: true,
     bio: 'Visionary banking leader who transformed Equity Bank into one of Africa\'s largest banking groups.',
     social: { linkedin: '#', twitter: '#' },
@@ -211,7 +212,7 @@ export const speakers: Speaker[] = [
   },
   {
     id: 's6', name: 'Dr. Daniel Mokonyama', title: 'Chief Digital Officer', company: 'Standard Bank Group',
-    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80',
+    photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&q=80',
     country: 'South Africa', region: 'johannesburg', featured: true,
     bio: 'Leading Africa\'s largest banking group through its most ambitious digital transformation.',
     social: { linkedin: '#', twitter: '#' },
@@ -290,7 +291,7 @@ export const testimonials: Testimonial[] = [
     id: 't1',
     quote: 'The Connected Banking Summit has become the most important gathering for banking leaders in Africa and the Middle East. The quality of discourse and networking is unmatched.',
     author: 'H.E. Tarek Amer', title: 'Former Governor', company: 'Central Bank of Egypt',
-    photo: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&q=80',
+    photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&q=80',
     companyLogo: '', region: 'egypt',
   },
   {
@@ -318,18 +319,18 @@ export const testimonials: Testimonial[] = [
 
 // ─── Gallery ──────────────────────────────
 export const galleryItems: GalleryItem[] = [
-  { id: 'g1', src: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80', alt: 'Conference Keynote Stage', category: 'conference', event: 'Egypt 2024', width: 4, height: 3 },
-  { id: 'g2', src: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&q=80', alt: 'Networking Session', category: 'networking', event: 'Kenya 2024', width: 3, height: 4 },
-  { id: 'g3', src: 'https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=800&q=80', alt: 'Luxury Venue', category: 'venue', event: 'Saudi Arabia 2024', width: 4, height: 3 },
-  { id: 'g4', src: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&q=80', alt: 'Panel Discussion', category: 'speakers', event: 'South Africa 2024', width: 4, height: 3 },
-  { id: 'g5', src: 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=800&q=80', alt: 'Awards Ceremony', category: 'awards', event: 'Egypt 2024', width: 3, height: 4 },
-  { id: 'g6', src: 'https://images.unsplash.com/photo-1560439514-4e9645039924?w=800&q=80', alt: 'Workshop Session', category: 'conference', event: 'Turkey 2024', width: 4, height: 3 },
-  { id: 'g7', src: 'https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=800&q=80', alt: 'Exhibition Hall', category: 'venue', event: 'Kenya 2024', width: 4, height: 3 },
-  { id: 'g8', src: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800&q=80', alt: 'Executive Roundtable', category: 'networking', event: 'Saudi Arabia 2024', width: 4, height: 3 },
-  { id: 'g9', src: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&q=80', alt: 'Keynote Speaker', category: 'speakers', event: 'Egypt 2024', width: 3, height: 4 },
-  { id: 'g10', src: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&q=80', alt: 'Team Collaboration', category: 'networking', event: 'South Africa 2024', width: 4, height: 3 },
-  { id: 'g11', src: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=80', alt: 'Event Entrance', category: 'venue', event: 'Ghana 2024', width: 4, height: 3 },
-  { id: 'g12', src: 'https://images.unsplash.com/photo-1587825140708-dfaf18c4b138?w=800&q=80', alt: 'Award Presentation', category: 'awards', event: 'Turkey 2024', width: 3, height: 4 },
+  { id: 'g1', src: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&q=80', alt: 'Conference Keynote Stage', category: 'conference', event: 'Egypt 2026', width: 4, height: 3 },
+  { id: 'g2', src: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=800&q=80', alt: 'Networking Session', category: 'networking', event: 'Kenya 2026', width: 3, height: 4 },
+  { id: 'g3', src: 'https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=800&q=80', alt: 'Luxury Venue', category: 'venue', event: 'Saudi Arabia 2026', width: 4, height: 3 },
+  { id: 'g4', src: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&q=80', alt: 'Panel Discussion', category: 'speakers', event: 'South Africa 2026', width: 4, height: 3 },
+  { id: 'g5', src: 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=800&q=80', alt: 'Awards Ceremony', category: 'awards', event: 'Egypt 2026', width: 3, height: 4 },
+  { id: 'g6', src: 'https://images.unsplash.com/photo-1560439514-4e9645039924?w=800&q=80', alt: 'Workshop Session', category: 'conference', event: 'Turkey 2026', width: 4, height: 3 },
+  { id: 'g7', src: 'https://images.unsplash.com/photo-1591115765373-5207764f72e7?w=800&q=80', alt: 'Exhibition Hall', category: 'venue', event: 'Kenya 2026', width: 4, height: 3 },
+  { id: 'g8', src: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800&q=80', alt: 'Executive Roundtable', category: 'networking', event: 'Saudi Arabia 2026', width: 4, height: 3 },
+  { id: 'g9', src: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&q=80', alt: 'Keynote Speaker', category: 'speakers', event: 'Egypt 2026', width: 3, height: 4 },
+  { id: 'g10', src: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&q=80', alt: 'Team Collaboration', category: 'networking', event: 'South Africa 2026', width: 4, height: 3 },
+  { id: 'g11', src: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=80', alt: 'Event Entrance', category: 'venue', event: 'Ghana 2026', width: 4, height: 3 },
+  { id: 'g12', src: 'https://images.unsplash.com/photo-1587825140708-dfaf18c4b138?w=800&q=80', alt: 'Award Presentation', category: 'awards', event: 'Turkey 2026', width: 3, height: 4 },
 ];
 
 // ─── Agenda (Template for regions) ────────

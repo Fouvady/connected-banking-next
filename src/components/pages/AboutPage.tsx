@@ -30,8 +30,8 @@ const timeline = [
   { year: '2021', title: 'First Event in Cairo', description: 'Launched the flagship summit in Cairo, Egypt, drawing 200+ delegates from 15 countries.' },
   { year: '2022', title: 'Expanded to 4 Regions', description: 'Grew to Kenya, South Africa, Saudi Arabia, and Turkey with hybrid formats.' },
   { year: '2023', title: '20+ Events', description: 'Reached 20+ events completed, 3,000+ delegates, and 100+ sponsors.' },
-  { year: '2024', title: '8 Regions, 50+ Events', description: 'Scaled to 8 regions across Africa and the Middle East with 50+ events delivered.' },
-  { year: '2025', title: 'Continuing Growth', description: '80+ countries represented, 5,000+ delegates, 200+ sponsors, and 300+ speakers.' },
+  { year: '2026', title: '8 Regions, 50+ Events', description: 'Scaled to 8 regions across Africa and the Middle East with 50+ events delivered.' },
+  { year: '2026', title: 'Continuing Growth', description: '80+ countries represented, 5,000+ delegates, 200+ sponsors, and 300+ speakers.' },
 ];
 
 const valueProps = [

@@ -14,7 +14,7 @@ import {
 
 // Summit-themed gallery images organized in 3 columns
 const IMAGES_COL_1 = [
-  'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=900&auto=format&fit=crop&q=60',
   'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&auto=format&fit=crop&q=60',
   'https://images.unsplash.com/photo-1560439514-4e9645039924?w=800&auto=format&fit=crop&q=60',
   'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&auto=format&fit=crop&q=60',
@@ -44,19 +44,37 @@ export default function Gallery() {
       {/* Header — blur-in staggered */}
       <ContainerStagger className="relative z-[9999] -mb-12 place-self-center px-6 pb-4 text-center">
         <ContainerAnimated>
-          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
-            Relive The Moments
-          </p>
+          <motion.div
+            initial={{ filter: 'blur(10px)' }}
+            whileInView={{ filter: 'blur(0px)' }}
+            transition={{ duration: 0.6 }}
+          >
+            <p className="section-label mb-4">
+              Relive The Moments
+            </p>
+          </motion.div>
         </ContainerAnimated>
         <ContainerAnimated>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
-            Gallery
-          </h2>
+          <motion.div
+            initial={{ filter: 'blur(10px)' }}
+            whileInView={{ filter: 'blur(0px)' }}
+            transition={{ duration: 0.6 }}
+          >
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text mb-6">
+              Gallery
+            </h2>
+          </motion.div>
         </ContainerAnimated>
         <ContainerAnimated>
-          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            Moments from our past events across the region
-          </p>
+          <motion.div
+            initial={{ filter: 'blur(10px)' }}
+            whileInView={{ filter: 'blur(0px)' }}
+            transition={{ duration: 0.6 }}
+          >
+            <p className="text-base md:text-[22px] text-[#C6D0E0] max-w-xl mx-auto">
+              Moments from our past events across the region
+            </p>
+          </motion.div>
         </ContainerAnimated>
       </ContainerStagger>
 
@@ -65,7 +83,7 @@ export default function Gallery() {
         className="pointer-events-none absolute z-10 h-[70vh] w-full"
         style={{
           background:
-            'linear-gradient(to right, rgba(6,182,212,0.15), rgba(37,99,235,0.15), rgba(6,182,212,0.15))',
+            'linear-gradient(to right, rgba(110,231,255,0.15), rgba(110,231,255,0.08), rgba(110,231,255,0.15))',
           filter: 'blur(84px)',
           mixBlendMode: 'screen',
         }}
@@ -132,8 +150,8 @@ export default function Gallery() {
 
       {/* View All CTA */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
         transition={{ duration: 0.8 }}
         className="relative z-20 text-center py-16"
       >

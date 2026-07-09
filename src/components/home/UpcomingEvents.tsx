@@ -21,18 +21,18 @@ export default function UpcomingEvents() {
       <div className="section-divider max-w-7xl mx-auto mb-32" />
       <div className="max-w-7xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isVisible ? { opacity: 1, y: 0 } : {}}
+          initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+          animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
+          <p className="section-label mb-4">
             Mark Your Calendar
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text mb-6">
             Upcoming Events
           </h2>
-          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
+          <p className="text-base md:text-[22px] text-[#C6D0E0] max-w-xl mx-auto">
             Premium banking summits across Africa and the Middle East
           </p>
         </motion.div>
@@ -41,8 +41,8 @@ export default function UpcomingEvents() {
           {events.map((event, i) => (
             <motion.div
               key={event.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={isVisible ? { opacity: 1, y: 0 } : {}}
+              initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+              animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
               transition={{ duration: 0.6, delay: i * 0.15 }}
               whileHover={{ y: -8 }}
               className="group glass glow-border rounded-2xl overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-blue-500/5"
@@ -65,14 +65,14 @@ export default function UpcomingEvents() {
               </div>
 
               <div className="p-6">
-                <div className="flex items-center gap-2 text-xs text-[#06B6D4]/80 mb-3">
+                <div className="flex items-center gap-2 text-xs text-[#6EE7FF]/80 mb-3">
                   <MapPin className="w-3.5 h-3.5" />
                   <span>{event.city}, {event.country}</span>
                 </div>
-                <h3 className="text-lg font-medium text-foreground mb-2 line-clamp-2">
+                <h3 className="text-lg font-semibold card-title mb-2 line-clamp-2">
                   {event.title}
                 </h3>
-                <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                <p className="card-description line-clamp-2 mb-4">
                   {event.theme}
                 </p>
                 <div className="mb-4">
@@ -82,7 +82,7 @@ export default function UpcomingEvents() {
                   </div>
                   <div className="w-full h-1 bg-foreground/5 rounded-full overflow-hidden">
                     <motion.div
-                      className="h-full bg-gradient-to-r from-[#06B6D4] to-[#00daff] rounded-full"
+                      className="h-full bg-gradient-to-r from-[#6EE7FF] to-[#8FDFFF] rounded-full"
                       initial={{ width: 0 }}
                       animate={isVisible ? { width: `${(event.registered / event.capacity) * 100}%` } : {}}
                       transition={{ duration: 1.5, delay: i * 0.15 + 0.5 }}
@@ -91,7 +91,7 @@ export default function UpcomingEvents() {
                 </div>
                 <button
                   onClick={() => navigate('register')}
-                  className="flex items-center gap-2 text-sm text-[#06B6D4] hover:text-[#00daff] transition-colors group/btn"
+                  className="flex items-center gap-2 text-sm text-[#6EE7FF] hover:text-[#8FDFFF] transition-colors group/btn"
                 >
                   Register Now
                   <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />

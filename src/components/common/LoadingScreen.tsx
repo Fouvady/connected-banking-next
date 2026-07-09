@@ -67,7 +67,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 50% 60% at 50% 50%, rgba(29,111,251,0.06) 0%, transparent 70%)',
+                'radial-gradient(ellipse 50% 60% at 50% 50%, rgba(110,231,255,0.06) 0%, transparent 70%)',
             }}
           />
 
@@ -88,7 +88,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
                 BANKING
               </span>
               <br />
-              <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#6EE7FF]/60 via-[#6EE7FF] to-[#6EE7FF]/60 bg-clip-text text-transparent">
                 SUMMIT
               </span>
             </h1>
@@ -118,7 +118,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
             transition={{ duration: 1, delay: 0.8 }}
             className="relative z-10 mt-16 text-[10px] uppercase tracking-[0.4em] text-white/15"
           >
-            2025 Season
+            2026 Season
           </motion.p>
         </motion.div>
       )}

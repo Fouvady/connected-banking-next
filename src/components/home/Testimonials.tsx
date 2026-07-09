@@ -28,28 +28,28 @@ export default function Testimonials() {
       <div className="section-divider max-w-7xl mx-auto mb-32" />
       <div className="max-w-4xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isVisible ? { opacity: 1, y: 0 } : {}}
+          initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+          animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
+          <p className="section-label mb-4">
             Testimonials
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text">
             What Leaders Say
           </h2>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isVisible ? { opacity: 1, y: 0 } : {}}
+          initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+          animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
           transition={{ duration: 0.8, delay: 0.3 }}
           className="relative"
         >
           <div className="testimonial-border">
             <div className="testimonial-border-inner p-8 md:p-12 min-h-[320px] flex flex-col justify-center">
-            <Quote className="w-10 h-10 text-blue-400/20 mb-6" />
+            <Quote className="w-10 h-10 text-[#6EE7FF]/20 mb-6" />
             <AnimatePresence mode="wait">
               <motion.div
                 key={t.id}
@@ -58,7 +58,7 @@ export default function Testimonials() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.5 }}
               >
-                <blockquote className="text-lg md:text-xl text-foreground/80 leading-relaxed mb-8 italic">
+                <blockquote className="text-lg md:text-xl leading-relaxed mb-8 italic card-description">
                   &ldquo;{t.quote}&rdquo;
                 </blockquote>
                 <div className="flex items-center gap-4">
@@ -66,7 +66,7 @@ export default function Testimonials() {
                     <Image src={t.photo} alt={t.author} fill className="object-cover" unoptimized />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-foreground">{t.author}</p>
+                    <p className="text-sm font-semibold card-title">{t.author}</p>
                     <p className="text-xs text-muted-foreground">{t.title}, {t.company}</p>
                   </div>
                 </div>
@@ -82,7 +82,7 @@ export default function Testimonials() {
                 key={i}
                 onClick={() => setCurrent(i)}
                 className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                  i === current ? 'bg-blue-400 w-6' : 'bg-foreground/20 hover:bg-foreground/40'
+                  i === current ? 'bg-[#6EE7FF] w-6' : 'bg-foreground/20 hover:bg-foreground/40'
                 }`}
               />
             ))}

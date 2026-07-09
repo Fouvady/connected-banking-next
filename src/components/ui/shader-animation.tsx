@@ -129,9 +129,9 @@ export function ShaderAnimation() {
     const uColor2 = gl.getUniformLocation(program, "uColor2");
     const uColor3 = gl.getUniformLocation(program, "uColor3");
     gl.uniform1f(uColorIntensity, colorIntensity);
-    // Same palette as Hero LineWaves: #003bff, #06B6D4, #e6e1eb
+    // Palette: #003bff, #6EE7FF, #e6e1eb
     gl.uniform3f(uColor1, 0.0, 0.231, 1.0);     // #003bff
-    gl.uniform3f(uColor2, 0.024, 0.714, 0.831);   // #06B6D4
+    gl.uniform3f(uColor2, 0.431, 0.906, 1.0);   // #6EE7FF
     gl.uniform3f(uColor3, 0.902, 0.882, 0.922);   // #e6e1eb
 
     let time = 1.0;

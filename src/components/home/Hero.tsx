@@ -27,28 +27,31 @@ export default function Hero() {
             colorCycleSpeed={1.0}
             brightness={0.2}
             color1="#003bff"
-            color2="#06B6D4"
+            color2="#6EE7FF"
             color3="#e6e1eb"
             enableMouseInteraction={true}
             mouseInfluence={2.0}
           />
         </div>
 
+        {/* Hero glow behind heading text */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] rounded-full bg-[#6EE7FF] opacity-[0.08] blur-[120px] pointer-events-none" />
+
         {/* Content overlay */}
         <div className="relative z-10 flex flex-col items-center px-5">
           <motion.p
-            initial={{ opacity: 0.5, y: 100 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0.5, y: 100, filter: 'blur(10px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{
               delay: 0.3,
               duration: 0.8,
               ease: 'easeInOut',
             }}
-            className="py-4 text-center text-4xl font-medium tracking-tight md:text-7xl bg-gradient-to-br from-slate-200 via-slate-100 to-slate-300 bg-clip-text text-transparent"
+            className="py-4 text-center text-5xl md:text-7xl lg:text-[84px] font-bold tracking-[-0.04em] leading-[0.95] hero-text-shadow bg-gradient-to-br from-slate-200 via-slate-100 to-slate-300 bg-clip-text text-transparent"
           >
             CONNECTED
             <br />
-            <span className="text-5xl md:text-7xl lg:text-8xl font-light">
+            <span className="font-light">
               BANKING
             </span>
             <br />
@@ -56,10 +59,10 @@ export default function Hero() {
           </motion.p>
 
           <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.8, delay: 0.8 }}
-            className="text-base md:text-lg max-w-xl mx-auto mt-6 font-light text-center text-slate-400"
+            className="text-lg md:text-[22px] max-w-xl mx-auto mt-6 font-light text-center text-[#C6D0E0]"
           >
             Africa &amp; Middle East&apos;s Premier Banking Event
           </motion.p>
@@ -93,10 +96,10 @@ export default function Hero() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              <p className="text-xs md:text-sm uppercase tracking-[0.3em] text-muted-foreground mb-5">
+              <p className="section-label mb-5">
                 Connecting Financial Leaders Across the Region
               </p>
-              <h2 className="text-3xl md:text-5xl lg:text-6xl font-extralight tracking-tight gradient-text leading-[0.9]">
+              <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text hero-text-shadow leading-[0.9]">
                 The Future of
                 <br />
                 Banking is Connected
@@ -116,15 +119,15 @@ export default function Hero() {
             {/* Overlay content */}
             <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-10">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-2 h-2 rounded-full bg-[#00daff] animate-pulse" />
-                <span className="text-xs uppercase tracking-widest text-[#06B6D4]/80">
+                <div className="w-2 h-2 rounded-full bg-[#6EE7FF] animate-pulse" />
+                <span className="text-xs uppercase tracking-widest text-[#6EE7FF]/80">
                   Live Across 8 Regions
                 </span>
               </div>
               <h3 className="text-lg md:text-2xl font-light text-white mb-1.5">
                 5,000+ Delegates · 300+ Speakers · 200+ Sponsors
               </h3>
-              <p className="text-xs md:text-sm text-white/50 max-w-lg">
+              <p className="text-xs md:text-base text-white/50 max-w-lg">
                 Join Africa &amp; the Middle East&apos;s most prestigious banking technology summit series.
               </p>
             </div>
@@ -134,13 +137,13 @@ export default function Hero() {
               {[
                 { value: '80+', label: 'Countries' },
                 { value: '50+', label: 'Events' },
-                { value: '2025', label: 'Season' },
+                { value: '2026', label: 'Season' },
               ].map((stat) => (
                 <div
                   key={stat.label}
                   className="glass rounded-lg px-2.5 py-1.5 text-right"
                 >
-                  <div className="text-base md:text-lg font-light text-foreground">{stat.value}</div>
+                  <div className="text-base md:text-lg font-semibold text-foreground">{stat.value}</div>
                   <div className="text-[9px] md:text-[10px] uppercase tracking-widest text-muted-foreground">{stat.label}</div>
                 </div>
               ))}
@@ -195,28 +198,28 @@ export default function Hero() {
         <ShaderAnimation />
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6">
           <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-xs md:text-sm uppercase tracking-[0.3em] text-white/50 mb-5"
           >
             Redefining Financial Services
           </motion.p>
           <motion.h2
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 40, filter: 'blur(10px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 1, delay: 0.4 }}
-            className="text-4xl md:text-6xl lg:text-7xl font-extralight tracking-tight text-white leading-[0.95] max-w-4xl"
+            className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-[-0.04em] leading-[0.95] text-white max-w-4xl"
           >
             Where Innovation
             <br />
-            <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#6EE7FF]/60 via-[#6EE7FF] to-[#6EE7FF]/60 bg-clip-text text-transparent">
               Meets Banking
             </span>
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.8, delay: 0.8 }}
             className="text-white/40 text-base md:text-lg max-w-xl mx-auto mt-6"
           >

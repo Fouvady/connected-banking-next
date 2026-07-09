@@ -3,11 +3,52 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ═══════════════════════════════════════════════════════════
+   DESIGN TOKENS
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --radius: 0.75rem;
+  --background: #fafafa;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --primary: #1a1a1a;
+  --primary-foreground: #ffffff;
+  --muted: #f0f0f0;
+  --muted-foreground: #666666;
+  --accent: #f0f0f0;
+  --accent-foreground: #1a1a1a;
+  --border: rgba(0, 0, 0, 0.08);
+  --input: rgba(0, 0, 0, 0.08);
+  --ring: rgba(0, 0, 0, 0.15);
+  --accent-cyan: #6EE7FF;
+  --accent-cyan-dim: rgba(110, 231, 255, 0.15);
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #F2F5F8;
+  --card: #0a0a0a;
+  --card-foreground: #F2F5F8;
+  --primary: #F2F5F8;
+  --primary-foreground: #000000;
+  --muted: #1a1a1a;
+  --muted-foreground: rgba(255, 255, 255, 0.72);
+  --accent: #111111;
+  --accent-foreground: #F2F5F8;
+  --border: rgba(255, 255, 255, 0.06);
+  --input: rgba(255, 255, 255, 0.08);
+  --ring: rgba(110, 231, 255, 0.3);
+  --accent-cyan: #6EE7FF;
+  --accent-cyan-dim: rgba(110, 231, 255, 0.12);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-sora);
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -23,39 +64,6 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-:root {
-  --radius: 0.75rem;
-  --background: #fafafa;
-  --foreground: #111111;
-  --card: #ffffff;
-  --card-foreground: #111111;
-  --primary: #111111;
-  --primary-foreground: #ffffff;
-  --muted: #f0f0f0;
-  --muted-foreground: #666666;
-  --accent: #f0f0f0;
-  --accent-foreground: #111111;
-  --border: rgba(0, 0, 0, 0.08);
-  --input: rgba(0, 0, 0, 0.08);
-  --ring: rgba(0, 0, 0, 0.15);
-}
-
-.dark {
-  --background: #000000;
-  --foreground: #f5f5f5;
-  --card: #0a0a0a;
-  --card-foreground: #f5f5f5;
-  --primary: #f5f5f5;
-  --primary-foreground: #000000;
-  --muted: #1a1a1a;
-  --muted-foreground: #888888;
-  --accent: #111111;
-  --accent-foreground: #f5f5f5;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.1);
-  --ring: rgba(255, 255, 255, 0.2);
-}
-
 /* ═══════════════════════════════════════════════════════════
    PERFORMANCE FOUNDATION
    ═══════════════════════════════════════════════════════════ */
@@ -69,17 +77,21 @@
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* Smooth scrolling handled by JS — avoid double-smooth conflict */
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  font-family: var(--font-inter, "Inter", system-ui, -apple-system, sans-serif);
   overflow-x: hidden;
-  /* No transition on body — prevents full-page repaint on theme change */
   text-rendering: optimizeLegibility;
   -webkit-text-rendering: optimizeLegibility;
+}
+
+/* ─── All headings use Sora ──────────── */
+h1, h2, h3, h4, h5, h6,
+.font-heading {
+  font-family: var(--font-sora, "Sora", system-ui, sans-serif);
 }
 
 /* ─── Custom Scrollbar ─────────────────── */
@@ -103,14 +115,14 @@ body {
   background: #555;
 }
 
-/* ─── Glass Card (performance-optimized) ── */
+/* ═══════════════════════════════════════════════════════════
+   GLASS CARDS
+   ═══════════════════════════════════════════════════════════ */
 .glass {
   background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(0, 0, 0, 0.06);
-  transform: translateZ(0);
-  will-change: transform;
   transition: background 0.3s, border-color 0.3s;
 }
 
@@ -119,8 +131,6 @@ body {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(0, 0, 0, 0.08);
-  transform: translateZ(0);
-  will-change: transform;
   transition: background 0.3s, border-color 0.3s;
 }
 
@@ -134,26 +144,130 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* ─── Gradient Text ────────────────────── */
+/* ═══════════════════════════════════════════════════════════
+   GRADIENT TEXT — Premium headline gradient
+   ═══════════════════════════════════════════════════════════ */
 .gradient-text {
-  background: linear-gradient(135deg, #111111 0%, rgba(17, 17, 17, 0.5) 100%);
+  background: linear-gradient(135deg, #1a1a1a 0%, rgba(26, 26, 26, 0.5) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .dark .gradient-text {
-  background: linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.6) 100%);
+  background: linear-gradient(
+    90deg,
+    #F2F5F8,
+    #DDF4FF,
+    #8FDFFF
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: headingGradient 15s ease infinite;
+}
+
+@keyframes headingGradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Accent-only gradient for suffixes, icons */
+.gradient-text-accent {
+  background: linear-gradient(135deg, #6EE7FF 0%, #8FDFFF 50%, #6EE7FF 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-.gradient-text-accent {
-  background: linear-gradient(135deg, #06B6D4 0%, #00daff 50%, #06B6D4 100%);
+.dark .gradient-text-accent {
+  background: linear-gradient(
+    90deg,
+    #6EE7FF,
+    #ffffff
+  );
+  background-size: 200% 100%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  animation: headingGradient 15s ease infinite;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HERO TEXT SHADOW — subtle cyan lift
+   ═══════════════════════════════════════════════════════════ */
+.hero-text-shadow {
+  text-shadow: 0 0 18px rgba(120, 210, 255, 0.18);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SECTION LABEL — "FEATURED EVENTS" style
+   ═══════════════════════════════════════════════════════════ */
+.section-label {
+  font-family: var(--font-sora, "Sora", system-ui, sans-serif);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STAT NUMBER — big gradient anchors
+   ═══════════════════════════════════════════════════════════ */
+.stat-number {
+  font-family: var(--font-sora, "Sora", system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 3.375rem;
+  line-height: 1;
+  background: linear-gradient(90deg, #6EE7FF, #F2F5F8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@media (min-width: 768px) {
+  .stat-number {
+    font-size: 3.75rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CARD TEXT HIERARCHY
+   ═══════════════════════════════════════════════════════════ */
+.card-title {
+  color: #1a1a1a;
+}
+
+.dark .card-title {
+  color: #F8FAFC;
+}
+
+.card-description {
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.dark .card-description {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PREMIUM REVEAL ANIMATION — blur + translate + fade
+   ═══════════════════════════════════════════════════════════ */
+@keyframes premiumReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
 }
 
 /* ─── Animated Gradient Background ─────── */
@@ -168,7 +282,6 @@ body {
   );
   background-size: 400% 400%;
   animation: gradientShift 15s ease infinite;
-  will-change: background-position;
 }
 
 .dark .animated-gradient {
@@ -188,27 +301,30 @@ body {
 
 /* ─── Glow Effects ─────────────────────── */
 .glow {
-  box-shadow: 0 0 40px rgba(59, 130, 246, 0.1), 0 0 80px rgba(59, 130, 246, 0.05);
+  box-shadow: 0 0 40px rgba(110, 231, 255, 0.08), 0 0 80px rgba(110, 231, 255, 0.04);
 }
 
 .glow-text {
-  text-shadow: 0 0 40px rgba(255, 255, 255, 0.1);
+  text-shadow: 0 0 40px rgba(110, 231, 255, 0.1);
 }
 
-/* ─── Luxury Button ────────────────────── */
+/* ═══════════════════════════════════════════════════════════
+   LUXURY BUTTONS — 600 weight, 0.02em tracking
+   ═══════════════════════════════════════════════════════════ */
 .btn-luxury {
   position: relative;
   background: rgba(0, 0, 0, 0.04);
   border: 1px solid rgba(0, 0, 0, 0.12);
-  color: #111;
+  color: #1a1a1a;
   padding: 0.75rem 2rem;
   border-radius: 9999px;
-  font-weight: 500;
-  letter-spacing: 0.025em;
+  font-family: var(--font-sora, "Sora", system-ui, sans-serif);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-size: 0.875rem;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   overflow: hidden;
-  will-change: transform, box-shadow;
 }
 
 .btn-luxury::before {
@@ -233,8 +349,8 @@ body {
 
 .dark .btn-luxury {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #F2F5F8;
 }
 
 .dark .btn-luxury::before {
@@ -243,29 +359,33 @@ body {
 
 .dark .btn-luxury:hover {
   background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  border-color: rgba(110, 231, 255, 0.3);
+  box-shadow: 0 10px 40px rgba(110, 231, 255, 0.08);
 }
 
 .btn-primary-luxury {
-  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #2563eb 100%);
-  border: 1px solid rgba(59, 130, 246, 0.5);
-  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.2);
+  background: linear-gradient(135deg, #0e4a5c 0%, #0a6e82 50%, #0e5a6e 100%);
+  border: 1px solid rgba(110, 231, 255, 0.3);
+  box-shadow: 0 4px 20px rgba(110, 231, 255, 0.15);
+  color: #F2F5F8;
 }
 
 .btn-primary-luxury:hover {
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #1d4ed8 100%);
-  box-shadow: 0 8px 40px rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, #0a3a4a 0%, #085a6e 50%, #0a4a5e 100%);
+  border-color: rgba(110, 231, 255, 0.5);
+  box-shadow: 0 8px 40px rgba(110, 231, 255, 0.2);
 }
 
-/* ─── Section Divider ──────────────────── */
+/* ═══════════════════════════════════════════════════════════
+   SECTION DIVIDER
+   ═══════════════════════════════════════════════════════════ */
 .section-divider {
   height: 1px;
   background: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.08) 50%, transparent 100%);
 }
 
 .dark .section-divider {
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
 }
 
 /* ─── Marquee ──────────────────────────── */
@@ -298,7 +418,6 @@ body {
 
 .animate-pulse-ring {
   animation: pulseRing 2s ease-out infinite;
-  will-change: transform, opacity;
 }
 
 /* ─── Masonry Grid ─────────────────────── */
@@ -341,20 +460,17 @@ body {
 
 /* ─── Selection ────────────────────────── */
 ::selection {
-  background: rgba(59, 130, 246, 0.2);
-  color: #111;
+  background: rgba(110, 231, 255, 0.2);
+  color: #1a1a1a;
 }
 
 .dark ::selection {
-  background: rgba(59, 130, 246, 0.3);
-  color: white;
+  background: rgba(110, 231, 255, 0.25);
+  color: #F2F5F8;
 }
 
 /* ═══════════════════════════════════════════════════════════
-   ANIMATED BORDERS (GPU-optimized)
-   Single animation on :root — all 78+ .glow-border elements
-   inherit the same --border-angle value each frame, so the
-   browser only performs ONE style recalculation instead of 78.
+   ANIMATED GLOW BORDERS — Accent #6EE7FF
    ═══════════════════════════════════════════════════════════ */
 @property --border-angle {
   inherits: true;
@@ -366,7 +482,6 @@ body {
   to { --border-angle: 360deg; }
 }
 
-/* Animate once on :root — inherited by all children */
 :root {
   animation: border 4s linear infinite;
   will-change: --border-angle;
@@ -378,15 +493,14 @@ body {
   border: 2px solid transparent;
   background-image: linear-gradient(black, black), conic-gradient(
     from var(--border-angle),
-    rgba(6, 182, 212, 0.25) 65%,
-    #06B6D4 78%,
-    #00daff 88%,
-    #06B6D4 94%,
-    rgba(6, 182, 212, 0.25)
+    rgba(110, 231, 255, 0.25) 65%,
+    #6EE7FF 78%,
+    #8FDFFF 88%,
+    #6EE7FF 94%,
+    rgba(110, 231, 255, 0.25)
   );
   background-origin: padding-box, border-box;
   background-clip: padding-box, border-box;
-  /* No per-element animation — inherits from :root */
   contain: layout style paint;
 }
 
@@ -396,7 +510,6 @@ body {
   border-radius: 1rem;
 }
 
-/* ─── Animated Glow Border (reusable, GPU-lifted) ── */
 .glow-border {
   position: relative;
   border: 2.5px solid transparent !important;
@@ -404,24 +517,21 @@ body {
     linear-gradient(var(--glow-bg, #0a0a0a), var(--glow-bg, #0a0a0a)),
     conic-gradient(
       from var(--border-angle),
-      rgba(6, 182, 212, 0.3) 40%,
-      rgba(6, 182, 212, 0.6) 65%,
-      #06B6D4 76%,
-      #00daff 85%,
-      #06B6D4 90%,
-      rgba(6, 182, 212, 0.6) 95%,
-      rgba(6, 182, 212, 0.3)
+      rgba(110, 231, 255, 0.3) 40%,
+      rgba(110, 231, 255, 0.6) 65%,
+      #6EE7FF 76%,
+      #8FDFFF 85%,
+      #6EE7FF 90%,
+      rgba(110, 231, 255, 0.6) 95%,
+      rgba(110, 231, 255, 0.3)
     ) !important;
   background-origin: padding-box, border-box !important;
   background-clip: padding-box, border-box !important;
-  /* No per-element animation — inherits from :root */
-  /* Contain paint to avoid cross-element repaints */
   contain: layout style paint;
-  /* Single composited layer for border animation */
   box-shadow:
-    0 0 12px rgba(6, 182, 212, 0.2),
-    0 0 30px rgba(6, 182, 212, 0.1),
-    inset 0 0 8px rgba(6, 182, 212, 0.05);
+    0 0 12px rgba(110, 231, 255, 0.15),
+    0 0 30px rgba(110, 231, 255, 0.08),
+    inset 0 0 8px rgba(110, 231, 255, 0.04);
 }
 
 .dark .glow-border {
@@ -429,13 +539,13 @@ body {
     linear-gradient(var(--glow-bg, #0a0a0a), var(--glow-bg, #0a0a0a)),
     conic-gradient(
       from var(--border-angle),
-      rgba(6, 182, 212, 0.3) 40%,
-      rgba(6, 182, 212, 0.6) 65%,
-      #06B6D4 76%,
-      #00daff 85%,
-      #06B6D4 90%,
-      rgba(6, 182, 212, 0.6) 95%,
-      rgba(6, 182, 212, 0.3)
+      rgba(110, 231, 255, 0.3) 40%,
+      rgba(110, 231, 255, 0.6) 65%,
+      #6EE7FF 76%,
+      #8FDFFF 85%,
+      #6EE7FF 90%,
+      rgba(110, 231, 255, 0.6) 95%,
+      rgba(110, 231, 255, 0.3)
     ) !important;
   background-origin: padding-box, border-box !important;
   background-clip: padding-box, border-box !important;
@@ -443,13 +553,13 @@ body {
 
 .glow-border:hover {
   box-shadow:
-    0 0 16px rgba(6, 182, 212, 0.3),
-    0 0 40px rgba(6, 182, 212, 0.12),
-    inset 0 0 10px rgba(6, 182, 212, 0.06);
+    0 0 16px rgba(110, 231, 255, 0.25),
+    0 0 40px rgba(110, 231, 255, 0.1),
+    inset 0 0 10px rgba(110, 231, 255, 0.05);
 }
 
 /* ═══════════════════════════════════════════════════════════
-   CONTENT VISIBILITY — Skip off-screen sections entirely
+   CONTENT VISIBILITY
    ═══════════════════════════════════════════════════════════ */
 section {
   content-visibility: auto;

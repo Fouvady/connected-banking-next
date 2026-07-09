@@ -17,17 +17,17 @@ function StatItem({ stat, index }: { stat: typeof stats[0]; index: number }) {
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true }}
       transition={{ duration: 0.6, delay: index * 0.1 }}
       className="text-center py-8"
     >
-      <div className="text-5xl md:text-6xl lg:text-7xl font-extralight text-foreground mb-3">
+      <div className="stat-number mb-4">
         {count}
         <span className="gradient-text-accent">{stat.suffix}</span>
       </div>
-      <p className="text-xs md:text-sm uppercase tracking-[0.25em] text-muted-foreground">
+      <p className="section-label">
         {stat.label}
       </p>
     </motion.div>
@@ -42,8 +42,8 @@ export default function Statistics() {
       {/* MagicRings background effect */}
       <div className="absolute inset-0 z-0">
         <MagicRings
-          color="#06B6D4"
-          colorTwo="#00daff"
+          color="#6EE7FF"
+          colorTwo="#8FDFFF"
           ringCount={6}
           speed={1.0}
           attenuation={10}
@@ -73,15 +73,15 @@ export default function Statistics() {
 
       <div className="relative z-10 max-w-5xl mx-auto pointer-events-none">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isVisible ? { opacity: 1, y: 0 } : {}}
+          initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
+          animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
+          <p className="section-label mb-4">
             Our Impact
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text">
             By The Numbers
           </h2>
         </motion.div>
