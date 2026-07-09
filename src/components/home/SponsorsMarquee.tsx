@@ -62,7 +62,7 @@ export default function SponsorsMarquee() {
   return (
     <section id="sponsors" className="relative py-32 px-4" ref={ref}>
       {/* Light Pillar background — shifted down, extended from bottom */}
-      <div className="pointer-events-none absolute left-0 right-0 bottom-0 z-0" style={{ top: '10%', height: '100%' }}>
+      <div className="pointer-events-none absolute left-0 right-0 bottom-0 z-0" style={{ top: '-10%', height: '120%' }}>
         <LightPillar
           topColor="#6EE7FF"
           bottomColor="#8FDFFF"
