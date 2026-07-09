@@ -16,9 +16,9 @@ function MarqueeRow({ tierSponsors, direction = 'normal', size = 'base' }: {
 }) {
   const doubled = [...tierSponsors, ...tierSponsors];
   const sizeClasses = {
-    lg: 'px-8 py-5 text-lg',
-    base: 'px-6 py-4 text-sm',
-    sm: 'px-5 py-3 text-xs',
+    lg: 'px-8 py-5 text-xl font-medium',
+    base: 'px-6 py-4 text-base',
+    sm: 'px-5 py-3 text-sm',
   };
 
   return (
@@ -34,7 +34,7 @@ function MarqueeRow({ tierSponsors, direction = 'normal', size = 'base' }: {
         {doubled.map((s, i) => (
           <div
             key={`${s.id}-${i}`}
-            className={`glass rounded-xl ${sizeClasses[size]} whitespace-nowrap text-foreground/70 hover:text-foreground transition-colors duration-300 select-none border border-white/[0.08] hover:border-[#6EE7FF]/30`}
+            className={`glass rounded-xl ${sizeClasses[size]} whitespace-nowrap text-foreground/90 hover:text-foreground transition-colors duration-300 select-none border border-white/[0.08] hover:border-[#6EE7FF]/30`}
           >
             {s.name}
           </div>
@@ -61,21 +61,21 @@ export default function SponsorsMarquee() {
 
   return (
     <section id="sponsors" className="relative py-32 px-4" ref={ref}>
-      {/* Light Pillar background */}
-      <div className="pointer-events-none absolute inset-0 z-0" style={{ height: '100%' }}>
+      {/* Light Pillar — contained to top area only */}
+      <div className="pointer-events-none absolute top-0 left-0 right-0 z-0 h-[40%] overflow-hidden">
         <LightPillar
           topColor="#6EE7FF"
           bottomColor="#8FDFFF"
-          intensity={1.1}
+          intensity={0.5}
           rotationSpeed={2}
-          glowAmount={0.005}
-          pillarWidth={5.3}
-          pillarHeight={0.6}
+          glowAmount={0.003}
+          pillarWidth={3.5}
+          pillarHeight={0.35}
           noiseIntensity={0}
           pillarRotation={90}
           interactive={false}
-          mixBlendMode="normal"
-          quality="medium"
+          mixBlendMode="screen"
+          quality="low"
         />
       </div>
 
@@ -103,7 +103,7 @@ export default function SponsorsMarquee() {
         >
           {tiers.map((tier, i) => (
             <div key={tier.label}>
-              <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground/60 mb-4 text-center">
+              <p className="text-sm uppercase tracking-[0.2em] text-[#6EE7FF]/80 mb-4 text-center font-medium">
                 {tier.label}
               </p>
               <MarqueeRow
