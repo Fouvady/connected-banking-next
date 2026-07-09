@@ -6,10 +6,38 @@
    Traveling pulse arcs, cloud layer, multi-layer atmosphere, bloom.
    ═══════════════════════════════════════════════════════════════════ */
 
-import { useRef, useMemo } from 'react';
-import { Canvas, useFrame, useLoader, useThree, type RootState } from '@react-three/fiber';
+import { useRef, useMemo, useState, useEffect } from 'react';
+import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber';
 import { Stars } from '@react-three/drei';
 import * as THREE from 'three';
+
+// ── Safe Texture Loader (never throws) ─────────────────────────
+// Creates a tiny 1×1 fallback texture in a single color.
+function makeFallbackTex(r: number, g: number, b: number): THREE.DataTexture {
+  const data = new Uint8Array([r, g, b, 255]);
+  const t = new THREE.DataTexture(data, 1, 1, THREE.RGBAFormat);
+  t.needsUpdate = true;
+  return t;
+}
+
+/** Like useLoader(TextureLoader, url) but returns a fallback instead of throwing. */
+function useSafeTexture(url: string, fbColor: [number, number, number] = [128, 128, 128]): THREE.Texture {
+  const [tex, setTex] = useState<THREE.Texture>(() => makeFallbackTex(...fbColor));
+
+  useEffect(() => {
+    let cancelled = false;
+    const loader = new THREE.TextureLoader();
+    loader.load(
+      url,
+      (t) => { if (!cancelled) setTex(t); },
+      undefined,
+      () => { /* silently keep fallback */ },
+    );
+    return () => { cancelled = true; };
+  }, [url]);
+
+  return tex;
+}
 
 // ── Types ──────────────────────────────────────────────────────
 
@@ -368,9 +396,9 @@ const arcFragmentShader = /* glsl */ `
 // ── Sub-Components ─────────────────────────────────────────────
 
 function EarthMesh() {
-  const dayMap = useLoader(THREE.TextureLoader, '/textures/earth-blue-marble.jpg');
-  const nightMap = useLoader(THREE.TextureLoader, '/textures/earth-night-nasa.png');
-  const bumpMap = useLoader(THREE.TextureLoader, '/textures/earth-topology.png');
+  const dayMap = useSafeTexture('/textures/earth-blue-marble.jpg', [30, 60, 120]);
+  const nightMap = useSafeTexture('/textures/earth-night-nasa.png', [0, 0, 0]);
+  const bumpMap = useSafeTexture('/textures/earth-topology.png', [128, 128, 128]);
 
   // Enable maximum texture quality — consistent from every angle
   const { gl } = useThree();
@@ -416,7 +444,7 @@ function EarthMesh() {
 }
 
 function CloudMesh() {
-  const cloudMap = useLoader(THREE.TextureLoader, '/textures/earth-clouds.png');
+  const cloudMap = useSafeTexture('/textures/earth-clouds.png', [255, 255, 255]);
   const { gl } = useThree();
   // eslint-disable-next-line react-hooks/immutability -- Three.js Texture.anisotropy is a mutable property
   cloudMap.anisotropy = gl.capabilities.getMaxAnisotropy();
@@ -507,7 +535,7 @@ const cityLightsFragShader = /* glsl */ `
 `;
 
 function CityLightsMesh() {
-  const nightMap = useLoader(THREE.TextureLoader, '/textures/earth-night-nasa.png');
+  const nightMap = useSafeTexture('/textures/earth-night-nasa.png', [0, 0, 0]);
   const { gl } = useThree();
   // eslint-disable-next-line react-hooks/immutability -- Three.js Texture.anisotropy is a mutable property
   nightMap.anisotropy = gl.capabilities.getMaxAnisotropy();

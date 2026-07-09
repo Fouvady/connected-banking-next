@@ -40,6 +40,7 @@ export interface Sponsor {
   id: string;
   name: string;
   logo: string;
+  domain: string;
   tier: 'gold' | 'silver' | 'bronze' | 'partner';
   website: string;
   description: string;

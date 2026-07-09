@@ -1,11 +1,25 @@
 'use client';
 
+import React, { Component, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { regions } from '@/lib/data';
 import { useNavigation } from '@/store/navigation';
 import { useScrollReveal } from '@/hooks/use-animations';
+
+// ── Error Boundary to isolate Globe crashes ──
+class GlobeErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() { return { hasError: true }; }
+  render() {
+    if (this.state.hasError) return null; // silently skip the globe
+    return this.props.children;
+  }
+}
 
 const PremiumGlobe = dynamic(
   () => import('@/components/ui/premium-globe'),
@@ -55,7 +69,9 @@ export default function GlobalPresence() {
           transition={{ duration: 1.4, delay: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
           className="relative z-10 w-full h-[700px] sm:h-[820px] md:h-[960px] lg:h-[1060px]"
         >
-          <PremiumGlobe className="absolute inset-0" autoRotateSpeed={1.0} />
+          <GlobeErrorBoundary>
+            <PremiumGlobe className="absolute inset-0" autoRotateSpeed={1.0} />
+          </GlobeErrorBoundary>
         </motion.div>
 
         {/* Clean buffer */}
