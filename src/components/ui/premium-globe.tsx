@@ -107,6 +107,36 @@ const earthFragmentShader = /* glsl */ `
     vec3 dayColor = texture2D(uDayMap, vUv).rgb;
     vec3 nightColor = texture2D(uNightMap, vUv).rgb;
 
+    // ── PREMIUM COLOR GRADING PASS ──
+    // Ice/snow preservation: high luminance + balanced channels → keep as-is
+    float lum = dot(dayColor, vec3(0.299, 0.587, 0.114));
+    float cMax = max(max(dayColor.r, dayColor.g), dayColor.b);
+    float cMin = min(min(dayColor.r, dayColor.g), dayColor.b);
+    float chanRange = cMax - cMin;
+    float chanNorm = chanRange / (cMax + 0.001);
+    float iceMask = smoothstep(0.65, 0.82, lum) * smoothstep(0.0, 0.12, chanNorm);
+
+    // Ocean detection: blue channel dominance over red and green
+    float oceanFactor = smoothstep(-0.02, 0.12, dayColor.b - max(dayColor.r * 1.2, dayColor.g * 1.1));
+
+    // OCEAN: Premium midnight navy — deepen, darken, enrich
+    vec3 oceanColor = dayColor * vec3(0.15, 0.22, 0.58) + vec3(0.003, 0.008, 0.035);
+
+    // LAND: Warm goldish-bronze palette — aggressive warm shift with texture preservation
+    // Detect vegetation by green dominance over red
+    float greenContent = smoothstep(0.0, 0.05, dayColor.g - dayColor.r * 0.85);
+    // Base warm shift: boost reds, suppress blues, keep greens moderate
+    vec3 landBase = dayColor * vec3(1.45, 1.05, 0.40);
+    // Desert: add extra gold/copper warmth
+    vec3 desertWarm = landBase + vec3(0.06, 0.03, 0.0);
+    // Vegetated: olive-gold — slightly less warm than desert
+    vec3 vegWarm = landBase * vec3(0.95, 0.92, 0.85);
+    vec3 landColor = mix(desertWarm, vegWarm, greenContent);
+
+    // Blend ocean/land, then restore ice to original
+    vec3 gradedColor = mix(landColor, oceanColor, oceanFactor);
+    dayColor = mix(gradedColor, dayColor, iceMask);
+
     // ── Sahara-only UV-region darkening (~30%) ──
     // Sahara: ~15°N–35°N, 20°W–40°E  →  u 0.44–0.61, v 0.31–0.42
     // Arabian: ~15°N–30°N, 35°E–60°E →  u 0.60–0.67, v 0.33–0.42
