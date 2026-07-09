@@ -1031,3 +1031,28 @@ Stage Summary:
 - ONLY change from original: camera-tracking sun direction (uSunDir uniform updated per frame to follow camera)
 - Everything else identical to previous session's globe
 - Rotation consistency issue resolved — both Americas and rotated sides maintain same rendering quality
+---
+Task ID: globe-biome-color-pass
+Agent: Main
+Task: Complete biome-aware color and lighting pass on 3D globe
+
+Work Log:
+- Read and analyzed current premium-globe.tsx shader code (earth, city lights, cloud, atmosphere)
+- Designed biome-aware land color grading system with 4 detection zones:
+  - Arid/desert: high luminance + red≥green → warm gold-amber (#C9A15C to #B8860B)
+  - Dark vegetation (tropical): low luminance + green dominant → deep olive-green (#4F5D2A to #6B7B3A)
+  - Light vegetation (temperate): moderate luminance + green → muted olive-gold (#7A8450 to #8C8058)
+  - Tundra/boreal: tight vegIntensity threshold (starts at 0.03) excludes barely-green pixels → stays on warm muted base
+- Added greenExcess safety clamp: green channel capped at 1.15× red, excess shifted to red
+- Adjusted ocean color to match #0A1A3C to #14213D deep navy range
+- Adjusted city light color multiplier to R:G:B ≈ 1.0:0.856:0.533 matching #FFDA8A to #FFE9B0
+- City lights: multi-zone visibility (night full, terminator 65%, day side subtle 5.5%)
+- Cloud softness: wider smoothstep (0.04→0.80 vs old 0.15→0.60) + lower opacity (0.28 vs 0.45)
+- Reduced Sahara mask from 30% to 12%, NA mask from 15% to 8% (biome grading handles it now)
+- Verified all locked elements unchanged: R=2.3, ROT_SPEED, camera position/fov, toneMappingExposure, atmosphere shader, CLOUD_R, ATMO_RIM
+
+Stage Summary:
+- Land colors now vary by biome with smooth transitions — no flat neon-green washes
+- VLM verification confirmed: no neon green on any landmass, varied natural tones, soft clouds, deep navy ocean
+- City lights visible as warm yellow-white dots, most prominent at terminator, subtle on day side
+- All locked elements (rotation, pins, size, camera, atmosphere) untouched

@@ -119,36 +119,82 @@ const earthFragmentShader = /* glsl */ `
     // Ocean detection: blue channel dominance over red and green
     float oceanFactor = smoothstep(-0.02, 0.12, dayColor.b - max(dayColor.r * 1.2, dayColor.g * 1.1));
 
-    // OCEAN: Premium midnight navy — deepen, darken, enrich
-    vec3 oceanColor = dayColor * vec3(0.15, 0.22, 0.58) + vec3(0.003, 0.008, 0.035);
+    // OCEAN: Deep rich navy #0A1A3C to #14213D
+    vec3 oceanColor = dayColor * vec3(0.20, 0.30, 0.64) + vec3(0.003, 0.006, 0.030);
 
-    // LAND: Warm goldish-bronze palette — aggressive warm shift with texture preservation
-    // Detect vegetation by green dominance over red
-    float greenContent = smoothstep(0.0, 0.05, dayColor.g - dayColor.r * 0.85);
-    // Base warm shift: boost reds, suppress blues, keep greens moderate
-    vec3 landBase = dayColor * vec3(1.45, 1.05, 0.40);
-    // Desert: add extra gold/copper warmth
-    vec3 desertWarm = landBase + vec3(0.06, 0.03, 0.0);
-    // Vegetated: olive-gold — slightly less warm than desert
-    vec3 vegWarm = landBase * vec3(0.95, 0.92, 0.85);
-    vec3 landColor = mix(desertWarm, vegWarm, greenContent);
+    // ═══ LAND COLOR: BIOME-AWARE GRADING ═══
+    // Color varies by real-world biome — never flat, never neon.
+    // When unsure, defaults to muted/desaturated.
+
+    // ── Biome detection (soft weights, overlapping transitions) ──
+
+    // Arid/desert: high luminance, warm hue (red ≥ green)
+    // Covers Sahara, Arabia, Australia, US Southwest, Central Asian steppe
+    float aridW = smoothstep(0.28, 0.52, lum)
+              * smoothstep(-0.06, 0.04, dayColor.r - dayColor.g);
+
+    // Vegetation intensity — TIGHT threshold to exclude tundra/boreal
+    // Only pixels with clear green dominance qualify as "vegetated"
+    float vegIntensity = smoothstep(0.03, 0.14, dayColor.g - dayColor.r);
+
+    // Dark vegetation (tropical/rainforest): low luminance + green dominant
+    // Amazon, Congo Basin, Southeast Asia — target deep olive-green #4F5D2A
+    float darkVeg = smoothstep(0.22, 0.06, lum) * vegIntensity;
+
+    // Light vegetation (temperate): moderate luminance + green
+    // Eastern US, Europe, E. China — target muted olive-gold #7A8450
+    float lightVeg = smoothstep(0.10, 0.28, lum) * vegIntensity * (1.0 - darkVeg);
+
+    // Tundra/boreal: moderate lum, NOT strongly green → gets warm muted base
+    // Northern Canada, Siberia, Scandinavia — EXPLICITLY not neon/lime green
+    // (These pixels fail vegIntensity threshold, so they skip vegetation grades)
+
+    // ── Color targets per biome (all MUTED, never oversaturated) ──
+
+    // Universal land base: subtle warm shift for all non-ice land
+    vec3 landBase = dayColor * vec3(1.10, 1.02, 0.55);
+    landBase += vec3(0.012, 0.004, -0.004);
+
+    // Desert grade: warm gold-amber #C9A15C to #B8860B
+    vec3 desertGrade = landBase * vec3(1.12, 1.00, 0.75);
+    desertGrade += vec3(0.03, 0.012, -0.008);
+
+    // Tropical grade: deep olive-green #4F5D2A to #6B7B3A (dark, warm)
+    vec3 tropicalGrade = landBase * vec3(0.78, 1.00, 0.48);
+    tropicalGrade = mix(tropicalGrade, vec3(0.24, 0.30, 0.13), 0.18);
+
+    // Temperate grade: muted olive-gold #7A8450 to #8C8058
+    vec3 temperateGrade = landBase * vec3(1.00, 1.02, 0.55);
+    temperateGrade = mix(temperateGrade, vec3(0.36, 0.38, 0.20), 0.12);
+
+    // ── Compose: blend biome grades with smooth transitions ──
+    vec3 landColor = mix(landBase, desertGrade, aridW);
+    landColor = mix(landColor, tropicalGrade, darkVeg);
+    landColor = mix(landColor, temperateGrade, lightVeg);
+
+    // Muted clamp — prevent any channel from exceeding natural range
+    landColor = min(landColor, vec3(0.82, 0.78, 0.50));
+
+    // Safety: prevent green from ever appearing neon/bright relative to red
+    float greenExcess = max(0.0, landColor.g - landColor.r * 1.15);
+    landColor.g -= greenExcess * 0.55;
+    landColor.r += greenExcess * 0.12;
 
     // Blend ocean/land, then restore ice to original
     vec3 gradedColor = mix(landColor, oceanColor, oceanFactor);
     dayColor = mix(gradedColor, dayColor, iceMask);
 
-    // ── Sahara-only UV-region darkening (~30%) ──
-    // Sahara: ~15°N–35°N, 20°W–40°E  →  u 0.44–0.61, v 0.31–0.42
-    // Arabian: ~15°N–30°N, 35°E–60°E →  u 0.60–0.67, v 0.33–0.42
+    // ── Subtle regional balance tweaks (complement biome grading) ──
+    // Sahara/Arabia: slight warmth reduction to prevent over-saturation
     float saharaU = smoothstep(0.42, 0.48, vUv.x) * (1.0 - smoothstep(0.62, 0.68, vUv.x));
     float saharaV = smoothstep(0.29, 0.34, vUv.y) * (1.0 - smoothstep(0.40, 0.46, vUv.y));
     float saharaMask = saharaU * saharaV;
-    dayColor *= 1.0 - saharaMask * 0.30;
+    dayColor *= 1.0 - saharaMask * 0.12;
 
-    // ── North America ~15% sunlight reduction (UV-region mask) ──
+    // North America: subtle dimming for tonal balance
     float naU = smoothstep(0.02, 0.08, vUv.x) * (1.0 - smoothstep(0.34, 0.40, vUv.x));
     float naV = smoothstep(0.08, 0.14, vUv.y) * (1.0 - smoothstep(0.40, 0.46, vUv.y));
-    dayColor *= 1.0 - (naU * naV) * 0.15;
+    dayColor *= 1.0 - (naU * naV) * 0.08;
 
     // ── Diffuse lighting with gentle rolloff ──
     float wrapDiffuse = max((NdotL + 0.2) / 1.2, 0.0);
@@ -210,7 +256,8 @@ const cloudFragmentShader = /* glsl */ `
     float light = smoothstep(-0.1, 0.4, NdotL);
 
     float cloudAlpha = texture2D(uCloudMap, vUv).r;
-    cloudAlpha = smoothstep(0.15, 0.6, cloudAlpha);
+    // Softer, wider threshold for diffused hazy quality
+    cloudAlpha = smoothstep(0.04, 0.80, cloudAlpha);
 
     // Clouds are lit by the sun on the day side, dark on night side
     float brightness = 0.04 + 0.96 * light;
@@ -223,7 +270,7 @@ const cloudFragmentShader = /* glsl */ `
     // Very subtle cool tint on deep night side
     cloudColor += vec3(0.006, 0.010, 0.020) * (1.0 - light);
 
-    gl_FragColor = vec4(cloudColor, cloudAlpha * 0.45);
+    gl_FragColor = vec4(cloudColor, cloudAlpha * 0.28);
   }
 `;
 
@@ -435,19 +482,27 @@ const cityLightsFragShader = /* glsl */ `
     vec3 L = normalize(uSunDir);
     float NdotL = dot(N, L);
 
-    // Only show on the dark side
-    float nightFactor = 1.0 - smoothstep(-0.2, 0.15, NdotL);
-
     vec3 nightColor = texture2D(uNightMap, vUv).rgb;
 
-    // Boost warm city lights — higher definition for financial centers
-    vec3 boosted = nightColor * vec3(5.5, 4.2, 2.0);
-
-    // Tighter threshold for cleaner definition (less noise, sharper cities)
+    // City light detection — warm yellow-white clustered dots
     float luminance = dot(nightColor, vec3(0.299, 0.587, 0.114));
-    float mask = smoothstep(0.04, 0.14, luminance);
+    float cityMask = smoothstep(0.025, 0.14, luminance);
 
-    gl_FragColor = vec4(boosted * mask * nightFactor, mask * nightFactor * 0.9);
+    // Warm yellow-white glow: #FFDA8A to #FFE9B0
+    // R:G:B ratio ≈ 1.0 : 0.856 : 0.533
+    vec3 cityGlow = nightColor * vec3(4.5, 3.85, 2.4);
+
+    // Multi-zone visibility:
+    // 1. Night side: full strength
+    float nightVis = 1.0 - smoothstep(-0.3, 0.05, NdotL);
+    // 2. Terminator zone: strong warm glow
+    float termVis = exp(-pow(NdotL / 0.20, 2.0)) * 0.65;
+    // 3. Day side: very subtle overlay visible across landmasses
+    float dayVis = smoothstep(0.05, 0.45, NdotL) * 0.055;
+
+    float visibility = clamp(nightVis + termVis + dayVis, 0.0, 1.0);
+
+    gl_FragColor = vec4(cityGlow * cityMask * visibility, cityMask * visibility * 0.85);
   }
 `;
 
