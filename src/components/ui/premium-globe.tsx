@@ -29,19 +29,17 @@ const ATMO_RIM = R * 1.015; // Thin atmosphere rim
 const CYAN = '#6EE7FF';
 const WARM = '#FFD28A';
 
-// Initial light direction — overridden each frame by camera-tracking logic
-// This ensures the visible hemisphere is ALWAYS the day side during rotation
-const LIGHT_DIR = new THREE.Vector3(0, 0.2, 1).normalize();
-
-// Camera-tracking sun: compute once per frame, shared by all shaders
-// Offset angle (0.35 rad ≈ 20°) places the terminator at the far edge of
-// the visible hemisphere, keeping ~87% of the visible area in full daylight
-// while showing a thin twilight/city-lights band for visual depth.
-const _yAxis = new THREE.Vector3(0, 1, 0);
-const _sunOffset = 0.35;
+// Light from behind-left so camera sees the twilight terminator + city lights on near side
+const LIGHT_DIR = new THREE.Vector3(-1.5, 0.5, -0.5).normalize();
 
 // Rotation: one full revolution in ~55 seconds at speed 1
 const ROT_SPEED = (2 * Math.PI) / 55;
+
+// Camera-tracking sun: keeps visible hemisphere consistently lit during 360° rotation.
+// The sun direction follows the camera with a slight offset so ~87% of the visible
+// area remains in daylight, preserving a thin terminator with city lights for depth.
+const _yAxis = new THREE.Vector3(0, 1, 0);
+const _sunOffset = 0.35;
 
 // ── Helpers ────────────────────────────────────────────────────
 
@@ -87,6 +85,7 @@ const earthVertexShader = /* glsl */ `
 const earthFragmentShader = /* glsl */ `
   uniform sampler2D uDayMap;
   uniform sampler2D uNightMap;
+  uniform sampler2D uBumpMap;
   uniform vec3 uSunDir;
   uniform float uTime;
 
@@ -101,41 +100,54 @@ const earthFragmentShader = /* glsl */ `
 
     float NdotL = dot(N, L);
 
-    // ── PBR Diffuse: Oren-Nayar inspired wrap lighting ──
-    // Wide wrap angle ensures even illumination across the visible hemisphere
-    float wrapDiffuse = max((NdotL + 0.15) / 1.15, 0.0);
-    // Soft rolloff preserves texture color fidelity
-    float litDiffuse = wrapDiffuse / (wrapDiffuse + 0.03);
+    // ── Realistic curved terminator with gradual twilight zone ──
+    float dayFactor = smoothstep(-0.12, 0.22, NdotL);
 
-    // Sample the 8K satellite texture — no procedural modifications
+    // Sample textures
     vec3 dayColor = texture2D(uDayMap, vUv).rgb;
-    vec3 litDay = dayColor * (0.10 + 0.90 * litDiffuse);
-
-    // ── PBR Specular: GGX-like tight ocean sun glint ──
-    vec3 H = normalize(L + V);
-    float NdotH = max(dot(N, H), 0.0);
-    // Only oceans are specular — detect ocean by low green/blue channel variance
-    float oceanMask = 1.0 - smoothstep(0.06, 0.14, abs(dayColor.g - dayColor.b) / (dayColor.b + 0.001));
-    float spec = pow(NdotH, 200.0) * 0.15 * oceanMask;
-
-    // ── Day/Night terminator (camera-tracking keeps ~87% of visible area lit) ──
-    float dayFactor = smoothstep(-0.08, 0.18, NdotL);
-
-    // Night side: subtle terrain-visible ambient
     vec3 nightColor = texture2D(uNightMap, vUv).rgb;
-    vec3 nightAmbient = dayColor * vec3(0.025, 0.035, 0.060);
-    vec3 cityGlow = nightColor * vec3(2.5, 1.9, 1.0);
+
+    // ── Sahara-only UV-region darkening (~30%) ──
+    // Sahara: ~15°N–35°N, 20°W–40°E  →  u 0.44–0.61, v 0.31–0.42
+    // Arabian: ~15°N–30°N, 35°E–60°E →  u 0.60–0.67, v 0.33–0.42
+    float saharaU = smoothstep(0.42, 0.48, vUv.x) * (1.0 - smoothstep(0.62, 0.68, vUv.x));
+    float saharaV = smoothstep(0.29, 0.34, vUv.y) * (1.0 - smoothstep(0.40, 0.46, vUv.y));
+    float saharaMask = saharaU * saharaV;
+    dayColor *= 1.0 - saharaMask * 0.30;
+
+    // ── North America ~15% sunlight reduction (UV-region mask) ──
+    float naU = smoothstep(0.02, 0.08, vUv.x) * (1.0 - smoothstep(0.34, 0.40, vUv.x));
+    float naV = smoothstep(0.08, 0.14, vUv.y) * (1.0 - smoothstep(0.40, 0.46, vUv.y));
+    dayColor *= 1.0 - (naU * naV) * 0.15;
+
+    // ── Diffuse lighting with gentle rolloff ──
+    float wrapDiffuse = max((NdotL + 0.2) / 1.2, 0.0);
+    // Minimal rolloff — preserves full dynamic range across all continents
+    float litDiffuse = wrapDiffuse / (wrapDiffuse + 0.04);
+    vec3 litDay = dayColor * (0.08 + 0.92 * litDiffuse);
+
+    // Subtle specular — tight ocean glint (not metallic)
+    vec3 H = normalize(L + V);
+    float spec = pow(max(dot(N, H), 0.0), 150.0) * 0.10 * dayFactor;
+
+    // ── Night side: dark blue ambient showing terrain detail ──
+    vec3 nightAmbient = dayColor * vec3(0.015, 0.020, 0.038);
+
+    // City lights from night texture — warm golden glow
+    vec3 cityGlow = nightColor * vec3(2.2, 1.7, 0.95);
     vec3 nightResult = nightAmbient + cityGlow;
 
-    // Blend day and night using the smooth terminator
+    // Blend day and night
     vec3 color = mix(nightResult, litDay, dayFactor);
 
-    // ── Subtle atmospheric scattering at the terminator ──
-    float scatterGlow = exp(-pow(NdotL / 0.22, 2.0)) * 0.12;
-    color += vec3(0.45, 0.18, 0.04) * scatterGlow;
+    // ── Realistic atmospheric scattering at the terminator ──
+    float scatterGlow = exp(-pow(NdotL / 0.25, 2.0));
+    float terrainBright = dot(dayColor, vec3(0.299, 0.587, 0.114));
+    scatterGlow *= 0.25 + terrainBright * 0.45;
+    color += vec3(0.40, 0.14, 0.03) * scatterGlow * 0.35;
 
-    // Add ocean specular highlight
-    color += vec3(1.0, 0.98, 0.95) * spec;
+    // Add specular highlight
+    color += vec3(spec);
 
     gl_FragColor = vec4(color, 1.0);
   }
@@ -165,22 +177,23 @@ const cloudFragmentShader = /* glsl */ `
     vec3 N = normalize(vNormalW);
     vec3 L = normalize(uSunDir);
     float NdotL = dot(N, L);
-    float light = smoothstep(-0.08, 0.20, NdotL);
+    float light = smoothstep(-0.1, 0.4, NdotL);
 
-    // Use alpha channel from the 8K RGBA cloud texture
-    float cloudAlpha = texture2D(uCloudMap, vUv).a;
-    // Tighten threshold for crisp, realistic cloud edges
-    cloudAlpha = smoothstep(0.08, 0.35, cloudAlpha);
+    float cloudAlpha = texture2D(uCloudMap, vUv).r;
+    cloudAlpha = smoothstep(0.15, 0.6, cloudAlpha);
 
-    // Day-lit white clouds, dark on night side
-    float brightness = 0.08 + 0.92 * light;
+    // Clouds are lit by the sun on the day side, dark on night side
+    float brightness = 0.04 + 0.96 * light;
     vec3 cloudColor = vec3(brightness);
 
-    // Warm terminator scattering (sunset/sunrise tint on cloud edges)
-    float cloudScatter = exp(-pow(NdotL / 0.20, 2.0)) * 0.3;
+    // Warm terminator scattering on clouds (sunset/sunrise tint)
+    float cloudScatter = exp(-pow(NdotL / 0.22, 2.0)) * 0.4;
     cloudColor += vec3(0.35, 0.12, 0.02) * cloudScatter;
 
-    gl_FragColor = vec4(cloudColor, cloudAlpha * 0.55);
+    // Very subtle cool tint on deep night side
+    cloudColor += vec3(0.006, 0.010, 0.020) * (1.0 - light);
+
+    gl_FragColor = vec4(cloudColor, cloudAlpha * 0.45);
   }
 `;
 
@@ -280,11 +293,13 @@ const arcFragmentShader = /* glsl */ `
 function EarthMesh() {
   const dayMap = useLoader(THREE.TextureLoader, '/textures/earth-blue-marble.jpg');
   const nightMap = useLoader(THREE.TextureLoader, '/textures/earth-night-nasa.png');
+  const bumpMap = useLoader(THREE.TextureLoader, '/textures/earth-topology.png');
 
   // Enable maximum texture quality — consistent from every angle
   const { gl } = useThree();
   const maxAniso = gl.capabilities.getMaxAnisotropy();
-  [dayMap, nightMap].forEach(t => {
+  const textures = [dayMap, nightMap, bumpMap];
+  textures.forEach(t => {
     t.anisotropy = maxAniso;
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.magFilter = THREE.LinearFilter;
@@ -296,14 +311,15 @@ function EarthMesh() {
   const uniforms = useMemo(() => ({
     uDayMap:   { value: dayMap },
     uNightMap: { value: nightMap },
+    uBumpMap:  { value: bumpMap },
     uSunDir:   { value: LIGHT_DIR.clone() },
     uTime:     { value: 0 },
-  }), [dayMap, nightMap]);
+  }), [dayMap, nightMap, bumpMap]);
 
   useFrame(({ clock, camera }) => {
     if (matRef.current) {
       matRef.current.uniforms.uTime.value = clock.getElapsedTime();
-      // Sun tracks camera — visible side is always lit
+      // Camera-tracking sun: visible hemisphere stays consistently lit during rotation
       const sunDir = camera.position.clone().normalize().applyAxisAngle(_yAxis, _sunOffset);
       matRef.current.uniforms.uSunDir.value.copy(sunDir);
     }
@@ -327,10 +343,6 @@ function CloudMesh() {
   const { gl } = useThree();
   // eslint-disable-next-line react-hooks/immutability -- Three.js Texture.anisotropy is a mutable property
   cloudMap.anisotropy = gl.capabilities.getMaxAnisotropy();
-  // eslint-disable-next-line react-hooks/immutability -- Three.js Texture properties are mutable
-  cloudMap.minFilter = THREE.LinearMipmapLinearFilter;
-  // eslint-disable-next-line react-hooks/immutability -- Three.js Texture properties are mutable
-  cloudMap.magFilter = THREE.LinearFilter;
 
   const matRef = useRef<THREE.ShaderMaterial>(null);
 
@@ -347,6 +359,7 @@ function CloudMesh() {
       meshRef.current.rotation.y = clock.getElapsedTime() * 0.003;
     }
     if (matRef.current) {
+      // Camera-tracking sun: consistent cloud lighting during rotation
       const sunDir = camera.position.clone().normalize().applyAxisAngle(_yAxis, _sunOffset);
       matRef.current.uniforms.uSunDir.value.copy(sunDir);
     }
@@ -354,7 +367,7 @@ function CloudMesh() {
 
   return (
     <mesh ref={meshRef}>
-      <sphereGeometry args={[CLOUD_R, 192, 192]} />
+      <sphereGeometry args={[CLOUD_R, 96, 96]} />
       <shaderMaterial
         ref={matRef}
         vertexShader={cloudVertexShader}
@@ -423,6 +436,7 @@ function CityLightsMesh() {
 
   useFrame(({ camera }) => {
     if (matRef.current) {
+      // Camera-tracking sun: consistent city light visibility during rotation
       const sunDir = camera.position.clone().normalize().applyAxisAngle(_yAxis, _sunOffset);
       matRef.current.uniforms.uSunDir.value.copy(sunDir);
     }
@@ -455,6 +469,7 @@ function AtmosphereMesh() {
   useFrame(({ clock, camera }) => {
     if (matRef.current) {
       matRef.current.uniforms.uTime.value = clock.getElapsedTime();
+      // Camera-tracking sun: consistent atmosphere during rotation
       const sunDir = camera.position.clone().normalize().applyAxisAngle(_yAxis, _sunOffset);
       matRef.current.uniforms.uSunDir.value.copy(sunDir);
     }
@@ -677,7 +692,7 @@ function NetworkLayer() {
     [11, 21, 0.25, 0],  // Shanghai → Hong Kong
     [13, 2,   0.6,  1],  // Frankfurt → Dubai        ★ pulse
     [14, 16, 0.2,  0],  // Johannesburg → Cape Town
-    [14, 7,   0.4,  0],  // Johannesburg → Lagos
+    [14, 7,  0.4,  0],  // Johannesburg → Lagos
     [19, 6,  0.55, 1],  // Mexico City → São Paulo  ★ pulse
     // ── Additional premium connections ──
     [29, 13, 0.15, 0],  // Amsterdam → Frankfurt
@@ -768,10 +783,10 @@ function Scene({ autoRotateSpeed }: { autoRotateSpeed: number }) {
 
   return (
     <>
-      {/* Scene lights — custom shaders use camera-tracking uSunDir instead */}
+      {/* Lighting — matches shader LIGHT_DIR (-1.5, 0.5, -0.5) */}
       <directionalLight
-        position={[5, 1, 8]}
-        intensity={1.5}
+        position={[-7.5, 2.5, -2.5]}
+        intensity={2.2}
         color="#F7FBFF"
       />
       <ambientLight intensity={0.04} color="#223344" />
