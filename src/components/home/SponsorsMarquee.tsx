@@ -9,43 +9,111 @@ const LightPillar = dynamic(() => import('@/components/ui/LightPillar'), {
   ssr: false,
 });
 
-function MarqueeRow({ tierSponsors, direction = 'normal', size = 'base' }: {
-  tierSponsors: typeof sponsors;
-  direction?: 'normal' | 'reverse';
-  size?: 'lg' | 'base' | 'sm';
-}) {
-  const doubled = [...tierSponsors, ...tierSponsors];
-  const sizeClasses = {
-    lg: 'px-8 py-5 text-xl font-medium',
-    base: 'px-6 py-4 text-base',
-    sm: 'px-5 py-3 text-sm',
-  };
+// ── Premium easing ─────────────────────────────────────────
+const EASE = [0.22, 1, 0.36, 1] as const;
 
+// ── Sponsor Logo Card ──────────────────────────────────────
+function SponsorCard({ name, index }: { name: string; index: number }) {
   return (
-    <div className="overflow-hidden mb-6 [contain:layout_style]">
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: 0.9,
+        delay: index * 0.08,
+        ease: EASE,
+      }}
+      className="shrink-0 select-none"
+    >
       <div
-        className="flex gap-4 w-max [backface-visibility:hidden]"
-        style={{
-          animation: `marquee ${tierSponsors.length * 4}s linear infinite`,
-          animationDirection: direction,
-          willChange: 'transform',
-        }}
+        className="
+          group relative flex items-center justify-center
+          px-8 py-5 min-w-[200px]
+          rounded-[18px]
+          bg-[#0A1118]/80
+          border border-white/[0.08]
+          backdrop-blur-[18px]
+          transition-all duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)]
+          hover:border-[rgba(34,211,238,0.45)]
+          hover:shadow-[0_8px_32px_rgba(34,211,238,0.18)]
+          hover:-translate-y-1
+          cursor-default
+        "
       >
-        {doubled.map((s, i) => (
-          <div
-            key={`${s.id}-${i}`}
-            className={`glass rounded-xl ${sizeClasses[size]} whitespace-nowrap text-foreground/90 hover:text-foreground transition-colors duration-300 select-none border border-white/[0.08] hover:border-[#6EE7FF]/30`}
-          >
-            {s.name}
-          </div>
-        ))}
+        {/* Inner subtle gradient on hover */}
+        <div className="absolute inset-0 rounded-[18px] bg-gradient-to-br from-white/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-[600ms]" />
+        <span
+          className="
+            relative z-10 text-[15px] font-semibold tracking-[-0.01em]
+            text-white/75 whitespace-nowrap
+            transition-all duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)]
+            group-hover:text-white group-hover:scale-[1.03]
+            [text-rendering:optimizeLegibility]
+          "
+          style={{ fontFamily: 'var(--font-inter, "Inter", system-ui, sans-serif)' }}
+        >
+          {name}
+        </span>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
+// ── Tier Row with marquee ──────────────────────────────────
+function TierRow({ label, items, direction, rowIndex }: {
+  label: string;
+  items: typeof sponsors;
+  direction: 'normal' | 'reverse';
+  rowIndex: number;
+}) {
+  const doubled = [...items, ...items];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: 0.9,
+        delay: 0.3 + rowIndex * 0.12,
+        ease: EASE,
+      }}
+    >
+      {/* Tier label */}
+      <p
+        className="
+          text-center mb-7
+          text-[11px] font-semibold uppercase
+          tracking-[0.28em]
+          text-[#7DD3FC]
+          [text-rendering:optimizeLegibility]
+        "
+        style={{ fontFamily: 'var(--font-inter, "Inter", system-ui, sans-serif)' }}
+      >
+        {label}
+      </p>
+
+      {/* Marquee track */}
+      <div className="overflow-hidden mb-14 [contain:layout_style]">
+        <div
+          className="flex gap-4 w-max [backface-visibility:hidden]"
+          style={{
+            animation: `marquee ${items.length * 5}s linear infinite`,
+            animationDirection: direction,
+            willChange: 'transform',
+          }}
+        >
+          {doubled.map((s, i) => (
+            <SponsorCard key={`${s.id}-${i}`} name={s.name} index={i} />
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+// ── Main Section ───────────────────────────────────────────
 export default function SponsorsMarquee() {
-  const { ref, isVisible } = useScrollReveal(0.1);
+  const { ref, isVisible } = useScrollReveal(0.05);
 
   const gold = sponsors.filter((s) => s.tier === 'gold');
   const silver = sponsors.filter((s) => s.tier === 'silver');
@@ -53,67 +121,102 @@ export default function SponsorsMarquee() {
   const partners = sponsors.filter((s) => s.tier === 'partner');
 
   const tiers = [
-    { label: 'Gold Sponsors', items: gold, size: 'lg' as const },
-    { label: 'Silver Sponsors', items: silver, size: 'base' as const },
-    { label: 'Bronze Sponsors', items: bronze, size: 'sm' as const },
-    { label: 'Partners', items: partners, size: 'sm' as const },
+    { label: 'Gold Sponsors', items: gold, direction: 'normal' as const },
+    { label: 'Silver Sponsors', items: silver, direction: 'reverse' as const },
+    { label: 'Bronze Sponsors', items: bronze, direction: 'normal' as const },
+    { label: 'Partners', items: partners, direction: 'reverse' as const },
   ];
 
   return (
-    <section id="sponsors" className="relative py-32 px-4" ref={ref}>
-      {/* Light Pillar background — shifted down, extended from bottom */}
-      <div className="pointer-events-none absolute left-0 right-0 bottom-0 z-0" style={{ top: '-10%', height: '160%' }}>
+    <section
+      id="sponsors"
+      className="relative py-44 px-4 overflow-hidden"
+      style={{ background: '#040608' }}
+      ref={ref}
+    >
+      {/* ── Ambient cyan aurora — subtle, elegant ── */}
+      <div
+        className="pointer-events-none absolute left-0 right-0 bottom-0 z-0"
+        style={{
+          top: '-10%',
+          height: '160%',
+          opacity: 0.18,
+          filter: 'blur(40px) saturate(0.6)',
+        }}
+      >
         <LightPillar
-          topColor="#6EE7FF"
-          bottomColor="#8FDFFF"
-          intensity={1.1}
-          rotationSpeed={2}
-          glowAmount={0.005}
+          topColor="#22D3EE"
+          bottomColor="#67E8F9"
+          intensity={0.44}
+          rotationSpeed={0.5}
+          glowAmount={0.003}
           pillarWidth={5.3}
           pillarHeight={0.6}
           noiseIntensity={0}
           pillarRotation={90}
           interactive={false}
-          mixBlendMode="normal"
-          quality="medium"
+          mixBlendMode="screen"
+          quality="low"
         />
       </div>
 
-      <div className="section-divider max-w-7xl mx-auto mb-32 relative z-10" />
-      <div className="max-w-7xl mx-auto relative z-10">
+      {/* Content */}
+      <div className="relative z-10 max-w-5xl mx-auto">
+        {/* ── Section divider ── */}
         <motion.div
-          initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
-          animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-20"
+          initial={{ opacity: 0, scaleX: 0 }}
+          animate={isVisible ? { opacity: 1, scaleX: 1 } : {}}
+          transition={{ duration: 1.2, ease: EASE }}
+          className="mx-auto mb-36 h-px w-24 bg-gradient-to-r from-transparent via-[#22D3EE]/40 to-transparent"
+        />
+
+        {/* ── Heading block ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.9, ease: EASE }}
+          className="text-center mb-28"
         >
-          <p className="section-label mb-4">
+          {/* Small label */}
+          <p
+            className="
+              mb-5
+              text-[11px] font-semibold uppercase
+              tracking-[0.28em]
+              text-[#7DD3FC]
+              [text-rendering:optimizeLegibility]
+            "
+            style={{ fontFamily: 'var(--font-inter, "Inter", system-ui, sans-serif)' }}
+          >
             Trusted By The Best
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text mb-6">
+
+          {/* Main heading */}
+          <h2
+            className="
+              text-[2.75rem] sm:text-6xl md:text-7xl
+              font-extrabold
+              tracking-[-0.03em]
+              leading-[1.0]
+              text-[#F8FAFC]
+              [text-rendering:optimizeLegibility]
+            "
+            style={{ fontFamily: 'var(--font-sora, "Sora", system-ui, sans-serif)' }}
+          >
             Our Sponsors & Partners
           </h2>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, filter: 'blur(10px)' }}
-          animate={isVisible ? { opacity: 1, filter: 'blur(0px)' } : {}}
-          transition={{ duration: 1, delay: 0.3 }}
-          className="space-y-8"
-        >
-          {tiers.map((tier, i) => (
-            <div key={tier.label}>
-              <p className="text-sm uppercase tracking-[0.2em] text-[#6EE7FF]/80 mb-4 text-center font-medium">
-                {tier.label}
-              </p>
-              <MarqueeRow
-                tierSponsors={tier.items}
-                direction={i % 2 === 0 ? 'normal' : 'reverse'}
-                size={tier.size}
-              />
-            </div>
-          ))}
-        </motion.div>
+        {/* ── Tier rows ── */}
+        {tiers.map((tier, i) => (
+          <TierRow
+            key={tier.label}
+            label={tier.label}
+            items={tier.items}
+            direction={tier.direction}
+            rowIndex={i}
+          />
+        ))}
       </div>
     </section>
   );
