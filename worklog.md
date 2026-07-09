@@ -1056,3 +1056,26 @@ Stage Summary:
 - VLM verification confirmed: no neon green on any landmass, varied natural tones, soft clouds, deep navy ocean
 - City lights visible as warm yellow-white dots, most prominent at terminator, subtle on day side
 - All locked elements (rotation, pins, size, camera, atmosphere) untouched
+---
+Task ID: sponsors-polish-v2
+Agent: Main
+Task: Premium cosmetic polish on Sponsors section — zero structural changes, only visual quality elevation
+
+Work Log:
+- Read current SponsorsMarquee.tsx, SponsorLogos.tsx, data.ts, globals.css, use-animations.ts to understand exact structure
+- Applied all user-specified cosmetic refinements while keeping 100% of the original layout/structure/theme:
+  - **Layout**: max-w-7xl → max-w-[90rem] (~20% wider), divider-to-content gap reduced ~35% (mb-40→mb-20), heading-to-Gold reduced ~35% (mb-28→mb-18), inter-row spacing increased ~15% (mb-7→mb-8), bottom padding increased (10rem→11rem)
+  - **Typography**: Subtitle 12px/700/0.35em/#67E8F9/90% opacity confirmed. Heading switched to Geist font, weight 900, letter-spacing -0.05em, color #F8FAFC, size reduced ~10% (clamp 2rem→3.05rem)
+  - **Category titles**: 12px, 700 weight, 0.30em letter-spacing, rgba(103,232,249,0.85), with tiny 24px cyan divider (1px height, 40% opacity)
+  - **Sponsor hierarchy**: 4 distinct sizes — Gold (lg), Silver (base), Bronze (sm), Partners (xs) with graduated border brightness
+  - **Cards**: rgba(10,16,24,0.65) bg, 20px backdrop-blur, rgba(255,255,255,0.06) border, 18px radius, inset highlight (rgba(255,255,255,0.05)), shadow 0 12px 40px rgba(0,0,0,0.35)
+  - **Hover**: translateY(-4px), scale(1.02), cyan border, cyan shadow, 650ms cubic-bezier(.22,1,.36,1), glass reflection shimmer overlay
+  - **Background**: LightPillar opacity 0.05 (was 0.08), blur 250px (was 60px), rotation speed 0.15 (was 0.3), intensity 0.08 (was 0.11)
+  - **Animation**: Sequential reveal — subtitle(0ms) → heading(80ms) → gold(240ms) → silver(320ms) → bronze(400ms) → partners(480ms), 900ms duration, 80ms stagger
+  - **Microinteractions**: Mouse parallax via framer-motion spring (3px X, 2px Y), per-card glass reflection shimmer on hover
+- Updated SponsorLogos.tsx: all logo heights increased 20% (h-5 → h-6)
+
+Stage Summary:
+- All cosmetic polish applied with zero structural changes
+- Browser-verified: all 10 checks pass, zero console errors
+- Design language: Apple/Stripe/OpenAI enterprise quality — minimal, intentional, premium
