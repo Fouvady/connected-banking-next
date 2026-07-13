@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 interface SponsorLogoProps {
   name: string;
@@ -14,7 +14,6 @@ const LOGO_SOURCES = [
   (d: string) => `https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${d}&size=128`,
 ];
 
-// 5-second timeout — if no logo loads by then, stop trying
 const TIMEOUT_MS = 5000;
 
 export function SponsorLogo({ name, domain, height = 28 }: SponsorLogoProps) {
@@ -23,50 +22,34 @@ export function SponsorLogo({ name, domain, height = 28 }: SponsorLogoProps) {
 
   useEffect(() => {
     timedOut.current = false;
-    let currentIndex = 0;
+    let idx = 0;
     let img: HTMLImageElement | null = null;
     let timer: ReturnType<typeof setTimeout>;
 
     function tryNext() {
-      if (timedOut.current || currentIndex >= LOGO_SOURCES.length) return;
-
+      if (timedOut.current || idx >= LOGO_SOURCES.length) return;
       img = new Image();
       img.onload = () => {
-        if (!timedOut.current) {
-          setLogoUrl(LOGO_SOURCES[currentIndex](domain));
-        }
+        if (!timedOut.current) setLogoUrl(LOGO_SOURCES[idx](domain));
       };
       img.onerror = () => {
-        currentIndex++;
+        idx++;
         tryNext();
       };
-      img.src = LOGO_SOURCES[currentIndex](domain);
+      img.src = LOGO_SOURCES[idx](domain);
     }
 
     tryNext();
-
-    timer = setTimeout(() => {
-      timedOut.current = true;
-    }, TIMEOUT_MS);
-
+    timer = setTimeout(() => { timedOut.current = true; }, TIMEOUT_MS);
     return () => {
       timedOut.current = true;
       clearTimeout(timer);
-      if (img) img.onload = null;
+      if (img) { img.onload = null; img.onerror = null; }
     };
   }, [domain]);
 
-  // Always show company name. Logo overlays on top if it loads.
   return (
-    <div
-      style={{
-        position: 'relative',
-        height,
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-      }}
-    >
+    <div style={{ position: 'relative', height, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
       {logoUrl && (
         <img
           src={logoUrl}
@@ -75,7 +58,7 @@ export function SponsorLogo({ name, domain, height = 28 }: SponsorLogoProps) {
           style={{
             height,
             width: 'auto',
-            maxWidth: '100px',
+            maxWidth: 100,
             objectFit: 'contain',
             filter: 'brightness(0) invert(1) opacity(0.9)',
           }}
@@ -83,7 +66,7 @@ export function SponsorLogo({ name, domain, height = 28 }: SponsorLogoProps) {
       )}
       <span
         style={{
-          fontSize: '12px',
+          fontSize: 12,
           fontWeight: 600,
           color: 'rgba(255,255,255,0.8)',
           whiteSpace: 'nowrap',

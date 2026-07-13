@@ -34,3 +34,20 @@ Stage Summary:
 - File: src/components/home/SponsorLogos.tsx — Complete rewrite: name always visible, logo overlay if loads
 - File: src/components/pages/SponsorsPage.tsx — Added SponsorLogo to card headers
 - Sponsor cards now always show company names even when external logos can't load
+
+---
+Task ID: 3
+Agent: Main
+Task: Fix dev server stability and sponsor name visibility
+
+Work Log:
+- Dev server kept dying after ~30s — diagnosed as shell SIGHUP killing child processes
+- Fixed with `setsid` + `disown` to create orphaned session-leader process
+- Server now stable for 150+ seconds
+- Verified HTML contains all sponsor names (Visa, JPMorgan, HSBC, Citibank, Goldman Sachs, Mastercard)
+- SponsorLogos.tsx always renders company name, loads logos in background with 5s timeout
+
+Stage Summary:
+- Dev server stability fix: setsid + disown
+- All 160+ company names render in HTML
+- Logos attempt to load from clearbit/brandfetch/google, fall back gracefully
