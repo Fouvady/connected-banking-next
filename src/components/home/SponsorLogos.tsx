@@ -105,7 +105,6 @@ export function SponsorLogo({ name, domain, tier = 'partner', compact = false, s
       </div>
 
       {/* Real logo — starts hidden, fades in on load */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={imgRef}
         src={logoUrl}

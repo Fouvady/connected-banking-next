@@ -171,11 +171,15 @@ export default function HomePage() {
   }, [currentPage]);
 
   return (
-    <div>
+    <div style={{ background: '#000000', minHeight: '100vh' }}>
       {showLoader && <LoadingScreen onComplete={handleLoadComplete} />}
-      <Navbar />
-      <PageContent />
-      <Footer />
+      {!showLoader && (
+        <>
+          <Navbar />
+          <PageContent />
+          <Footer />
+        </>
+      )}
     </div>
   );
 }

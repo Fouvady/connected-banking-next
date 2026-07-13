@@ -309,71 +309,186 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ═══════════════════════════════════════════════════════════
-   LUXURY BUTTONS — 600 weight, 0.02em tracking
+   PREMIUM LIQUID PRISM BUTTONS
    ═══════════════════════════════════════════════════════════ */
+@property --prism {
+  inherits: true;
+  initial-value: 0deg;
+  syntax: '<angle>';
+}
+
+@keyframes prism-spin {
+  to { --prism: 360deg; }
+}
+
 .btn-luxury {
   position: relative;
-  background: rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  color: #1a1a1a;
   padding: 0.75rem 2rem;
   border-radius: 9999px;
   font-family: var(--font-sora, "Sora", system-ui, sans-serif);
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   font-size: 0.875rem;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   overflow: hidden;
+  isolation: isolate;
+  /* Prismatic animated border via background-clip trick */
+  border: 2px solid transparent;
+  background-image:
+    linear-gradient(rgba(8, 10, 18, 0.92), rgba(8, 10, 18, 0.92)),
+    conic-gradient(
+      from var(--prism),
+      rgba(110, 231, 255, 0.45),
+      rgba(139, 92, 246, 0.50),
+      rgba(236, 72, 153, 0.45),
+      rgba(251, 191, 36, 0.40),
+      rgba(110, 231, 255, 0.45)
+    );
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  color: #E2E8F0;
+  animation: prism-spin 4s linear infinite;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow:
+    0 0 8px rgba(110, 231, 255, 0.06),
+    0 2px 12px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
+/* Inner glass shimmer layer */
 .btn-luxury::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 100%);
-  opacity: 0;
-  transition: opacity 0.3s;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    transparent 40%,
+    transparent 60%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  z-index: -1;
+  transition: opacity 0.4s;
+}
+
+/* Liquid sweep shimmer on hover */
+.btn-luxury::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.06),
+    transparent
+  );
+  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
 }
 
 .btn-luxury:hover {
-  background: rgba(0, 0, 0, 0.08);
-  border-color: rgba(0, 0, 0, 0.2);
-  transform: translateY(-1px);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow:
+    0 0 20px rgba(110, 231, 255, 0.15),
+    0 0 60px rgba(139, 92, 246, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
 .btn-luxury:hover::before {
   opacity: 1;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    transparent 35%,
+    transparent 65%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
 }
 
-.dark .btn-luxury {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #F2F5F8;
+.btn-luxury:hover::after {
+  left: 150%;
 }
 
-.dark .btn-luxury::before {
-  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 100%);
+.btn-luxury:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow:
+    0 0 12px rgba(110, 231, 255, 0.1),
+    0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-.dark .btn-luxury:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(110, 231, 255, 0.3);
-  box-shadow: 0 10px 40px rgba(110, 231, 255, 0.08);
-}
-
+/* ── Primary variant: luminous interior ── */
 .btn-primary-luxury {
-  background: linear-gradient(135deg, #0e4a5c 0%, #0a6e82 50%, #0e5a6e 100%);
-  border: 1px solid rgba(110, 231, 255, 0.3);
-  box-shadow: 0 4px 20px rgba(110, 231, 255, 0.15);
-  color: #F2F5F8;
+  background-image:
+    linear-gradient(135deg,
+      rgba(8, 60, 80, 0.95) 0%,
+      rgba(10, 90, 110, 0.90) 50%,
+      rgba(12, 70, 90, 0.95) 100%
+    ),
+    conic-gradient(
+      from var(--prism),
+      rgba(110, 231, 255, 0.65),
+      rgba(139, 92, 246, 0.60),
+      rgba(236, 72, 153, 0.55),
+      rgba(251, 191, 36, 0.50),
+      rgba(52, 211, 153, 0.55),
+      rgba(110, 231, 255, 0.65)
+    );
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  border: 2px solid transparent;
+  color: #F0F9FF;
+  box-shadow:
+    0 0 12px rgba(110, 231, 255, 0.12),
+    0 0 30px rgba(110, 231, 255, 0.06),
+    0 4px 20px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 0 20px rgba(110, 231, 255, 0.15);
+}
+
+.btn-primary-luxury::before {
+  background: linear-gradient(
+    135deg,
+    rgba(110, 231, 255, 0.1) 0%,
+    transparent 40%,
+    transparent 60%,
+    rgba(139, 92, 246, 0.06) 100%
+  );
 }
 
 .btn-primary-luxury:hover {
-  background: linear-gradient(135deg, #0a3a4a 0%, #085a6e 50%, #0a4a5e 100%);
-  border-color: rgba(110, 231, 255, 0.5);
-  box-shadow: 0 8px 40px rgba(110, 231, 255, 0.2);
+  box-shadow:
+    0 0 24px rgba(110, 231, 255, 0.25),
+    0 0 80px rgba(139, 92, 246, 0.10),
+    0 0 40px rgba(236, 72, 153, 0.06),
+    0 12px 40px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 0 30px rgba(110, 231, 255, 0.25);
+}
+
+/* ── Light mode fallback ── */
+@media (prefers-color-scheme: light) {
+  .btn-luxury:not(.dark *) {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.92)),
+      conic-gradient(
+        from var(--prism),
+        rgba(14, 116, 144, 0.45),
+        rgba(109, 40, 217, 0.40),
+        rgba(219, 39, 119, 0.35),
+        rgba(217, 119, 6, 0.35),
+        rgba(14, 116, 144, 0.45)
+      );
+    color: #0F172A;
+    box-shadow:
+      0 0 8px rgba(14, 116, 144, 0.08),
+      0 2px 12px rgba(0, 0, 0, 0.06);
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
