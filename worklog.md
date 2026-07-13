@@ -17,3 +17,20 @@ Stage Summary:
 - File: src/components/home/GlobalPresence.tsx - Added GlobeErrorBoundary wrapper
 - File: src/components/home/SponsorLogos.tsx - Fixed lint error, improved logo fallback chain
 - Dev server compiles successfully, page renders without crashes
+
+---
+Task ID: 2
+Agent: Main
+Task: Fix sponsor cards showing empty — logos never load, text never shows
+
+Work Log:
+- Diagnosed: External logo CDNs (clearbit, brandfetch, etc.) unreachable from preview sandbox
+- Old approach: <img> tags with onError fallback — but when URLs hang (not fail), onError never fires, leaving cards empty
+- Rewrote SponsorLogos.tsx: Always shows company name text, tries loading logo in background via `new Image()` preloader with 5-second timeout
+- Updated SponsorsPage.tsx to use SponsorLogo component in card headers
+- Verified: lint clean, server compiles fast (30ms incremental), HTTP 200
+
+Stage Summary:
+- File: src/components/home/SponsorLogos.tsx — Complete rewrite: name always visible, logo overlay if loads
+- File: src/components/pages/SponsorsPage.tsx — Added SponsorLogo to card headers
+- Sponsor cards now always show company names even when external logos can't load

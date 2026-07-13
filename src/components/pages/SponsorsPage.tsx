@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { ExternalLink, Crown, Award, Star, Handshake } from 'lucide-react';
 import { sponsors } from '@/lib/data';
+import { SponsorLogo } from '@/components/home/SponsorLogos';
 import type { Sponsor } from '@/types';
 
 const tierConfig: Record<string, { label: string; icon: typeof Crown; accentColor: string; cols: string; cardClass: string }> = {
@@ -47,8 +48,8 @@ function SponsorCard({ sponsor, config }: { sponsor: Sponsor; config: typeof tie
       className={`glass rounded-2xl p-6 group border ${config.cardClass} hover:glow transition-shadow duration-500`}
     >
       <div className="flex items-start justify-between mb-4">
-        <div className="w-12 h-12 rounded-xl glass-strong flex items-center justify-center">
-          <Icon className={`w-6 h-6 ${config.accentColor}`} />
+        <div className="w-12 h-12 rounded-xl glass-strong flex items-center justify-center overflow-hidden">
+          <SponsorLogo name={sponsor.name} domain={sponsor.domain} height={32} />
         </div>
         <span className={`text-xs font-medium uppercase tracking-wider ${config.accentColor} opacity-60`}>
           {sponsor.tier}
@@ -58,7 +59,7 @@ function SponsorCard({ sponsor, config }: { sponsor: Sponsor; config: typeof tie
         {sponsor.name}
       </h3>
       <p className="text-muted-foreground/70 text-sm mb-5 leading-relaxed">{sponsor.description}</p>
-      {sponsor.website && (
+      {sponsor.website && sponsor.website !== '#' && (
         <a
           href={sponsor.website}
           target="_blank"
