@@ -51,3 +51,28 @@ Stage Summary:
 - Dev server stability fix: setsid + disown
 - All 160+ company names render in HTML
 - Logos attempt to load from clearbit/brandfetch/google, fall back gracefully
+
+---
+Task ID: 4
+Agent: Main
+Task: Fix empty sponsor marquee cards — names not visible on page
+
+Work Log:
+- Analyzed user screenshot: 4 tier rows (Gold/Silver/Bronze/Partners) with section titles visible but card content completely empty
+- Root cause: SponsorLogos.tsx had `opacity: logoUrl ? 0 : 1` on the name text span — when external CDNs timed out, text was 12px and barely visible
+- Complete rewrite of SponsorLogos.tsx:
+  - Always renders company name at 14px font-weight 600 in bright white (#F1F5F9)
+  - Shows colored initials avatar (tier-colored) as a visual icon next to each name
+  - Logo loading still happens in background but NEVER hides the name
+  - Added `compact` mode for SponsorsPage card headers (just avatar, no name)
+  - Added `tier` prop for tier-based accent colors (gold/silver/bronze/partner)
+- Updated SponsorsMarquee.tsx: passes `tier` prop to SponsorLogo
+- Updated SponsorsPage.tsx: uses `compact` mode for card header avatars
+- Verified with browser: all company names clearly readable (Visa, Mastercard, SWIFT, JPMorgan Chase, HSBC, Citibank, Goldman Sachs, etc.)
+- Zero console errors, lint clean
+
+Stage Summary:
+- File: src/components/home/SponsorLogos.tsx — Full rewrite: names always visible at 14px, colored initials avatars, compact mode
+- File: src/components/home/SponsorsMarquee.tsx — Passes tier prop
+- File: src/components/pages/SponsorsPage.tsx — Uses compact mode for card headers
+- All 160+ company names now visibly render in marquee rows

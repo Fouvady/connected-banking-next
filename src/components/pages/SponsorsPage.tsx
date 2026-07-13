@@ -49,7 +49,7 @@ function SponsorCard({ sponsor, config }: { sponsor: Sponsor; config: typeof tie
     >
       <div className="flex items-start justify-between mb-4">
         <div className="w-12 h-12 rounded-xl glass-strong flex items-center justify-center overflow-hidden">
-          <SponsorLogo name={sponsor.name} domain={sponsor.domain} height={32} />
+          <SponsorLogo name={sponsor.name} domain={sponsor.domain} tier={sponsor.tier} compact size={40} />
         </div>
         <span className={`text-xs font-medium uppercase tracking-wider ${config.accentColor} opacity-60`}>
           {sponsor.tier}

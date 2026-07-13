@@ -10,10 +10,12 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 // ── Marquee Row ──
 function MarqueeRow({
   items,
+  tier,
   direction = 'normal',
   speed = 30,
 }: {
   items: typeof sponsors;
+  tier: string;
   direction?: 'normal' | 'reverse';
   speed?: number;
 }) {
@@ -23,7 +25,7 @@ function MarqueeRow({
   return (
     <div className="overflow-hidden [contain:layout_style]">
       <div
-        className="flex gap-4 w-max [backface-visibility:hidden]"
+        className="flex gap-3 w-max [backface-visibility:hidden]"
         style={{
           animation: `marquee ${speed}s linear infinite`,
           animationDirection: direction,
@@ -33,29 +35,29 @@ function MarqueeRow({
         {tripled.map((s, i) => (
           <div
             key={`${s.id}-${i}`}
-            className="group shrink-0 flex items-center justify-center rounded-[18px] px-8 py-4 whitespace-nowrap select-none relative"
+            className="group shrink-0 flex items-center rounded-xl px-5 py-3 whitespace-nowrap select-none relative"
             style={{
-              background: 'rgba(255,255,255,0.03)',
-              border: '1px solid rgba(255,255,255,0.06)',
-              boxShadow: '0 8px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04)',
-              transition: 'all 650ms cubic-bezier(0.22,1,0.36,1)',
+              background: 'rgba(255,255,255,0.04)',
+              border: '1px solid rgba(255,255,255,0.07)',
+              boxShadow: '0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04)',
+              transition: 'all 500ms cubic-bezier(0.22,1,0.36,1)',
             }}
             onMouseEnter={(e) => {
               const el = e.currentTarget;
               el.style.borderColor = 'rgba(34,211,238,0.3)';
-              el.style.boxShadow = '0 0 20px rgba(34,211,238,0.1), 0 8px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06)';
-              el.style.transform = 'translateY(-3px) scale(1.02)';
+              el.style.boxShadow = '0 0 20px rgba(34,211,238,0.08), 0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06)';
+              el.style.transform = 'translateY(-2px) scale(1.02)';
+              el.style.background = 'rgba(255,255,255,0.07)';
             }}
             onMouseLeave={(e) => {
               const el = e.currentTarget;
-              el.style.borderColor = 'rgba(255,255,255,0.06)';
-              el.style.boxShadow = '0 8px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04)';
+              el.style.borderColor = 'rgba(255,255,255,0.07)';
+              el.style.boxShadow = '0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04)';
               el.style.transform = '';
+              el.style.background = 'rgba(255,255,255,0.04)';
             }}
           >
-            <div className="opacity-70 group-hover:opacity-100 transition-opacity duration-500">
-              <SponsorLogo name={s.name} domain={s.domain} />
-            </div>
+            <SponsorLogo name={s.name} domain={s.domain} tier={tier} />
           </div>
         ))}
       </div>
@@ -73,10 +75,10 @@ export default function SponsorsMarquee() {
   const partners = sponsors.filter((s) => s.tier === 'partner');
 
   const tiers = [
-    { label: 'Gold Sponsors', items: gold, speed: 50, direction: 'normal' as const },
-    { label: 'Silver Sponsors', items: silver, speed: 55, direction: 'reverse' as const },
-    { label: 'Bronze Sponsors', items: bronze, speed: 60, direction: 'normal' as const },
-    { label: 'Partners', items: partners, speed: 65, direction: 'reverse' as const },
+    { label: 'Gold Sponsors', key: 'gold', items: gold, speed: 50, direction: 'normal' as const },
+    { label: 'Silver Sponsors', key: 'silver', items: silver, speed: 55, direction: 'reverse' as const },
+    { label: 'Bronze Sponsors', key: 'bronze', items: bronze, speed: 60, direction: 'normal' as const },
+    { label: 'Partners', key: 'partner', items: partners, speed: 65, direction: 'reverse' as const },
   ];
 
   return (
@@ -155,6 +157,7 @@ export default function SponsorsMarquee() {
             </div>
             <MarqueeRow
               items={tier.items}
+              tier={tier.key}
               direction={tier.direction}
               speed={tier.speed}
             />
