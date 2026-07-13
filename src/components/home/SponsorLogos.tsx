@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 
 interface SponsorLogoProps {
   name: string;
@@ -12,21 +12,12 @@ interface SponsorLogoProps {
   size?: number;
 }
 
-// Background logo fetch — never blocks the name from showing
-const LOGO_SOURCES = [
-  (d: string) => `https://logo.clearbit.com/${d}`,
-  (d: string) => `https://cdn.brandfetch.io/${d}/w/400/h/400/icon`,
-  (d: string) => `https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${d}&size=128`,
-];
-
-const TIMEOUT_MS = 4000;
-
-// Tier-based accent colors for the avatar circle
-const TIER_COLORS: Record<string, string> = {
-  gold: '#F59E0B',
-  silver: '#94A3B8',
-  bronze: '#D97706',
-  partner: '#22D3EE',
+// Tier-based accent colors for the fallback avatar circle
+const TIER_COLORS: Record<string, { bg: string; border: string; text: string }> = {
+  gold:    { bg: 'rgba(245,158,11,0.12)',  border: 'rgba(245,158,11,0.35)',  text: '#F59E0B' },
+  silver:  { bg: 'rgba(148,163,184,0.12)', border: 'rgba(148,163,184,0.30)', text: '#94A3B8' },
+  bronze:  { bg: 'rgba(217,119,6,0.12)',  border: 'rgba(217,119,6,0.30)',   text: '#D97706' },
+  partner: { bg: 'rgba(34,211,238,0.12)',  border: 'rgba(34,211,238,0.30)',  text: '#22D3EE' },
 };
 
 function getInitials(name: string): string {
@@ -35,95 +26,109 @@ function getInitials(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-export function SponsorLogo({ name, domain, tier = 'partner', compact = false, size = 32 }: SponsorLogoProps) {
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const timedOut = useRef(false);
+export function SponsorLogo({ name, domain, tier = 'partner', compact = false, size = 40 }: SponsorLogoProps) {
+  const imgRef = useRef<HTMLImageElement>(null);
+  const fallbackRef = useRef<HTMLDivElement>(null);
+  const logoUrl = `/api/sponsor-logo?domain=${encodeURIComponent(domain)}`;
 
-  // Try to load a real logo in the background — non-blocking
   useEffect(() => {
-    timedOut.current = false;
-    let idx = 0;
-    let img: HTMLImageElement | null = null;
-    let timer: ReturnType<typeof setTimeout>;
+    const img = imgRef.current;
+    if (!img) return;
 
-    function tryNext() {
-      if (timedOut.current || idx >= LOGO_SOURCES.length) return;
-      img = new Image();
-      img.onload = () => {
-        if (!timedOut.current) setLogoUrl(LOGO_SOURCES[idx](domain));
-      };
-      img.onerror = () => {
-        idx++;
-        tryNext();
-      };
-      img.src = LOGO_SOURCES[idx](domain);
+    function onLoaded() {
+      // Directly show the image, hide the initials — no React re-render needed
+      if (img.naturalWidth > 1) {
+        img.style.opacity = '1';
+        if (fallbackRef.current) {
+          fallbackRef.current.style.opacity = '0';
+        }
+      }
     }
 
-    tryNext();
-    timer = setTimeout(() => {
-      timedOut.current = true;
-    }, TIMEOUT_MS);
+    img.addEventListener('load', onLoaded);
+    // If already loaded (cache)
+    if (img.complete && img.naturalWidth > 1) {
+      onLoaded();
+    }
+    return () => img.removeEventListener('load', onLoaded);
+  }, [logoUrl]);
 
-    return () => {
-      timedOut.current = true;
-      clearTimeout(timer);
-      if (img) {
-        img.onload = null;
-        img.onerror = null;
-      }
-    };
-  }, [domain]);
-
-  const accentColor = TIER_COLORS[tier] || TIER_COLORS.partner;
+  const colors = TIER_COLORS[tier] || TIER_COLORS.partner;
   const initials = getInitials(name);
-  const fontSize = Math.max(9, Math.round(size * 0.375));
+  const fontSize = Math.max(10, Math.round(size * 0.38));
+  const innerPad = 4;
+  const innerSize = size - innerPad * 2;
 
-  // ── Compact mode: just the avatar/icon, no name text ──
-  if (compact) {
-    return (
-      <>
-        {logoUrl ? (
-          <img
-            src={logoUrl}
-            alt={`${name} logo`}
-            width={size}
-            height={size}
-            style={{
-              width: size,
-              height: size,
-              objectFit: 'contain',
-              filter: 'brightness(0) invert(1) opacity(0.85)',
-            }}
-          />
-        ) : (
-          <div
-            style={{
-              width: size,
-              height: size,
-              borderRadius: 8,
-              background: `${accentColor}18`,
-              border: `1px solid ${accentColor}40`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <span
-              style={{
-                fontSize,
-                fontWeight: 700,
-                color: accentColor,
-                lineHeight: 1,
-                letterSpacing: '0.02em',
-              }}
-            >
-              {initials}
-            </span>
-          </div>
-        )}
-      </>
-    );
-  }
+  // ── The icon/avatar ──
+  const avatar = (
+    <div
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 10,
+        background: 'rgba(255,255,255,0.06)',
+        border: '1px solid rgba(255,255,255,0.10)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Initials fallback — visible until logo loads */}
+      <div
+        ref={fallbackRef}
+        style={{
+          position: 'absolute',
+          inset: innerPad,
+          borderRadius: 7,
+          background: colors.bg,
+          border: `1.5px solid ${colors.border}`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transition: 'opacity 0.4s ease',
+        }}
+      >
+        <span
+          style={{
+            fontSize,
+            fontWeight: 800,
+            color: colors.text,
+            lineHeight: 1,
+            letterSpacing: '0.02em',
+          }}
+        >
+          {initials}
+        </span>
+      </div>
+
+      {/* Real logo — starts hidden, fades in on load */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={imgRef}
+        src={logoUrl}
+        alt={`${name} logo`}
+        width={innerSize}
+        height={innerSize}
+        loading="lazy"
+        decoding="async"
+        style={{
+          width: innerSize,
+          height: innerSize,
+          objectFit: 'contain',
+          position: 'relative',
+          zIndex: 1,
+          opacity: 0,
+          transition: 'opacity 0.4s ease',
+        }}
+      />
+    </div>
+  );
+
+  // ── Compact mode: just the avatar ──
+  if (compact) return avatar;
 
   // ── Full mode: avatar + company name ──
   return (
@@ -131,55 +136,12 @@ export function SponsorLogo({ name, domain, tier = 'partner', compact = false, s
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '10px',
-        padding: '6px 4px',
+        gap: '12px',
+        padding: '8px 6px',
         minWidth: 0,
       }}
     >
-      {/* Logo or Initials Avatar */}
-      {logoUrl ? (
-        <img
-          src={logoUrl}
-          alt={`${name} logo`}
-          width={size}
-          height={size}
-          style={{
-            width: size,
-            height: size,
-            objectFit: 'contain',
-            flexShrink: 0,
-            filter: 'brightness(0) invert(1) opacity(0.85)',
-          }}
-        />
-      ) : (
-        <div
-          style={{
-            width: size,
-            height: size,
-            borderRadius: 8,
-            background: `${accentColor}18`,
-            border: `1px solid ${accentColor}40`,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
-        >
-          <span
-            style={{
-              fontSize,
-              fontWeight: 700,
-              color: accentColor,
-              lineHeight: 1,
-              letterSpacing: '0.02em',
-            }}
-          >
-            {initials}
-          </span>
-        </div>
-      )}
-
-      {/* Company Name — ALWAYS VISIBLE */}
+      {avatar}
       <span
         style={{
           fontSize: 14,

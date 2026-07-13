@@ -75,10 +75,10 @@ export default function SponsorsMarquee() {
   const partners = sponsors.filter((s) => s.tier === 'partner');
 
   const tiers = [
-    { label: 'Gold Sponsors', key: 'gold', items: gold, speed: 50, direction: 'normal' as const },
-    { label: 'Silver Sponsors', key: 'silver', items: silver, speed: 55, direction: 'reverse' as const },
-    { label: 'Bronze Sponsors', key: 'bronze', items: bronze, speed: 60, direction: 'normal' as const },
-    { label: 'Partners', key: 'partner', items: partners, speed: 65, direction: 'reverse' as const },
+    { label: 'Gold Sponsors', key: 'gold', items: gold, speed: 120, direction: 'normal' as const },
+    { label: 'Silver Sponsors', key: 'silver', items: silver, speed: 140, direction: 'reverse' as const },
+    { label: 'Bronze Sponsors', key: 'bronze', items: bronze, speed: 160, direction: 'normal' as const },
+    { label: 'Partners', key: 'partner', items: partners, speed: 180, direction: 'reverse' as const },
   ];
 
   return (

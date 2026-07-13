@@ -76,3 +76,33 @@ Stage Summary:
 - File: src/components/home/SponsorsMarquee.tsx — Passes tier prop
 - File: src/components/pages/SponsorsPage.tsx — Uses compact mode for card headers
 - All 160+ company names now visibly render in marquee rows
+
+---
+Task ID: 5
+Agent: Main
+Task: Add real company logos and fix marquee scroll speed
+
+Work Log:
+- Tested CDN reachability: clearbit/brandfetch UNREACHABLE (DNS fail), but Google Favicon service WORKS from server (200, 50ms, real PNG)
+- Created server-side logo proxy API at /api/sponsor-logo/route.ts:
+  - Fetches favicons from Google Favicon service server-side (works from sandbox)
+  - Falls back to clearbit then brandfetch
+  - Returns raw binary image data (not data URLs — gateway was interfering with data: protocol)
+  - In-memory cache with 24h TTL
+  - Skips tiny images (<100 bytes, likely error placeholders)
+  - Returns 404 with transparent 1x1 PNG when no logo found
+- Rewrote SponsorLogos.tsx:
+  - Uses `/api/sponsor-logo?domain=xxx` as img src (server-side proxy)
+  - Initials avatar shown as fallback while logo loads
+  - Uses ref-based DOM manipulation for opacity (avoids React state issues with 480+ images)
+  - `loading="lazy"` + `decoding="async"` to prevent browser overload
+  - Real logos fade in over initials when loaded
+- Slowed marquee from 50-65s to 120-180s (2.4-2.8x slower)
+- Verified: 369/585 logos loaded as real brand icons (Microsoft 4-color window, Westpac red W, DBS red X, etc.)
+- Zero console errors, lint clean
+
+Stage Summary:
+- File: src/app/api/sponsor-logo/route.ts — NEW: server-side logo proxy with caching
+- File: src/components/home/SponsorLogos.tsx — Loads real logos from API, ref-based fade-in
+- File: src/components/home/SponsorsMarquee.tsx — Speeds: 120s/140s/160s/180s (was 50s/55s/60s/65s)
+- Real company favicons now display next to names in marquee rows
