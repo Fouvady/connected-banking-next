@@ -316,9 +316,30 @@ h1, h2, h3, h4, h5, h6,
   initial-value: 0deg;
   syntax: '<angle>';
 }
+@property --liquid-shift {
+  inherits: true;
+  initial-value: 0%;
+  syntax: '<percentage>';
+}
 
 @keyframes prism-spin {
   to { --prism: 360deg; }
+}
+
+@keyframes liquid-flow {
+  0%   { --liquid-shift: 0%; }
+  50%  { --liquid-shift: 100%; }
+  100% { --liquid-shift: 0%; }
+}
+
+@keyframes shimmer-sweep {
+  0%   { transform: translateX(-150%) skewX(-15deg); }
+  100% { transform: translateX(250%) skewX(-15deg); }
+}
+
+@keyframes border-glow-pulse {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 1; }
 }
 
 .btn-luxury {
@@ -327,167 +348,240 @@ h1, h2, h3, h4, h5, h6,
   border-radius: 9999px;
   font-family: var(--font-sora, "Sora", system-ui, sans-serif);
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   font-size: 0.875rem;
   cursor: pointer;
   overflow: hidden;
   isolation: isolate;
   /* Prismatic animated border via background-clip trick */
-  border: 2px solid transparent;
+  border: 2.5px solid transparent;
   background-image:
-    linear-gradient(rgba(8, 10, 18, 0.92), rgba(8, 10, 18, 0.92)),
+    linear-gradient(
+      135deg,
+      rgba(6, 8, 16, 0.94) 0%,
+      rgba(10, 12, 22, 0.96) 50%,
+      rgba(6, 8, 16, 0.94) 100%
+    ),
     conic-gradient(
       from var(--prism),
-      rgba(110, 231, 255, 0.45),
-      rgba(139, 92, 246, 0.50),
-      rgba(236, 72, 153, 0.45),
-      rgba(251, 191, 36, 0.40),
-      rgba(110, 231, 255, 0.45)
+      #6EE7FF 0%,
+      #818CF8 15%,
+      #A78BFA 25%,
+      #C084FC 35%,
+      #EC4899 50%,
+      #F472B6 60%,
+      #FBBF24 70%,
+      #34D399 80%,
+      #6EE7FF 90%,
+      #818CF8 100%
     );
   background-origin: padding-box, border-box;
   background-clip: padding-box, border-box;
-  color: #E2E8F0;
-  animation: prism-spin 4s linear infinite;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  color: #CBD5E1;
+  animation: prism-spin 3s linear infinite;
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.4s ease;
   box-shadow:
-    0 0 8px rgba(110, 231, 255, 0.06),
-    0 2px 12px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+    0 0 10px rgba(110, 231, 255, 0.08),
+    0 0 30px rgba(139, 92, 246, 0.05),
+    0 4px 20px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  text-shadow: 0 0 12px rgba(110, 231, 255, 0.0);
 }
 
-/* Inner glass shimmer layer */
+/* Inner glass/frost layer — subtle light refraction */
 .btn-luxury::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.08) 0%,
-    transparent 40%,
-    transparent 60%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
-  z-index: -1;
-  transition: opacity 0.4s;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(110, 231, 255, 0.06) 0%,
+      transparent 30%,
+      transparent 50%,
+      rgba(139, 92, 246, 0.04) 70%,
+      transparent 100%
+    ),
+    linear-gradient(
+      325deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      transparent 25%,
+      transparent 75%,
+      rgba(255, 255, 255, 0.03) 100%
+    );
+  z-index: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
 }
 
-/* Liquid sweep shimmer on hover */
+/* Liquid prismatic sweep on hover — animated via keyframes */
 .btn-luxury::after {
   content: '';
   position: absolute;
-  top: 0;
-  left: -100%;
+  top: -50%;
+  left: -50%;
   width: 60%;
-  height: 100%;
+  height: 200%;
   background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.06),
-    rgba(255, 255, 255, 0.14),
-    rgba(255, 255, 255, 0.06),
-    transparent
+    105deg,
+    transparent 20%,
+    rgba(110, 231, 255, 0.07) 35%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(139, 92, 246, 0.07) 65%,
+    transparent 80%
   );
-  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
 }
 
 .btn-luxury:hover {
-  transform: translateY(-2px) scale(1.03);
+  transform: translateY(-3px) scale(1.04);
+  color: #F0F9FF;
   box-shadow:
-    0 0 20px rgba(110, 231, 255, 0.15),
-    0 0 60px rgba(139, 92, 246, 0.08),
-    0 8px 32px rgba(0, 0, 0, 0.4);
+    0 0 20px rgba(110, 231, 255, 0.2),
+    0 0 60px rgba(139, 92, 246, 0.12),
+    0 0 40px rgba(236, 72, 153, 0.06),
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-shadow: 0 0 20px rgba(110, 231, 255, 0.3);
 }
 
 .btn-luxury:hover::before {
   opacity: 1;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    transparent 35%,
-    transparent 65%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
+  background:
+    linear-gradient(
+      135deg,
+      rgba(110, 231, 255, 0.1) 0%,
+      transparent 25%,
+      transparent 55%,
+      rgba(236, 72, 153, 0.06) 80%,
+      transparent 100%
+    ),
+    linear-gradient(
+      325deg,
+      rgba(255, 255, 255, 0.15) 0%,
+      transparent 20%,
+      transparent 70%,
+      rgba(255, 255, 255, 0.06) 100%
+    );
 }
 
 .btn-luxury:hover::after {
-  left: 150%;
+  opacity: 1;
+  animation: shimmer-sweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .btn-luxury:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(-1px) scale(0.97);
   box-shadow:
-    0 0 12px rgba(110, 231, 255, 0.1),
-    0 2px 8px rgba(0, 0, 0, 0.3);
+    0 0 15px rgba(110, 231, 255, 0.12),
+    0 0 40px rgba(139, 92, 246, 0.06),
+    0 4px 16px rgba(0, 0, 0, 0.4),
+    inset 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-/* ── Primary variant: luminous interior ── */
+/* Ensure button text stays above pseudo-elements */
+.btn-luxury > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Primary variant: luminous teal interior with brighter prism ── */
 .btn-primary-luxury {
   background-image:
-    linear-gradient(135deg,
-      rgba(8, 60, 80, 0.95) 0%,
-      rgba(10, 90, 110, 0.90) 50%,
-      rgba(12, 70, 90, 0.95) 100%
+    linear-gradient(
+      135deg,
+      rgba(6, 55, 75, 0.97) 0%,
+      rgba(8, 85, 105, 0.95) 40%,
+      rgba(10, 70, 90, 0.96) 70%,
+      rgba(6, 55, 75, 0.97) 100%
     ),
     conic-gradient(
       from var(--prism),
-      rgba(110, 231, 255, 0.65),
-      rgba(139, 92, 246, 0.60),
-      rgba(236, 72, 153, 0.55),
-      rgba(251, 191, 36, 0.50),
-      rgba(52, 211, 153, 0.55),
-      rgba(110, 231, 255, 0.65)
+      #6EE7FF 0%,
+      #818CF8 12%,
+      #C084FC 25%,
+      #EC4899 38%,
+      #FBBF24 50%,
+      #34D399 62%,
+      #6EE7FF 75%,
+      #818CF8 87%,
+      #6EE7FF 100%
     );
   background-origin: padding-box, border-box;
   background-clip: padding-box, border-box;
-  border: 2px solid transparent;
+  border: 2.5px solid transparent;
   color: #F0F9FF;
   box-shadow:
-    0 0 12px rgba(110, 231, 255, 0.12),
-    0 0 30px rgba(110, 231, 255, 0.06),
-    0 4px 20px rgba(0, 0, 0, 0.3);
-  text-shadow: 0 0 20px rgba(110, 231, 255, 0.15);
+    0 0 15px rgba(110, 231, 255, 0.15),
+    0 0 40px rgba(110, 231, 255, 0.08),
+    0 0 20px rgba(139, 92, 246, 0.06),
+    0 6px 24px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(110, 231, 255, 0.1);
+  text-shadow: 0 0 24px rgba(110, 231, 255, 0.2);
+  animation: prism-spin 2.5s linear infinite;
 }
 
 .btn-primary-luxury::before {
-  background: linear-gradient(
-    135deg,
-    rgba(110, 231, 255, 0.1) 0%,
-    transparent 40%,
-    transparent 60%,
-    rgba(139, 92, 246, 0.06) 100%
-  );
+  background:
+    linear-gradient(
+      135deg,
+      rgba(110, 231, 255, 0.12) 0%,
+      transparent 30%,
+      transparent 50%,
+      rgba(139, 92, 246, 0.08) 75%,
+      transparent 100%
+    ),
+    linear-gradient(
+      325deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      transparent 20%,
+      transparent 65%,
+      rgba(255, 255, 255, 0.05) 100%
+    );
 }
 
 .btn-primary-luxury:hover {
   box-shadow:
-    0 0 24px rgba(110, 231, 255, 0.25),
-    0 0 80px rgba(139, 92, 246, 0.10),
-    0 0 40px rgba(236, 72, 153, 0.06),
-    0 12px 40px rgba(0, 0, 0, 0.4);
-  text-shadow: 0 0 30px rgba(110, 231, 255, 0.25);
+    0 0 30px rgba(110, 231, 255, 0.35),
+    0 0 80px rgba(139, 92, 246, 0.15),
+    0 0 50px rgba(236, 72, 153, 0.08),
+    0 0 30px rgba(251, 191, 36, 0.06),
+    0 16px 48px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(110, 231, 255, 0.15);
+  text-shadow: 0 0 36px rgba(110, 231, 255, 0.4);
+  color: #FFFFFF;
 }
 
 /* ── Light mode fallback ── */
 @media (prefers-color-scheme: light) {
   .btn-luxury:not(.dark *) {
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.92)),
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.97) 0%,
+        rgba(248, 250, 252, 0.98) 50%,
+        rgba(255, 255, 255, 0.97) 100%
+      ),
       conic-gradient(
         from var(--prism),
-        rgba(14, 116, 144, 0.45),
-        rgba(109, 40, 217, 0.40),
-        rgba(219, 39, 119, 0.35),
-        rgba(217, 119, 6, 0.35),
-        rgba(14, 116, 144, 0.45)
+        rgba(14, 116, 144, 0.55) 0%,
+        rgba(99, 102, 241, 0.50) 25%,
+        rgba(219, 39, 119, 0.40) 50%,
+        rgba(217, 119, 6, 0.40) 75%,
+        rgba(14, 116, 144, 0.55) 100%
       );
     color: #0F172A;
     box-shadow:
-      0 0 8px rgba(14, 116, 144, 0.08),
-      0 2px 12px rgba(0, 0, 0, 0.06);
+      0 0 10px rgba(14, 116, 144, 0.1),
+      0 4px 16px rgba(0, 0, 0, 0.08);
   }
 }
 

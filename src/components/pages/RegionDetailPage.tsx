@@ -174,7 +174,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2, duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-white/60 hover:text-white/90 hover:bg-white/10 transition-all duration-300 mb-10 cursor-pointer"
+              className="btn-luxury inline-flex items-center gap-2 px-4 py-2 text-sm mb-10"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Regions

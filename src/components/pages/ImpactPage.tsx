@@ -181,14 +181,14 @@ export default function ImpactPage() {
           >
             <button
               onClick={() => navigate('register')}
-              className="group px-8 py-4 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-black rounded-full font-semibold text-lg transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-amber-500/25 flex items-center gap-2"
+              className="btn-luxury btn-primary-luxury group px-8 py-4 text-lg flex items-center gap-2"
             >
-              Register Now
+              <span>Register Now</span>
               <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
             <button
               onClick={() => navigate('events')}
-              className="px-8 py-4 bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.12] hover:border-white/[0.2] text-white rounded-full font-semibold text-lg transition-all duration-300 hover:scale-105 backdrop-blur-sm"
+              className="btn-luxury px-8 py-4 text-lg"
             >
               View Events
             </button>
@@ -295,14 +295,14 @@ export default function ImpactPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 onClick={() => navigate('register')}
-                className="group px-8 py-4 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-black rounded-full font-semibold text-lg transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-amber-500/25 flex items-center justify-center gap-2"
+                className="btn-luxury btn-primary-luxury group px-8 py-4 text-lg flex items-center justify-center gap-2"
               >
-                Secure Your Spot
+                <span>Secure Your Spot</span>
                 <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
               </button>
               <button
                 onClick={() => navigate('contact')}
-                className="px-8 py-4 bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.12] hover:border-white/[0.2] text-white rounded-full font-semibold text-lg transition-all duration-300 hover:scale-105 backdrop-blur-sm"
+                className="btn-luxury px-8 py-4 text-lg"
               >
                 Contact Us
               </button>

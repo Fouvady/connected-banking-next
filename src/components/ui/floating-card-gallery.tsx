@@ -229,7 +229,7 @@ const FloatingCardGallery = ({
                   )}
 
                   <div className="mt-auto">
-                    <button className="px-6 py-2 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-medium hover:from-cyan-500 hover:to-blue-500 transform transition hover:-translate-y-1">
+                    <button className="btn-luxury btn-primary-luxury px-6 py-2.5 text-sm">
                       Learn More
                     </button>
                   </div>

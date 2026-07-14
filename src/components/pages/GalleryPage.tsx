@@ -12,7 +12,6 @@ import {
   ContainerAnimated,
 } from '@/components/ui/animated-gallery';
 import FloatingCardGallery from '@/components/ui/floating-card-gallery';
-import { Button } from '@/components/ui/button';
 
 // Summit-themed gallery images organized in 3 columns
 const IMAGES_COL_1 = [
@@ -151,16 +150,18 @@ export default function GalleryPage() {
         </ContainerAnimated>
 
         <ContainerAnimated className="flex justify-center gap-3 mt-6">
-          <Button
-            className="gap-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white border-0"
+          <button
+            className="btn-luxury btn-primary-luxury gap-2 px-6 py-2.5 text-sm"
             onClick={() => navigate('register')}
           >
             <Camera className="size-4" />
             Register for Next Event
-          </Button>
-          <Button variant="link" className="text-muted-foreground hover:text-white" onClick={() => navigate('events')}>
+          </button>
+          <button
+            variant="link" className="btn-luxury px-6 py-2.5 text-sm" onClick={() => navigate('events')}
+          >
             View Events
-          </Button>
+          </button>
         </ContainerAnimated>
       </ContainerStagger>
 
@@ -256,15 +257,15 @@ export default function GalleryPage() {
             Register for our upcoming summits and experience these moments firsthand.
           </p>
           <div className="flex justify-center gap-3">
-            <Button
-              className="gap-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white border-0"
-              onClick={() => navigate('register')}
-            >
-              Register Now
-            </Button>
-            <Button variant="link" className="text-muted-foreground hover:text-white" onClick={() => navigate('contact')}>
-              Get in Touch
-            </Button>
+          <button
+            className="btn-luxury btn-primary-luxury gap-2 px-6 py-2.5 text-sm"
+            onClick={() => navigate('register')}
+          >
+            Register Now
+          </button>
+          <button className="btn-luxury px-6 py-2.5 text-sm" onClick={() => navigate('contact')}>
+            Get in Touch
+          </button>
           </div>
         </motion.div>
       </div>

@@ -106,3 +106,25 @@ Stage Summary:
 - File: src/components/home/SponsorLogos.tsx — Loads real logos from API, ref-based fade-in
 - File: src/components/home/SponsorsMarquee.tsx — Speeds: 120s/140s/160s/180s (was 50s/55s/60s/65s)
 - Real company favicons now display next to names in marquee rows
+---
+Task ID: 1
+Agent: Main Agent
+Task: Fix the "tablet effect" and redesign ALL buttons to "premium liquid prism style"
+
+Work Log:
+- Investigated the "tablet effect" — identified as `ContainerScroll` component in `src/components/ui/container-scroll-animation.tsx`
+- Found root cause of crash: `useTransform` input/output range length mismatch (3 inputs vs 2 outputs from `scaleDimensions()`)
+- Rewrote ContainerScroll with: spring-smoothed animations, dramatic 35° initial rotation, proper 3-card scroll range, opacity transitions, glow intensity tracking, better bezel design
+- Switched from `motion/react` to `framer-motion` for consistency with rest of app
+- Added `useSpring` for premium-feeling smooth animations
+- Completely rewrote `.btn-luxury` and `.btn-primary-luxury` CSS in `globals.css` with full-spectrum prismatic conic-gradient border (10 color stops), dual-layer glass refraction pseudo-elements, animated shimmer sweep on hover, stronger glow effects
+- Updated all ad-hoc buttons across the site: ImpactPage (4 buttons), GalleryPage (4 buttons), RegionDetailPage (1 button), floating-card-gallery (1 button) — all now use `btn-luxury` / `btn-primary-luxury`
+- Removed unused `Button` import from GalleryPage
+- Fixed CSS duplicate section header
+
+Stage Summary:
+- Tablet effect: Fixed crash (range mismatch), enhanced animation with springs, 35° initial tilt, proper 3D perspective
+- Buttons: All ~36 buttons now use premium liquid prism style with animated prismatic borders, glass shimmer, and dramatic hover effects
+- VLM verification confirmed: tablet frame is visible with 3D tilt, buttons show "prismatic/rainbow-like glowing border" effect
+- No runtime errors in browser console
+- Lint passes clean
