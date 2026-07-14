@@ -9,7 +9,7 @@ const gradientButtonVariants = cva(
   [
     "gradient-button",
     "inline-flex items-center justify-center gap-2",
-    "rounded-[11px] min-w-[132px] px-9 py-4",
+    "rounded-md min-w-[132px] px-9 py-4",
     "text-base leading-[19px] font-[500] text-white",
     "font-sans font-bold",
     "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
@@ -23,9 +23,9 @@ const gradientButtonVariants = cva(
         variant: "gradient-button-variant",
       },
       size: {
-        sm: "min-w-0 px-5 py-2.5 text-sm rounded-lg",
+        sm: "min-w-0 px-5 py-2.5 text-sm rounded-sm",
         md: "",
-        lg: "px-10 py-5 text-lg rounded-xl",
+        lg: "px-10 py-5 text-lg rounded-lg",
       },
     },
     defaultVariants: {
