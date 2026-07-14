@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { ArrowRight, Globe, Users, Award, TrendingUp, Calendar, Handshake } from 'lucide-react';
+import { GradientButton } from '@/components/ui/gradient-button';
 import { useNavigation } from '@/store/navigation';
 import { useShaderBackground } from '@/hooks/use-shader-background';
 import { useCountUp } from '@/hooks/use-animations';
@@ -179,19 +180,20 @@ export default function ImpactPage() {
             transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col sm:flex-row gap-4 mb-16"
           >
-            <button
+            <GradientButton
               onClick={() => navigate('register')}
-              className="btn-luxury btn-primary-luxury group px-8 py-4 text-lg flex items-center gap-2"
+              className="group px-8 py-4 text-lg flex items-center gap-2"
             >
               <span>Register Now</span>
               <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
-            </button>
-            <button
+            </GradientButton>
+            <GradientButton
+              variant="variant"
               onClick={() => navigate('events')}
-              className="btn-luxury px-8 py-4 text-lg"
+              className="px-8 py-4 text-lg"
             >
               View Events
-            </button>
+            </GradientButton>
           </motion.div>
 
           {/* Scroll Indicator */}
@@ -293,19 +295,20 @@ export default function ImpactPage() {
               influential banking technology summit series.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button
+              <GradientButton
                 onClick={() => navigate('register')}
-                className="btn-luxury btn-primary-luxury group px-8 py-4 text-lg flex items-center justify-center gap-2"
+                className="group px-8 py-4 text-lg flex items-center justify-center gap-2"
               >
                 <span>Secure Your Spot</span>
                 <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
-              </button>
-              <button
+              </GradientButton>
+              <GradientButton
+                variant="variant"
                 onClick={() => navigate('contact')}
-                className="btn-luxury px-8 py-4 text-lg"
+                className="px-8 py-4 text-lg"
               >
                 Contact Us
-              </button>
+              </GradientButton>
             </div>
           </motion.div>
         </section>

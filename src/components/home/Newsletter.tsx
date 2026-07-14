@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle } from 'lucide-react';
 import { useScrollReveal } from '@/hooks/use-animations';
+import { GradientButton } from '@/components/ui/gradient-button';
 
 export default function Newsletter() {
   const [email, setEmail] = useState('');
@@ -78,14 +79,14 @@ export default function Newsletter() {
                   placeholder="Enter your email address"
                   className="flex-1 rounded-full px-6 py-4 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-cyan-400/30 transition-colors bg-white/5 border border-white/10"
                 />
-                <button
+                <GradientButton
                   type="submit"
                   disabled={loading}
-                  className="btn-luxury btn-primary-luxury px-8 py-4 rounded-full flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="px-8 py-4 rounded-full flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {loading ? 'Subscribing...' : 'Subscribe'}
                   <ArrowRight className="w-4 h-4" />
-                </button>
+                </GradientButton>
               </form>
             </div>
           </div>

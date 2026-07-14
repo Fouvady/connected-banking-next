@@ -145,6 +145,64 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ═══════════════════════════════════════════════════════════
+   GLASS NAVBAR — Liquid glass morphism
+   ═══════════════════════════════════════════════════════════ */
+.glass-navbar {
+  position: relative;
+}
+
+.glass-navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.glass-navbar--transparent::before {
+  background: transparent;
+}
+
+.glass-navbar--scrolled {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  background: linear-gradient(
+    180deg,
+    rgba(20, 20, 24, 0.72) 0%,
+    rgba(10, 10, 14, 0.65) 100%
+  );
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.glass-navbar--scrolled::before {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    transparent 40%,
+    transparent 60%,
+    rgba(110, 231, 255, 0.02) 100%
+  );
+}
+
+/* Mobile glass panel */
+.glass-mobile-panel {
+  backdrop-filter: blur(32px) saturate(1.4);
+  -webkit-backdrop-filter: blur(32px) saturate(1.4);
+  background: linear-gradient(
+    180deg,
+    rgba(14, 14, 18, 0.92) 0%,
+    rgba(8, 8, 12, 0.96) 100%
+  );
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    -8px 0 32px rgba(0, 0, 0, 0.4),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ═══════════════════════════════════════════════════════════
    GRADIENT TEXT — Premium headline gradient
    ═══════════════════════════════════════════════════════════ */
 .gradient-text {
@@ -309,280 +367,259 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ═══════════════════════════════════════════════════════════
-   PREMIUM LIQUID PRISM BUTTONS
+   GRADIENT BUTTONS — @property animated radial gradient
    ═══════════════════════════════════════════════════════════ */
-@property --prism {
-  inherits: true;
-  initial-value: 0deg;
-  syntax: '<angle>';
-}
-@property --liquid-shift {
-  inherits: true;
-  initial-value: 0%;
+
+/* ── CSS Custom Property Declarations ── */
+@property --pos-x {
   syntax: '<percentage>';
+  initial-value: 11.14%;
+  inherits: false;
 }
 
-@keyframes prism-spin {
-  to { --prism: 360deg; }
+@property --pos-y {
+  syntax: '<percentage>';
+  initial-value: 140%;
+  inherits: false;
 }
 
-@keyframes liquid-flow {
-  0%   { --liquid-shift: 0%; }
-  50%  { --liquid-shift: 100%; }
-  100% { --liquid-shift: 0%; }
+@property --spread-x {
+  syntax: '<percentage>';
+  initial-value: 150%;
+  inherits: false;
 }
 
-@keyframes shimmer-sweep {
-  0%   { transform: translateX(-150%) skewX(-15deg); }
-  100% { transform: translateX(250%) skewX(-15deg); }
+@property --spread-y {
+  syntax: '<percentage>';
+  initial-value: 180.06%;
+  inherits: false;
 }
 
-@keyframes border-glow-pulse {
-  0%, 100% { opacity: 0.5; }
-  50%      { opacity: 1; }
+@property --color-1 {
+  syntax: '<color>';
+  initial-value: #000;
+  inherits: false;
 }
 
-.btn-luxury {
-  position: relative;
-  padding: 0.75rem 2rem;
-  border-radius: 9999px;
-  font-family: var(--font-sora, "Sora", system-ui, sans-serif);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  font-size: 0.875rem;
-  cursor: pointer;
-  overflow: hidden;
-  isolation: isolate;
-  /* Prismatic animated border via background-clip trick */
-  border: 2.5px solid transparent;
-  background-image:
-    linear-gradient(
-      135deg,
-      rgba(6, 8, 16, 0.94) 0%,
-      rgba(10, 12, 22, 0.96) 50%,
-      rgba(6, 8, 16, 0.94) 100%
-    ),
-    conic-gradient(
-      from var(--prism),
-      #6EE7FF 0%,
-      #818CF8 15%,
-      #A78BFA 25%,
-      #C084FC 35%,
-      #EC4899 50%,
-      #F472B6 60%,
-      #FBBF24 70%,
-      #34D399 80%,
-      #6EE7FF 90%,
-      #818CF8 100%
-    );
-  background-origin: padding-box, border-box;
-  background-clip: padding-box, border-box;
-  color: #CBD5E1;
-  animation: prism-spin 3s linear infinite;
+@property --color-2 {
+  syntax: '<color>';
+  initial-value: #08012c;
+  inherits: false;
+}
+
+@property --color-3 {
+  syntax: '<color>';
+  initial-value: #4e1e40;
+  inherits: false;
+}
+
+@property --color-4 {
+  syntax: '<color>';
+  initial-value: #70464e;
+  inherits: false;
+}
+
+@property --color-5 {
+  syntax: '<color>';
+  initial-value: #88394c;
+  inherits: false;
+}
+
+@property --btn-border-angle {
+  syntax: '<angle>';
+  initial-value: 20deg;
+  inherits: true;
+}
+
+@property --border-color-1 {
+  syntax: '<color>';
+  initial-value: hsla(340, 75%, 60%, 0.2);
+  inherits: true;
+}
+
+@property --border-color-2 {
+  syntax: '<color>';
+  initial-value: hsla(340, 75%, 40%, 0.75);
+  inherits: true;
+}
+
+@property --stop-1 {
+  syntax: '<percentage>';
+  initial-value: 37.35%;
+  inherits: false;
+}
+
+@property --stop-2 {
+  syntax: '<percentage>';
+  initial-value: 61.36%;
+  inherits: false;
+}
+
+@property --stop-3 {
+  syntax: '<percentage>';
+  initial-value: 78.42%;
+  inherits: false;
+}
+
+@property --stop-4 {
+  syntax: '<percentage>';
+  initial-value: 89.52%;
+  inherits: false;
+}
+
+@property --stop-5 {
+  syntax: '<percentage>';
+  initial-value: 100%;
+  inherits: false;
+}
+
+/* ── GradientButton Default ── */
+.gradient-button {
+  @apply relative appearance-none cursor-pointer;
+  background: radial-gradient(
+    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
+    var(--color-1) var(--stop-1),
+    var(--color-2) var(--stop-2),
+    var(--color-3) var(--stop-3),
+    var(--color-4) var(--stop-4),
+    var(--color-5) var(--stop-5)
+  );
   transition:
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.4s ease;
-  box-shadow:
-    0 0 10px rgba(110, 231, 255, 0.08),
-    0 0 30px rgba(139, 92, 246, 0.05),
-    0 4px 20px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  text-shadow: 0 0 12px rgba(110, 231, 255, 0.0);
+    --pos-x 0.5s,
+    --pos-y 0.5s,
+    --spread-x 0.5s,
+    --spread-y 0.5s,
+    --color-1 0.5s,
+    --color-2 0.5s,
+    --color-3 0.5s,
+    --color-4 0.5s,
+    --color-5 0.5s,
+    --btn-border-angle 0.5s,
+    --border-color-1 0.5s,
+    --border-color-2 0.5s,
+    --stop-1 0.5s,
+    --stop-2 0.5s,
+    --stop-3 0.5s,
+    --stop-4 0.5s,
+    --stop-5 0.5s;
 }
 
-/* Inner glass/frost layer — subtle light refraction */
-.btn-luxury::before {
+.gradient-button::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background:
-    linear-gradient(
-      135deg,
-      rgba(110, 231, 255, 0.06) 0%,
-      transparent 30%,
-      transparent 50%,
-      rgba(139, 92, 246, 0.04) 70%,
-      transparent 100%
-    ),
-    linear-gradient(
-      325deg,
-      rgba(255, 255, 255, 0.08) 0%,
-      transparent 25%,
-      transparent 75%,
-      rgba(255, 255, 255, 0.03) 100%
-    );
-  z-index: 0;
-  transition: opacity 0.5s ease;
-  pointer-events: none;
-}
-
-/* Liquid prismatic sweep on hover — animated via keyframes */
-.btn-luxury::after {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 60%;
-  height: 200%;
+  padding: 1px;
   background: linear-gradient(
-    105deg,
-    transparent 20%,
-    rgba(110, 231, 255, 0.07) 35%,
-    rgba(255, 255, 255, 0.18) 50%,
-    rgba(139, 92, 246, 0.07) 65%,
-    transparent 80%
+    var(--btn-border-angle),
+    var(--border-color-1),
+    var(--border-color-2)
   );
-  z-index: 0;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
   pointer-events: none;
-  opacity: 0;
 }
 
-.btn-luxury:hover {
-  transform: translateY(-3px) scale(1.04);
-  color: #F0F9FF;
+.gradient-button:hover {
+  --pos-x: 0%;
+  --pos-y: 91.51%;
+  --spread-x: 120.24%;
+  --spread-y: 103.18%;
+  --color-1: #c96287;
+  --color-2: #c66c64;
+  --color-3: #cc7d23;
+  --color-4: #37140a;
+  --color-5: #000;
+  --btn-border-angle: 190deg;
+  --border-color-1: hsla(340, 78%, 90%, 0.1);
+  --border-color-2: hsla(340, 75%, 90%, 0.6);
+  --stop-1: 0%;
+  --stop-2: 8.8%;
+  --stop-3: 21.44%;
+  --stop-4: 71.34%;
+  --stop-5: 85.76%;
+}
+
+/* ── GradientButton Variant ── */
+.gradient-button-variant {
+  --color-1: #000022;
+  --color-2: #1f3f6d;
+  --color-3: #469396;
+  --color-4: #f1ffa5;
+  --btn-border-angle: 200deg;
+  --border-color-1: hsla(320, 75%, 90%, 0.6);
+  --border-color-2: hsla(320, 50%, 90%, 0.15);
+}
+
+.gradient-button-variant:hover {
+  --pos-x: 0%;
+  --pos-y: 95.51%;
+  --spread-x: 110.24%;
+  --spread-y: 110.2%;
+  --color-1: #000020;
+  --color-2: #f1ffa5;
+  --color-3: #469396;
+  --color-4: #1f3f6d;
+  --color-5: #000;
+  --stop-1: 0%;
+  --stop-2: 10%;
+  --stop-3: 35.44%;
+  --stop-4: 71.34%;
+  --stop-5: 90.76%;
+  --btn-border-angle: 210deg;
+  --border-color-1: hsla(320, 75%, 90%, 0.2);
+  --border-color-2: hsla(320, 50%, 90%, 0.75);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GLASS NAVBAR
+   ═══════════════════════════════════════════════════════════ */
+.glass-navbar-scrolled {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  backdrop-filter: blur(40px) saturate(1.6);
+  -webkit-backdrop-filter: blur(40px) saturate(1.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
-    0 0 20px rgba(110, 231, 255, 0.2),
-    0 0 60px rgba(139, 92, 246, 0.12),
-    0 0 40px rgba(236, 72, 153, 0.06),
-    0 12px 40px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  text-shadow: 0 0 20px rgba(110, 231, 255, 0.3);
+    0 6px 6px rgba(0, 0, 0, 0.15),
+    0 0 20px rgba(0, 0, 0, 0.06),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.btn-luxury:hover::before {
-  opacity: 1;
-  background:
-    linear-gradient(
-      135deg,
-      rgba(110, 231, 255, 0.1) 0%,
-      transparent 25%,
-      transparent 55%,
-      rgba(236, 72, 153, 0.06) 80%,
-      transparent 100%
-    ),
-    linear-gradient(
-      325deg,
-      rgba(255, 255, 255, 0.15) 0%,
-      transparent 20%,
-      transparent 70%,
-      rgba(255, 255, 255, 0.06) 100%
-    );
-}
-
-.btn-luxury:hover::after {
-  opacity: 1;
-  animation: shimmer-sweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.btn-luxury:active {
-  transform: translateY(-1px) scale(0.97);
+.glass-navbar-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.04) 50%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  backdrop-filter: blur(40px) saturate(1.6);
+  -webkit-backdrop-filter: blur(40px) saturate(1.6);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
-    0 0 15px rgba(110, 231, 255, 0.12),
-    0 0 40px rgba(139, 92, 246, 0.06),
-    0 4px 16px rgba(0, 0, 0, 0.4),
-    inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    -6px 0 12px rgba(0, 0, 0, 0.15),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06);
 }
 
-/* Ensure button text stays above pseudo-elements */
-.btn-luxury > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* ── Primary variant: luminous teal interior with brighter prism ── */
-.btn-primary-luxury {
-  background-image:
-    linear-gradient(
-      135deg,
-      rgba(6, 55, 75, 0.97) 0%,
-      rgba(8, 85, 105, 0.95) 40%,
-      rgba(10, 70, 90, 0.96) 70%,
-      rgba(6, 55, 75, 0.97) 100%
-    ),
-    conic-gradient(
-      from var(--prism),
-      #6EE7FF 0%,
-      #818CF8 12%,
-      #C084FC 25%,
-      #EC4899 38%,
-      #FBBF24 50%,
-      #34D399 62%,
-      #6EE7FF 75%,
-      #818CF8 87%,
-      #6EE7FF 100%
-    );
-  background-origin: padding-box, border-box;
-  background-clip: padding-box, border-box;
-  border: 2.5px solid transparent;
-  color: #F0F9FF;
+.glass-nav-pill {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow:
-    0 0 15px rgba(110, 231, 255, 0.15),
-    0 0 40px rgba(110, 231, 255, 0.08),
-    0 0 20px rgba(139, 92, 246, 0.06),
-    0 6px 24px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(110, 231, 255, 0.1);
-  text-shadow: 0 0 24px rgba(110, 231, 255, 0.2);
-  animation: prism-spin 2.5s linear infinite;
+    inset 1px 1px 0 rgba(255, 255, 255, 0.15),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.03);
 }
 
-.btn-primary-luxury::before {
-  background:
-    linear-gradient(
-      135deg,
-      rgba(110, 231, 255, 0.12) 0%,
-      transparent 30%,
-      transparent 50%,
-      rgba(139, 92, 246, 0.08) 75%,
-      transparent 100%
-    ),
-    linear-gradient(
-      325deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      transparent 20%,
-      transparent 65%,
-      rgba(255, 255, 255, 0.05) 100%
-    );
-}
-
-.btn-primary-luxury:hover {
-  box-shadow:
-    0 0 30px rgba(110, 231, 255, 0.35),
-    0 0 80px rgba(139, 92, 246, 0.15),
-    0 0 50px rgba(236, 72, 153, 0.08),
-    0 0 30px rgba(251, 191, 36, 0.06),
-    0 16px 48px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(110, 231, 255, 0.15);
-  text-shadow: 0 0 36px rgba(110, 231, 255, 0.4);
-  color: #FFFFFF;
-}
-
-/* ── Light mode fallback ── */
-@media (prefers-color-scheme: light) {
-  .btn-luxury:not(.dark *) {
-    background-image:
-      linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.97) 0%,
-        rgba(248, 250, 252, 0.98) 50%,
-        rgba(255, 255, 255, 0.97) 100%
-      ),
-      conic-gradient(
-        from var(--prism),
-        rgba(14, 116, 144, 0.55) 0%,
-        rgba(99, 102, 241, 0.50) 25%,
-        rgba(219, 39, 119, 0.40) 50%,
-        rgba(217, 119, 6, 0.40) 75%,
-        rgba(14, 116, 144, 0.55) 100%
-      );
-    color: #0F172A;
-    box-shadow:
-      0 0 10px rgba(14, 116, 144, 0.1),
-      0 4px 16px rgba(0, 0, 0, 0.08);
-  }
+.glass-nav-active {
+  color: var(--foreground);
 }
 
 /* ═══════════════════════════════════════════════════════════

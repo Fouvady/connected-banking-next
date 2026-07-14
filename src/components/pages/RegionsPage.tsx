@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Globe, MapPin, Users, Calendar, ArrowRight } from 'lucide-react';
 import { useNavigation } from '@/store/navigation';
+import { GradientButton } from '@/components/ui/gradient-button';
 import { regions } from '@/lib/data';
 import type { RegionSlug } from '@/types';
 
@@ -160,19 +161,20 @@ export default function RegionsPage() {
             personalized recommendations based on your goals.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button
+            <GradientButton
+              variant="variant"
               onClick={() => navigate('contact')}
-              className="btn-luxury inline-flex items-center justify-center gap-2 px-8 py-4"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4"
             >
               Contact Us
-            </button>
-            <button
+            </GradientButton>
+            <GradientButton
               onClick={() => navigate('register')}
-              className="btn-primary-luxury btn-luxury inline-flex items-center justify-center gap-2 px-8 py-4"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4"
             >
               Register Now
               <ArrowRight className="w-5 h-5" />
-            </button>
+            </GradientButton>
           </div>
         </motion.div>
       </section>

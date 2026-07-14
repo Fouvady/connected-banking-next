@@ -6,6 +6,7 @@ import {
   Mail, Phone, MapPin, Send, CheckCircle2, Globe, Clock,
   MessageSquare, Linkedin, Twitter, ExternalLink
 } from 'lucide-react';
+import { GradientButton } from '@/components/ui/gradient-button';
 
 const subjects = ['General', 'Sponsorship', 'Speaking', 'Media', 'Other'];
 
@@ -114,12 +115,13 @@ export default function ContactPage() {
                     </motion.div>
                     <h3 className="text-2xl font-bold text-foreground mb-2">Message Sent!</h3>
                     <p className="text-muted-foreground mb-6">Thank you for reaching out. We&apos;ll get back to you shortly.</p>
-                    <button
+                    <GradientButton
+                      variant="variant"
                       onClick={() => setIsSuccess(false)}
-                      className="btn-luxury px-6 py-3 text-sm"
+                      className="px-6 py-3 text-sm"
                     >
                       Send Another Message
-                    </button>
+                    </GradientButton>
                   </motion.div>
                 ) : (
                   <motion.form
@@ -194,10 +196,10 @@ export default function ContactPage() {
                       </motion.p>
                     )}
 
-                    <button
+                    <GradientButton
                       type="submit"
                       disabled={isSubmitting}
-                      className="btn-primary-luxury btn-luxury w-full flex items-center justify-center gap-2 py-4 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-center gap-2 py-4 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {isSubmitting ? (
                         <>
@@ -214,7 +216,7 @@ export default function ContactPage() {
                           Send Message
                         </>
                       )}
-                    </button>
+                    </GradientButton>
                   </motion.form>
                 )}
               </AnimatePresence>

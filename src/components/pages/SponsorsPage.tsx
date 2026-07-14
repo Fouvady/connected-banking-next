@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { ExternalLink, Crown, Award, Star, Handshake } from 'lucide-react';
 import { sponsors } from '@/lib/data';
+import { GradientButton } from '@/components/ui/gradient-button';
 import { SponsorLogo } from '@/components/home/SponsorLogos';
 import type { Sponsor } from '@/types';
 
@@ -189,13 +190,14 @@ export default function SponsorsPage() {
             <p className="text-muted-foreground/50 text-sm mb-8">
               Gold, Silver, Bronze, and Partner packages available. Custom packages for multi-event sponsors.
             </p>
-            <a
-              href="/api/contact?XTransformPort=3000"
-              className="btn-primary-luxury btn-luxury inline-flex items-center gap-2 px-8 py-4"
-            >
-              <ExternalLink className="w-5 h-5" />
-              Request Sponsorship Info
-            </a>
+            <GradientButton asChild className="inline-flex items-center gap-2 px-8 py-4">
+              <a
+                href="/api/contact?XTransformPort=3000"
+              >
+                <ExternalLink className="w-5 h-5" />
+                Request Sponsorship Info
+              </a>
+            </GradientButton>
           </div>
         </motion.div>
       </section>

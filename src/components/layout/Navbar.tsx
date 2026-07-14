@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { navLinks } from '@/lib/data';
 import { useNavigation } from '@/store/navigation';
+import { GradientButton } from '@/components/ui/gradient-button';
 import type { PageName } from '@/types';
 
 /** Section IDs that the scroll-spy observer watches */
@@ -17,7 +18,7 @@ export default function Navbar() {
   const { currentPage, navigate } = useNavigation();
   const observerRef = useRef<IntersectionObserver | null>(null);
 
-  // ── Track scroll position for blur effect (rAF throttled) ──
+  // ── Track scroll position for glass effect (rAF throttled) ──
   useEffect(() => {
     let ticking = false;
     const onScroll = () => {
@@ -35,14 +36,12 @@ export default function Navbar() {
 
   // ── Scroll-spy IntersectionObserver ──
   useEffect(() => {
-    // Only run scroll-spy when on the homepage
     if (currentPage !== 'home') {
       observerRef.current?.disconnect();
       return;
     }
 
     const handleIntersect = (entries: IntersectionObserverEntry[]) => {
-      // Find the topmost visible section
       const visible = entries
         .filter((e) => e.isIntersecting)
         .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
@@ -57,7 +56,6 @@ export default function Navbar() {
       threshold: 0,
     });
 
-    /** Determine which section is currently in the viewport by scroll position */
     const computeInitialSection = () => {
       const viewMid = window.scrollY + window.innerHeight * 0.25;
       let active = 'hero';
@@ -70,7 +68,6 @@ export default function Navbar() {
       setActiveSection(active);
     };
 
-    // Delay to let AnimatePresence page transition complete
     const timer = setTimeout(() => {
       SCROLL_SECTIONS.forEach((id) => {
         const el = document.getElementById(id);
@@ -97,14 +94,11 @@ export default function Navbar() {
     };
   }, [mobileOpen]);
 
-  /** Scroll to a section on the homepage, or navigate to a separate page */
   const handleNav = useCallback(
     (link: (typeof navLinks)[number]) => {
       if (link.sectionId) {
-        // If not on homepage, navigate there first
         if (currentPage !== 'home') {
           navigate('home');
-          // After page transition, scroll to section
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
               const el = document.getElementById(link.sectionId!);
@@ -116,7 +110,6 @@ export default function Navbar() {
           el?.scrollIntoView({ behavior: 'smooth' });
         }
       } else {
-        // No sectionId → navigate to separate page (e.g. Contact, Register)
         navigate(link.page as PageName);
       }
       setMobileOpen(false);
@@ -124,12 +117,10 @@ export default function Navbar() {
     [currentPage, navigate]
   );
 
-  /** Determine if a nav link is the active one */
   const isActive = useCallback(
     (link: (typeof navLinks)[number]) => {
       if (currentPage !== 'home') return false;
       if (link.sectionId === 'hero') {
-        // "Home" is active when at the very top (hero section) or when no other section is detected
         return activeSection === 'hero' || activeSection === '';
       }
       return activeSection === link.sectionId;
@@ -139,14 +130,15 @@ export default function Navbar() {
 
   return (
     <>
+      {/* ── Glass Navbar ── */}
       <motion.header
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300 will-change-[background-color,backdrop-filter] ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 will-change-[background-color,backdrop-filter] ${
           scrolled
-            ? 'bg-white/70 dark:bg-black/60 backdrop-blur-md border-b border-black/5 dark:border-white/5'
-            : 'bg-transparent'
+            ? 'glass-navbar glass-navbar--scrolled'
+            : 'glass-navbar glass-navbar--transparent'
         }`}
       >
         <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 sm:px-8 lg:px-12">
@@ -177,7 +169,7 @@ export default function Navbar() {
                 <button
                   key={link.page}
                   onClick={() => handleNav(link)}
-                  className={`relative px-4 py-2 text-sm font-medium tracking-wide transition-colors duration-300 rounded-full ${
+                  className={`relative px-4 py-2 text-sm font-medium tracking-wide transition-colors duration-300 rounded-[11px] ${
                     active
                       ? 'text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
@@ -186,7 +178,11 @@ export default function Navbar() {
                   {active && (
                     <motion.span
                       layoutId="navbar-active"
-                      className="absolute inset-0 rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-black/10 dark:border-white/10"
+                      className="absolute inset-0 rounded-[11px] bg-white/[0.08] border border-white/[0.12]"
+                      style={{
+                        boxShadow:
+                          'inset 1px 1px 0 0 rgba(255,255,255,0.15), inset -1px -1px 0 0 rgba(255,255,255,0.03)',
+                      }}
                       transition={{
                         type: 'spring',
                         stiffness: 380,
@@ -202,21 +198,19 @@ export default function Navbar() {
 
           {/* ── Register CTA ── */}
           <div className="hidden lg:flex items-center">
-            <button
-              onClick={() => {
-                navigate('register');
-              }}
-              className="btn-luxury btn-primary-luxury px-6 py-2.5 text-sm font-medium"
+            <GradientButton
+              size="sm"
+              onClick={() => navigate('register')}
             >
               Register Now
-            </button>
+            </GradientButton>
           </div>
 
           {/* ── Mobile Hamburger ── */}
           <div className="flex lg:hidden items-center">
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="relative z-50 flex h-10 w-10 items-center justify-center rounded-xl"
+              className="relative z-50 flex h-10 w-10 items-center justify-center rounded-[11px]"
               aria-label="Toggle menu"
             >
               <AnimatePresence mode="wait">
@@ -251,7 +245,6 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <>
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -261,7 +254,6 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}
             />
 
-            {/* Panel */}
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
@@ -271,12 +263,10 @@ export default function Navbar() {
                 damping: 30,
                 stiffness: 300,
               }}
-              className="fixed top-0 right-0 bottom-0 z-40 w-[300px] glass-strong lg:hidden flex flex-col"
+              className="fixed top-0 right-0 bottom-0 z-40 w-[300px] glass-mobile-panel lg:hidden flex flex-col"
             >
-              {/* Panel header spacer */}
               <div className="h-20" />
 
-              {/* Navigation Links */}
               <div className="flex-1 flex flex-col gap-1 px-4 pt-4 overflow-y-auto">
                 {navLinks.map((link, i) => {
                   const active = isActive(link);
@@ -291,10 +281,10 @@ export default function Navbar() {
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       onClick={() => handleNav(link)}
-                      className={`w-full text-left px-5 py-3.5 rounded-xl text-base font-medium transition-all duration-300 ${
+                      className={`w-full text-left px-5 py-3.5 rounded-[11px] text-base font-medium transition-all duration-300 ${
                         active
-                          ? 'bg-black/[0.06] dark:bg-white/[0.08] text-foreground border border-black/10 dark:border-white/10'
-                          : 'text-muted-foreground hover:text-foreground hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
+                          ? 'bg-white/[0.08] text-foreground border border-white/[0.12]'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.04]'
                       }`}
                     >
                       {link.label}
@@ -303,20 +293,22 @@ export default function Navbar() {
                 })}
               </div>
 
-              {/* Register CTA in panel */}
-              <div className="p-6 border-t border-black/5 dark:border-white/5">
-                <motion.button
+              <div className="p-6 border-t border-white/[0.06]">
+                <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.4, duration: 0.35 }}
-                  onClick={() => {
-                    navigate('register');
-                    setMobileOpen(false);
-                  }}
-                  className="btn-luxury btn-primary-luxury w-full py-3 text-sm font-medium"
                 >
-                  Register Now
-                </motion.button>
+                  <GradientButton
+                    className="w-full"
+                    onClick={() => {
+                      navigate('register');
+                      setMobileOpen(false);
+                    }}
+                  >
+                    Register Now
+                  </GradientButton>
+                </motion.div>
               </div>
             </motion.div>
           </>

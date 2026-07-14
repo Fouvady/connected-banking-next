@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import { GradientButton } from '@/components/ui/gradient-button';
 import { useNavigation } from '@/store/navigation';
 import { ContainerScroll } from '@/components/ui/container-scroll-animation';
 import { ShaderAnimation } from '@/components/ui/shader-animation';
@@ -159,18 +160,19 @@ export default function Hero() {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="w-full max-w-7xl flex flex-col sm:flex-row gap-0 overflow-hidden rounded-b-[26px]"
           >
-            <button
+            <GradientButton
               onClick={() => navigate('events')}
-              className="btn-luxury btn-primary-luxury flex-1 py-4 text-sm !rounded-none sm:!rounded-l-[26px] sm:!rounded-r-none border-r-0"
+              className="flex-1 py-4 text-sm !rounded-none sm:!rounded-l-[26px] sm:!rounded-r-none border-r-0"
             >
               Explore Events
-            </button>
-            <button
+            </GradientButton>
+            <GradientButton
+              variant="variant"
               onClick={() => navigate('sponsors')}
-              className="btn-luxury flex-1 py-4 text-sm !rounded-none sm:!rounded-r-[26px] sm:!rounded-l-none border-l-0"
+              className="flex-1 py-4 text-sm !rounded-none sm:!rounded-r-[26px] sm:!rounded-l-none border-l-0"
             >
               Become a Sponsor
-            </button>
+            </GradientButton>
           </motion.div>
         </div>
 

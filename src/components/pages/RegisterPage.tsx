@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useNavigation } from '@/store/navigation';
 import { events } from '@/lib/data';
+import { GradientButton } from '@/components/ui/gradient-button';
 
 const titles = ['Mr', 'Ms', 'Dr'];
 const countries = ['Egypt', 'Kenya', 'Ethiopia', 'Ghana', 'South Africa', 'Oman', 'Saudi Arabia', 'Turkey'];
@@ -177,7 +178,8 @@ export default function RegisterPage() {
                       A confirmation email has been sent to {formData.email}
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3">
-                      <button
+                      <GradientButton
+                        variant="variant"
                         onClick={() => {
                           setIsSuccess(false);
                           setFormData({
@@ -186,17 +188,17 @@ export default function RegisterPage() {
                             specialRequirements: '', agreeTerms: false,
                           });
                         }}
-                        className="btn-luxury px-6 py-3 text-sm"
+                        className="px-6 py-3 text-sm"
                       >
                         Register Another
-                      </button>
-                      <button
+                      </GradientButton>
+                      <GradientButton
                         onClick={() => navigate('events')}
-                        className="btn-primary-luxury btn-luxury px-6 py-3 text-sm inline-flex items-center justify-center gap-2"
+                        className="px-6 py-3 text-sm inline-flex items-center justify-center gap-2"
                       >
                         View All Events
                         <ArrowRight className="w-4 h-4" />
-                      </button>
+                      </GradientButton>
                     </div>
                   </motion.div>
                 ) : (
@@ -430,10 +432,10 @@ export default function RegisterPage() {
                       </motion.p>
                     )}
 
-                    <button
+                    <GradientButton
                       type="submit"
                       disabled={isSubmitting}
-                      className="btn-primary-luxury btn-luxury w-full flex items-center justify-center gap-2 py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-center gap-2 py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {isSubmitting ? (
                         <>
@@ -446,7 +448,7 @@ export default function RegisterPage() {
                           <ArrowRight className="w-5 h-5" />
                         </>
                       )}
-                    </button>
+                    </GradientButton>
                   </motion.form>
                 )}
               </AnimatePresence>

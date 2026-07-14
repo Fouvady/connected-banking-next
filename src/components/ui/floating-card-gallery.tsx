@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { GradientButton } from '@/components/ui/gradient-button';
 
 interface FloatingCard {
   title: string;
@@ -229,9 +230,7 @@ const FloatingCardGallery = ({
                   )}
 
                   <div className="mt-auto">
-                    <button className="btn-luxury btn-primary-luxury px-6 py-2.5 text-sm">
-                      Learn More
-                    </button>
+                    <GradientButton size="sm">Learn More</GradientButton>
                   </div>
                 </motion.div>
               )}

@@ -25,6 +25,7 @@ import {
 import { useNavigation } from '@/store/navigation';
 import { regions, defaultAgenda, defaultFAQ, speakers, sponsors, galleryItems } from '@/lib/data';
 import { useScrollReveal, useCountUp } from '@/hooks/use-animations';
+import { GradientButton } from '@/components/ui/gradient-button';
 import type { AgendaItem, GalleryItem } from '@/types';
 
 // ─── Countdown State ─────────────────────────
@@ -128,13 +129,13 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
           <p className="text-muted-foreground/70 text-lg mb-8">
             The region you&apos;re looking for doesn&apos;t exist.
           </p>
-          <button
+          <GradientButton
             onClick={() => navigate('regions')}
-            className="btn-primary-luxury btn-luxury inline-flex items-center gap-2"
+            className="inline-flex items-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
             Go Back
-          </button>
+          </GradientButton>
         </motion.div>
       </div>
     );
@@ -169,16 +170,17 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            <motion.button
-              onClick={() => navigate('regions')}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2, duration: 0.5 }}
-              className="btn-luxury inline-flex items-center gap-2 px-4 py-2 text-sm mb-10"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Regions
-            </motion.button>
+            <GradientButton asChild className="inline-flex items-center gap-2 px-4 py-2 text-sm mb-10">
+              <motion.button
+                onClick={() => navigate('regions')}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.2, duration: 0.5 }}
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back to Regions
+              </motion.button>
+            </GradientButton>
 
             <motion.p
               initial={{ opacity: 0, y: 10 }}
@@ -481,14 +483,14 @@ function EventDetailsSection({ event, registrationPercent }: { event: NonNullabl
         </div>
       </div>
 
-      <button
+      <GradientButton
         onClick={() => navigate('register')}
-        className="btn-primary-luxury btn-luxury inline-flex items-center gap-2"
+        className="inline-flex items-center gap-2"
       >
         <Ticket className="w-4 h-4" />
         Register Now
         <ArrowRight className="w-4 h-4" />
-      </button>
+      </GradientButton>
     </motion.div>
   );
 }
@@ -720,13 +722,14 @@ function FeaturedSpeakersSection({ regionSpeakers, regionName }: { regionSpeaker
         transition={{ delay: 0.4 }}
         className="text-center mt-10"
       >
-        <button
+        <GradientButton
+          variant="variant"
           onClick={() => navigate('speakers')}
-          className="btn-luxury inline-flex items-center gap-2 text-sm"
+          className="inline-flex items-center gap-2 text-sm"
         >
           View All Speakers
           <ArrowRight className="w-4 h-4" />
-        </button>
+        </GradientButton>
       </motion.div>
     </div>
   );
@@ -989,14 +992,14 @@ function ContactSection() {
           ))}
         </div>
 
-        <button
+        <GradientButton
           onClick={() => navigate('register')}
-          className="btn-primary-luxury btn-luxury w-full sm:w-auto inline-flex items-center justify-center gap-2"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2"
         >
           <Ticket className="w-4 h-4" />
           Register for This Event
           <ArrowRight className="w-4 h-4" />
-        </button>
+        </GradientButton>
       </motion.div>
     </div>
   );

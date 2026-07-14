@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Camera, ArrowLeft } from 'lucide-react';
 import { useNavigation } from '@/store/navigation';
+import { GradientButton } from '@/components/ui/gradient-button';
 import {
   ContainerScroll,
   ContainerSticky,
@@ -150,18 +151,18 @@ export default function GalleryPage() {
         </ContainerAnimated>
 
         <ContainerAnimated className="flex justify-center gap-3 mt-6">
-          <button
-            className="btn-luxury btn-primary-luxury gap-2 px-6 py-2.5 text-sm"
+          <GradientButton
+            className="gap-2 px-6 py-2.5 text-sm"
             onClick={() => navigate('register')}
           >
             <Camera className="size-4" />
             Register for Next Event
-          </button>
-          <button
-            variant="link" className="btn-luxury px-6 py-2.5 text-sm" onClick={() => navigate('events')}
+          </GradientButton>
+          <GradientButton
+            variant="variant" className="px-6 py-2.5 text-sm" onClick={() => navigate('events')}
           >
             View Events
-          </button>
+          </GradientButton>
         </ContainerAnimated>
       </ContainerStagger>
 
@@ -257,15 +258,15 @@ export default function GalleryPage() {
             Register for our upcoming summits and experience these moments firsthand.
           </p>
           <div className="flex justify-center gap-3">
-          <button
-            className="btn-luxury btn-primary-luxury gap-2 px-6 py-2.5 text-sm"
+          <GradientButton
+            className="gap-2 px-6 py-2.5 text-sm"
             onClick={() => navigate('register')}
           >
             Register Now
-          </button>
-          <button className="btn-luxury px-6 py-2.5 text-sm" onClick={() => navigate('contact')}>
+          </GradientButton>
+          <GradientButton variant="variant" className="px-6 py-2.5 text-sm" onClick={() => navigate('contact')}>
             Get in Touch
-          </button>
+          </GradientButton>
           </div>
         </motion.div>
       </div>

@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Users, Lightbulb, ArrowRight, Target, Globe, TrendingUp, Award } from 'lucide-react';
 import { useNavigation } from '@/store/navigation';
+import { GradientButton } from '@/components/ui/gradient-button';
 
 const teamMembers = [
   {
@@ -271,13 +272,13 @@ export default function AboutPage() {
             <p className="text-muted-foreground mb-8 text-lg">
               Join the most influential banking summit in Africa and the Middle East.
             </p>
-            <button
+            <GradientButton
               onClick={() => navigate('register')}
-              className="btn-primary-luxury btn-luxury inline-flex items-center gap-2 text-lg px-8 py-4"
+              className="inline-flex items-center gap-2 text-lg px-8 py-4"
             >
               Join Us
               <ArrowRight className="w-5 h-5" />
-            </button>
+            </GradientButton>
           </div>
         </motion.div>
       </section>

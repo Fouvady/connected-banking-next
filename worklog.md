@@ -128,3 +128,27 @@ Stage Summary:
 - VLM verification confirmed: tablet frame is visible with 3D tilt, buttons show "prismatic/rainbow-like glowing border" effect
 - No runtime errors in browser console
 - Lint passes clean
+---
+Task ID: gradient-button-integration
+Agent: Main
+Task: Integrate new @property-based animated gradient button component
+
+Work Log:
+- Verified gradient-button.tsx component already exists with correct CVA setup
+- Replaced old glass-style .gradient-button CSS with new @property-based radial gradient animation CSS (16 @property declarations)
+- Renamed internal --border-angle to --btn-border-angle to avoid conflict with existing glow-border animation system
+- Removed 160+ lines of legacy btn-luxury / btn-primary-luxury CSS
+- Fixed floating-card-gallery.tsx: replaced <button className="btn-luxury"> with <GradientButton size="sm">
+- Fixed page.tsx 404 page: replaced <button className="btn-luxury"> with <GradientButton>
+- Updated LuxuryButton.tsx (dead code) to use GradientButton internally
+- Verified zero remaining btn-luxury references across codebase
+- Lint passes clean, dev server compiles with no errors
+- Browser-verified: homepage, events page, regions page all render correctly with new gradient buttons
+- No JS console errors on any tested page
+
+Stage Summary:
+- New gradient button uses CSS @property for smooth animated radial gradient transitions on hover
+- Default variant: dark crimson/purple radial gradient → warm pink/orange on hover
+- Variant style: deep blue/teal/lime radial gradient → inverted on hover
+- Animated gradient border using mask-composite technique
+- All ~40+ button instances across 12+ files already use GradientButton component — zero migration needed

@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { Calendar, MapPin, Users, ArrowRight, Sparkles } from 'lucide-react';
 import { useNavigation } from '@/store/navigation';
+import { GradientButton } from '@/components/ui/gradient-button';
 import { events } from '@/lib/data';
 
 function formatDate(dateStr: string) {
@@ -161,13 +162,13 @@ export default function EventsPage() {
                             <Users className="w-4 h-4" />
                             <span>{event.capacity - event.registered} spots remaining</span>
                           </div>
-                          <button
+                          <GradientButton
                             onClick={() => navigate('register')}
-                            className="btn-primary-luxury btn-luxury inline-flex items-center gap-2 text-sm px-5 py-2.5"
+                            className="inline-flex items-center gap-2 text-sm px-5 py-2.5"
                           >
                             Register
                             <ArrowRight className="w-4 h-4" />
-                          </button>
+                          </GradientButton>
                         </div>
                       </div>
                     </motion.div>

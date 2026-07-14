@@ -5,6 +5,7 @@ import { useNavigation } from '@/store/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+import { GradientButton } from '@/components/ui/gradient-button';
 
 // Homepage sections
 import Hero from '@/components/home/Hero';
@@ -91,12 +92,9 @@ function PageContent() {
             <div className="text-center">
               <h1 className="text-6xl font-extralight gradient-text mb-4">404</h1>
               <p className="text-neutral-400 mb-8">Page not found</p>
-              <button
-                onClick={() => useNavigation.getState().navigate('home')}
-                className="btn-luxury btn-primary-luxury px-8 py-3"
-              >
+              <GradientButton onClick={() => useNavigation.getState().navigate('home')}>
                 Go Home
-              </button>
+              </GradientButton>
             </div>
           </div>
         );

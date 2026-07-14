@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useNavigation } from '@/store/navigation';
+import { GradientButton } from '@/components/ui/gradient-button';
 import {
   ContainerScroll,
   ContainerSticky,
@@ -155,13 +156,14 @@ export default function Gallery() {
         transition={{ duration: 0.8 }}
         className="relative z-20 text-center py-16"
       >
-        <button
+        <GradientButton
+          variant="variant"
           onClick={() => navigate('gallery')}
-          className="btn-luxury inline-flex items-center gap-2 px-8 py-3"
+          className="inline-flex items-center gap-2 px-8 py-3"
         >
           View Full Gallery
           <ArrowRight className="w-4 h-4" />
-        </button>
+        </GradientButton>
       </motion.div>
     </section>
   );

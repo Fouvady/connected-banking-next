@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { navLinks, events } from '@/lib/data';
 import { useNavigation } from '@/store/navigation';
+import { GradientButton } from '@/components/ui/gradient-button';
 import type { PageName } from '@/types';
 import { useScrollReveal } from '@/hooks/use-animations';
 
@@ -110,9 +111,9 @@ export default function Footer() {
                   className="w-full pl-11 pr-4 py-3 bg-white/[0.04] border border-white/10 rounded-full text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#6EE7FF]/50 focus:ring-1 focus:ring-[#6EE7FF]/20 transition-all"
                 />
               </div>
-              <button
+              <GradientButton
                 onClick={handleSubscribe}
-                className="btn-luxury btn-primary-luxury px-6 py-3 text-sm font-medium flex items-center gap-2 shrink-0"
+                className="px-6 py-3 text-sm font-medium flex items-center gap-2 shrink-0"
               >
                 {subscribed ? (
                   'Subscribed ✓'
@@ -121,7 +122,7 @@ export default function Footer() {
                     Subscribe <Send size={14} />
                   </>
                 )}
-              </button>
+              </GradientButton>
             </div>
           </div>
         </motion.div>
