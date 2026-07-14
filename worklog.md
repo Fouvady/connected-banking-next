@@ -152,3 +152,26 @@ Stage Summary:
 - Variant style: deep blue/teal/lime radial gradient → inverted on hover
 - Animated gradient border using mask-composite technique
 - All ~40+ button instances across 12+ files already use GradientButton component — zero migration needed
+---
+Task ID: aurora-edge-buttons
+Agent: Main
+Task: Replace gradient buttons with unique Aurora Edge rotating border design
+
+Work Log:
+- Designed "Aurora Edge" button: rotating conic-gradient border using @property --aurora-angle
+- Default variant: Cyan (#6EE7FF) → Indigo (#818cf8) → Purple (#a855f7) → Pink (#ec4899) rotating border
+- Secondary variant: Emerald (#34d399) → Teal (#2dd4bf) → Cyan (#22d3ee) → Gold (#fbbf24) rotating border
+- Dark button body (#0a0a12) with subtle inset top highlight
+- Hover: glow intensifies (0.08 → 0.22), button lifts 2px, deeper shadow
+- Active: press-down effect (scale 0.97), reduced glow
+- Used background-clip: padding-box/border-box technique (no pseudo-elements needed)
+- Removed 16 @property declarations from old radial-gradient approach
+- Removed all pseudo-element CSS (::before, ::after) to avoid z-index stacking issues
+- Verified: lint clean, no JS errors, buttons render on homepage/events/footer
+- VLM confirmed: gradient border visible, dark background, readable white text, glow on hover
+
+Stage Summary:
+- New button style: dark body + slowly rotating rainbow conic-gradient border + glow
+- Pure CSS animation via @property --aurora-angle (GPU-accelerated)
+- Zero pseudo-elements — cleanest possible implementation
+- Two color palettes: cyan/purple/pink (default) and emerald/teal/gold (variant)
