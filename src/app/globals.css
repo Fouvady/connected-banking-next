@@ -145,61 +145,161 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ═══════════════════════════════════════════════════════════
-   GLASS NAVBAR — Liquid glass morphism
+   GLASS NAVBAR — Floating premium glass morphism
    ═══════════════════════════════════════════════════════════ */
+
+/* ── Container glass (default / transparent) ── */
 .glass-navbar {
-  position: relative;
+  background: rgba(10, 10, 15, 0.55);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.25),
+    0 0 40px rgba(110, 231, 255, 0.04);
+  transition:
+    background 400ms ease,
+    backdrop-filter 400ms ease,
+    -webkit-backdrop-filter 400ms ease,
+    border-color 400ms ease,
+    box-shadow 400ms ease;
 }
 
+/* ── Cyan light reflection on top-left edge ── */
 .glass-navbar::before {
   content: '';
   position: absolute;
-  inset: 0;
-  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 60%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(110, 231, 255, 0.2) 0%,
+    rgba(110, 231, 255, 0.05) 60%,
+    transparent 100%
+  );
+  border-radius: 20px 20px 0 0;
+  z-index: 1;
   pointer-events: none;
 }
 
-.glass-navbar--transparent::before {
+/* Remove highlight once scrolled */
+.glass-navbar--scrolled::before {
   background: transparent;
 }
 
+/* ── Container glass (scrolled) ── */
 .glass-navbar--scrolled {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(24px) saturate(1.6);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  background: linear-gradient(
-    180deg,
-    rgba(20, 20, 24, 0.72) 0%,
-    rgba(10, 10, 14, 0.65) 100%
-  );
+  background: rgba(10, 10, 15, 0.78);
+  backdrop-filter: blur(28px) saturate(1.8);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  border-color: rgba(255, 255, 255, 0.12);
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 8px 32px rgba(0, 0, 0, 0.3);
+    0 4px 24px rgba(0, 0, 0, 0.35),
+    0 0 60px rgba(110, 231, 255, 0.08);
 }
 
-.glass-navbar--scrolled::before {
+/* ═══════════════════════════════════════════════════════════
+   NAV LINKS — Hover & active states
+   ═══════════════════════════════════════════════════════════ */
+.nav-link {
+  color: rgba(255, 255, 255, 0.7);
+  transition:
+    color 300ms ease-out,
+    text-shadow 300ms ease-out,
+    transform 300ms ease-out;
+  position: relative;
+}
+
+.nav-link:hover {
+  color: rgba(255, 255, 255, 1);
+  text-shadow: 0 0 20px rgba(110, 231, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+/* ── Active link with glowing underline ── */
+.nav-link-active {
+  color: #fff;
+  position: relative;
+}
+
+.nav-link-active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(110, 231, 255, 0.8) 0%,
+    rgba(110, 231, 255, 0.2) 100%
+  );
+  box-shadow: 0 0 12px rgba(110, 231, 255, 0.4);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   NAV CTA — Register button
+   ═══════════════════════════════════════════════════════════ */
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 32px;
+  border-radius: 18px;
+  border: 1px solid rgba(110, 231, 255, 0.25);
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.04) 0%,
-    transparent 40%,
-    transparent 60%,
-    rgba(110, 231, 255, 0.02) 100%
+    rgba(110, 231, 255, 0.15) 0%,
+    rgba(168, 85, 247, 0.15) 100%
   );
+  box-shadow:
+    0 0 20px rgba(110, 231, 255, 0.1),
+    0 0 40px rgba(168, 85, 247, 0.05);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Mobile glass panel */
+.nav-cta:hover {
+  transform: scale(1.03);
+  border-color: rgba(110, 231, 255, 0.45);
+  box-shadow:
+    0 0 28px rgba(110, 231, 255, 0.2),
+    0 0 56px rgba(168, 85, 247, 0.1);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   NAV LOGO — Hover glow
+   ═══════════════════════════════════════════════════════════ */
+.nav-logo {
+  transition: text-shadow 400ms ease;
+}
+
+.nav-logo:hover {
+  text-shadow: 0 0 25px rgba(110, 231, 255, 0.2);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOBILE PANEL — Slide-out glass drawer
+   ═══════════════════════════════════════════════════════════ */
 .glass-mobile-panel {
-  backdrop-filter: blur(32px) saturate(1.4);
-  -webkit-backdrop-filter: blur(32px) saturate(1.4);
   background: linear-gradient(
     180deg,
-    rgba(14, 14, 18, 0.92) 0%,
-    rgba(8, 8, 12, 0.96) 100%
+    rgba(10, 10, 15, 0.92) 0%,
+    rgba(5, 5, 10, 0.96) 100%
   );
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(40px) saturate(1.6);
+  -webkit-backdrop-filter: blur(40px) saturate(1.6);
+  border-left: 1px solid rgba(110, 231, 255, 0.1);
   box-shadow:
     -8px 0 32px rgba(0, 0, 0, 0.4),
-    inset 1px 0 0 0 rgba(255, 255, 255, 0.05);
+    inset 0 1px 0 0 rgba(110, 231, 255, 0.06);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -635,56 +735,7 @@ h1, h2, h3, h4, h5, h6,
     inset 0 2px 4px rgba(0, 0, 0, 0.25);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   GLASS NAVBAR
-   ═══════════════════════════════════════════════════════════ */
-.glass-navbar-scrolled {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.08) 0%,
-    rgba(255, 255, 255, 0.03) 50%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  backdrop-filter: blur(40px) saturate(1.6);
-  -webkit-backdrop-filter: blur(40px) saturate(1.6);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow:
-    0 6px 6px rgba(0, 0, 0, 0.15),
-    0 0 20px rgba(0, 0, 0, 0.06),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
-}
 
-.glass-navbar-panel {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.08) 0%,
-    rgba(255, 255, 255, 0.04) 50%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  backdrop-filter: blur(40px) saturate(1.6);
-  -webkit-backdrop-filter: blur(40px) saturate(1.6);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    -6px 0 12px rgba(0, 0, 0, 0.15),
-    inset 1px 0 0 rgba(255, 255, 255, 0.06);
-}
-
-.glass-nav-pill {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.15),
-    inset -1px -1px 0 rgba(255, 255, 255, 0.03);
-}
-
-.glass-nav-active {
-  color: var(--foreground);
-}
 
 /* ═══════════════════════════════════════════════════════════
    SECTION DIVIDER
