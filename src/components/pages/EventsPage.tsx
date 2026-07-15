@@ -46,8 +46,8 @@ export default function EventsPage() {
             <Sparkles className="w-4 h-4 text-blue-400" />
             <span>{events.length} Upcoming Events Across 8 Regions</span>
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
-            <span className="gradient-text">Our Events</span>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl editorial-heading mb-6">
+            Our Events
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Explore our calendar of premium banking summits across Africa and the Middle East.

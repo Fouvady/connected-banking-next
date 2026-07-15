@@ -82,8 +82,8 @@ export default function AboutPage() {
             <Globe className="w-4 h-4 text-blue-400" />
             <span>Connecting Banking Leaders Since 2020</span>
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
-            <span className="gradient-text">About Connected</span>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl editorial-heading mb-6">
+            About Connected
             <br />
             <span className="gradient-text-accent">Banking Summit</span>
           </h1>

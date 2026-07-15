@@ -98,13 +98,12 @@ export default function SponsorsMarquee() {
           transition={{ duration: 0.7, ease: EASE }}
           className="text-center mb-4"
           style={{
-            fontSize: '12px',
             fontWeight: 700,
             letterSpacing: '0.35em',
             color: '#67E8F9',
             opacity: 0.9,
             textTransform: 'uppercase',
-            fontFamily: 'var(--font-geist, "Inter", system-ui, sans-serif)',
+            fontFamily: 'var(--font-display, "General Sans", system-ui, sans-serif)',
           }}
         >
           Trusted By The Best
@@ -115,14 +114,14 @@ export default function SponsorsMarquee() {
           initial={{ opacity: 0, y: 16 }}
           animate={isVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, delay: 0.08, ease: EASE }}
-          className="gradient-text text-center mb-14"
+          className="text-center mb-14"
           style={{
-            fontWeight: 900,
-            letterSpacing: '-0.05em',
+            fontWeight: 700,
+            letterSpacing: '-0.03em',
             fontSize: 'clamp(2rem, 4.5vw, 3rem)',
             lineHeight: 1.05,
-            color: '#F8FAFC',
-            fontFamily: 'var(--font-geist, var(--font-sora, "Sora"), system-ui, sans-serif)',
+            color: '#F2F5F8',
+            fontFamily: 'var(--font-display, "General Sans", system-ui, sans-serif)',
           }}
         >
           Our Sponsors & Partners
@@ -145,7 +144,7 @@ export default function SponsorsMarquee() {
                   fontWeight: 700,
                   letterSpacing: '0.30em',
                   color: 'rgba(103,232,249,0.85)',
-                  fontFamily: 'var(--font-geist, "Inter", system-ui, sans-serif)',
+                  fontFamily: 'var(--font-display, "General Sans", system-ui, sans-serif)',
                 }}
               >
                 {tier.label}

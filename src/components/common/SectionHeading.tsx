@@ -34,16 +34,16 @@ export default function SectionHeading({
       className={`flex flex-col ${alignment} gap-4 mb-12 md:mb-16 ${className}`}
     >
       {label && (
-        <span className="text-xs font-semibold tracking-[0.2em] uppercase text-muted-foreground">
+        <span className="section-label">
           {label}
         </span>
       )}
-      <h2 className="text-4xl md:text-5xl lg:text-6xl font-light leading-tight gradient-text">
+      <h2 className="text-4xl md:text-5xl lg:text-6xl editorial-heading leading-tight">
         {title}
       </h2>
       {description && (
         <p
-          className={`text-muted-foreground text-base md:text-lg leading-relaxed ${
+          className={`body-text-lg ${
             align === 'center' ? 'max-w-2xl mx-auto' : 'max-w-2xl'
           }`}
         >

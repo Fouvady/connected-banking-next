@@ -111,8 +111,8 @@ export default function RegisterPage() {
             <Sparkles className="w-4 h-4 text-blue-400" />
             <span>Secure Your Spot Today</span>
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
-            <span className="gradient-text">Register Now</span>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl editorial-heading mb-6">
+            Register Now
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Join 5,000+ banking leaders. Choose your event, complete the form, and

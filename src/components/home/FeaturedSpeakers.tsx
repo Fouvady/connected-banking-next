@@ -24,10 +24,10 @@ export default function FeaturedSpeakers() {
           <p className="section-label mb-4">
             World-Class Speakers
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text mb-6">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl editorial-heading mb-6">
             Featured Speakers
           </h2>
-          <p className="text-base md:text-[22px] text-[#C6D0E0] max-w-xl mx-auto">
+          <p className="body-text-lg max-w-xl mx-auto">
             Industry leaders shaping the future of banking
           </p>
         </motion.div>

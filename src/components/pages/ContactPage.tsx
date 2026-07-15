@@ -70,8 +70,8 @@ export default function ContactPage() {
             <MessageSquare className="w-4 h-4 text-blue-400" />
             <span>We&apos;d Love to Hear From You</span>
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
-            <span className="gradient-text">Contact Us</span>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl editorial-heading mb-6">
+            Contact Us
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Have questions about our events, sponsorship, or speaking opportunities?

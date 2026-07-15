@@ -81,7 +81,7 @@ export default function Statistics() {
           <p className="section-label mb-4">
             Our Impact
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl editorial-heading">
             By The Numbers
           </h2>
         </motion.div>

@@ -125,8 +125,8 @@ export default function GalleryPage() {
         </ContainerAnimated>
 
         <ContainerAnimated>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
-            <span className="gradient-text">Gallery</span>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl editorial-heading mb-4">
+            Gallery
           </h1>
         </ContainerAnimated>
 

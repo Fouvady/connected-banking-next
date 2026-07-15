@@ -151,8 +151,8 @@ export default function SponsorsPage() {
             <Handshake className="w-4 h-4 text-blue-400" />
             <span>20+ Industry-Leading Partners</span>
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
-            <span className="gradient-text">Our Sponsors</span>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl editorial-heading mb-6">
+            Our Sponsors
             <br />
             <span className="gradient-text-accent">&amp; Partners</span>
           </h1>

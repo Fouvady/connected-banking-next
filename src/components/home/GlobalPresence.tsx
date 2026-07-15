@@ -49,14 +49,14 @@ export default function GlobalPresence() {
           >
             Where We Connect
           </motion.p>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] bg-linear-to-b from-white/90 via-white/80 to-[#6EE7FF]/60 bg-clip-text text-transparent mb-4 leading-[1.1]">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl editorial-heading mb-4 leading-[1.05]">
             Global Presence
           </h2>
           <motion.p
             initial={{ opacity: 0 }}
             animate={isVisible ? { opacity: 1 } : {}}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-base md:text-[22px] text-[#C6D0E0] max-w-lg mx-auto px-4"
+            className="body-text-lg max-w-lg mx-auto px-4"
           >
             Across 8 strategic markets spanning Africa and the Middle East
           </motion.p>

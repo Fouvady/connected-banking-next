@@ -153,10 +153,10 @@ export default function Navbar() {
             }}
             className="flex flex-col gap-0.5 group"
           >
-            <span className="text-xl font-bold tracking-[0.25em] text-foreground transition-colors group-hover:text-blue-400">
+            <span className="text-xl font-bold tracking-[0.25em] text-foreground nav-logo-typography transition-colors group-hover:text-blue-400">
               CBS
             </span>
-            <span className="hidden sm:block text-[9px] font-medium tracking-[0.3em] uppercase text-muted-foreground">
+            <span className="hidden sm:block text-[9px] font-medium tracking-[0.3em] uppercase text-muted-foreground nav-logo-subtitle">
               Connected Banking Summit
             </span>
           </button>
@@ -169,10 +169,10 @@ export default function Navbar() {
                 <button
                   key={link.page}
                   onClick={() => handleNav(link)}
-                  className={`relative px-4 py-2 text-sm font-medium tracking-wide transition-colors duration-300 rounded-[11px] ${
+                  className={`relative px-4 py-2 nav-typography rounded-[11px] ${
                     active
                       ? 'text-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
+                      : 'text-muted-foreground'
                   }`}
                 >
                   {active && (

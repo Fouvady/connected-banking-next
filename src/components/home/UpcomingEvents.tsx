@@ -29,10 +29,10 @@ export default function UpcomingEvents() {
           <p className="section-label mb-4">
             Mark Your Calendar
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text mb-6">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl editorial-heading mb-6">
             Upcoming Events
           </h2>
-          <p className="text-base md:text-[22px] text-[#C6D0E0] max-w-xl mx-auto">
+          <p className="body-text-lg max-w-xl mx-auto">
             Premium banking summits across Africa and the Middle East
           </p>
         </motion.div>

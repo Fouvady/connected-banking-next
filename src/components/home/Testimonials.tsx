@@ -36,7 +36,7 @@ export default function Testimonials() {
           <p className="section-label mb-4">
             Testimonials
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl editorial-heading">
             What Leaders Say
           </h2>
         </motion.div>

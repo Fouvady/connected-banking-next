@@ -35,35 +35,46 @@ export default function Hero() {
           />
         </div>
 
-        {/* Hero glow behind heading text */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] rounded-full bg-[#6EE7FF] opacity-[0.08] blur-[120px] pointer-events-none" />
-
-        {/* Content overlay */}
+        {/* Architectural glass headline container */}
         <div className="relative z-10 flex flex-col items-center px-5">
-          <motion.p
-            initial={{ opacity: 0.5, y: 100, filter: 'blur(10px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{
-              delay: 0.3,
-              duration: 0.8,
-              ease: 'easeInOut',
-            }}
-            className="py-4 text-center text-5xl md:text-7xl lg:text-[84px] font-bold tracking-[-0.04em] leading-[0.95] hero-text-shadow bg-gradient-to-br from-slate-200 via-slate-100 to-slate-300 bg-clip-text text-transparent"
-          >
-            CONNECTED
-            <br />
-            <span className="font-light">
-              BANKING
-            </span>
-            <br />
-            SUMMIT
-          </motion.p>
+          {/* Layer 5: Background ambient lighting */}
+          <div className="glass-headline__glow" />
 
+          {/* Layer 4: Ambient glow layer */}
+          <div className="glass-headline__ambient">
+            {/* Layer 3: Soft shadow layer — depth */}
+            <div className="glass-headline__depth">
+              {/* Layer 2: Fresnel edge highlight */}
+              <div className="glass-headline__fresnel">
+                {/* Layer 1: Front glass material */}
+                <motion.h1
+                  initial={{ opacity: 0.5, y: 100, filter: 'blur(10px)' }}
+                  whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{
+                    delay: 0.3,
+                    duration: 0.8,
+                    ease: 'easeInOut',
+                  }}
+                  className="py-4 text-center text-[52px] md:text-[80px] lg:text-[110px] xl:text-[130px] glass-headline"
+                >
+                  CONNECTED
+                  <br />
+                  <span className="glass-headline--secondary">
+                    BANKING
+                  </span>
+                  <br />
+                  SUMMIT
+                </motion.h1>
+              </div>
+            </div>
+          </div>
+
+          {/* Subtitle */}
           <motion.p
             initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.8, delay: 0.8 }}
-            className="text-lg md:text-[22px] max-w-xl mx-auto mt-6 font-light text-center text-[#C6D0E0]"
+            className="glass-headline__subtitle text-lg md:text-[22px] max-w-xl mx-auto mt-6 text-center"
           >
             Africa &amp; Middle East&apos;s Premier Banking Event
           </motion.p>
@@ -100,7 +111,7 @@ export default function Hero() {
               <p className="section-label mb-5">
                 Connecting Financial Leaders Across the Region
               </p>
-              <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-[-0.04em] gradient-text hero-text-shadow leading-[0.9]">
+              <h2 className="text-3xl md:text-5xl lg:text-6xl editorial-heading leading-[1.05]">
                 The Future of
                 <br />
                 Banking is Connected
@@ -201,7 +212,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-xs md:text-sm uppercase tracking-[0.3em] text-white/50 mb-5"
+            className="section-label text-xs md:text-sm mb-5"
           >
             Redefining Financial Services
           </motion.p>
@@ -209,11 +220,11 @@ export default function Hero() {
             initial={{ opacity: 0, y: 40, filter: 'blur(10px)' }}
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 1, delay: 0.4 }}
-            className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-[-0.04em] leading-[0.95] text-white max-w-4xl"
+            className="text-4xl md:text-6xl lg:text-7xl editorial-heading leading-[1.05] max-w-4xl"
           >
             Where Innovation
             <br />
-            <span className="bg-gradient-to-r from-[#6EE7FF]/60 via-[#6EE7FF] to-[#6EE7FF]/60 bg-clip-text text-transparent">
+            <span style={{ color: 'rgba(110, 231, 255, 0.7)' }}>
               Meets Banking
             </span>
           </motion.h2>
@@ -221,7 +232,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.8, delay: 0.8 }}
-            className="text-white/40 text-base md:text-lg max-w-xl mx-auto mt-6"
+            className="body-text-lg text-white/40 text-base md:text-lg max-w-xl mx-auto mt-6"
           >
             Discover cutting-edge technologies, forge strategic partnerships,
             and shape the future of financial services across the region.

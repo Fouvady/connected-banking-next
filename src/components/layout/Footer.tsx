@@ -133,7 +133,7 @@ export default function Footer() {
             {/* Brand Column */}
             <motion.div variants={fadeUp} className="sm:col-span-2 lg:col-span-1">
               <button onClick={() => handleNav('home')} className="group">
-                <span className="text-2xl font-bold tracking-[0.25em] text-white group-hover:text-[#6EE7FF] transition-colors">
+                <span className="text-2xl font-bold tracking-[0.25em] text-white group-hover:text-[#6EE7FF] transition-colors nav-logo-typography">
                   CBS
                 </span>
               </button>

@@ -42,8 +42,8 @@ export default function SpeakersPage() {
             <Mic className="w-4 h-4 text-blue-400" />
             <span>{speakers.length} World-Class Speakers</span>
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-6">
-            <span className="gradient-text">Our Speakers</span>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl editorial-heading mb-6">
+            Our Speakers
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Central bank governors, CEOs, and innovation leaders shaping the future of banking.
