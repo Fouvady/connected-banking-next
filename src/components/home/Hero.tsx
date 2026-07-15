@@ -35,37 +35,39 @@ export default function Hero() {
           />
         </div>
 
-        {/* Architectural glass headline container */}
+        {/* Architectural headline */}
         <div className="relative z-10 flex flex-col items-center px-5">
-          {/* Layer 5: Background ambient lighting */}
-          <div className="glass-headline__glow" />
+          {/* Very subtle ambient light — not glow */}
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[500px] rounded-full pointer-events-none"
+            style={{
+              background: 'radial-gradient(ellipse 70% 45% at 50% 50%, rgba(200, 220, 240, 0.018) 0%, transparent 70%)',
+            }}
+          />
 
-          {/* Layer 4: Ambient glow layer */}
-          <div className="glass-headline__ambient">
-            {/* Layer 3: Soft shadow layer — depth */}
-            <div className="glass-headline__depth">
-              {/* Layer 2: Fresnel edge highlight */}
-              <div className="glass-headline__fresnel">
-                {/* Layer 1: Front glass material */}
-                <motion.h1
-                  initial={{ opacity: 0.5, y: 100, filter: 'blur(10px)' }}
-                  whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{
-                    delay: 0.3,
-                    duration: 0.8,
-                    ease: 'easeInOut',
-                  }}
-                  className="py-4 text-center text-[52px] md:text-[80px] lg:text-[110px] xl:text-[130px] glass-headline"
-                >
-                  CONNECTED
-                  <br />
-                  <span className="glass-headline--secondary">
-                    BANKING
-                  </span>
-                  <br />
-                  SUMMIT
-                </motion.h1>
-              </div>
+          {/* Soft shadow wrapper */}
+          <div className="hero-headline__shadow">
+            {/* Light sweep container */}
+            <div className="hero-sweep">
+              <motion.h1
+                initial={{ opacity: 0.5, y: 100, filter: 'blur(10px)' }}
+                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{
+                  delay: 0.3,
+                  duration: 0.8,
+                  ease: 'easeInOut',
+                }}
+                className="text-[46px] sm:text-[60px] md:text-[80px] lg:text-[105px] xl:text-[110px] glass-headline text-center"
+                style={{ maxWidth: 900 }}
+              >
+                CONNECTED
+                <br />
+                <span className="glass-headline--light">
+                  BANKING
+                </span>
+                <br />
+                SUMMIT
+              </motion.h1>
             </div>
           </div>
 
@@ -74,7 +76,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.8, delay: 0.8 }}
-            className="glass-headline__subtitle text-lg md:text-[22px] max-w-xl mx-auto mt-6 text-center"
+            className="glass-headline__subtitle text-[17px] md:text-[20px] max-w-[420px] mx-auto mt-8 text-center"
           >
             Africa &amp; Middle East&apos;s Premier Banking Event
           </motion.p>
@@ -87,14 +89,14 @@ export default function Hero() {
           transition={{ delay: 1.2, duration: 1 }}
           className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
         >
-          <span className="text-xs uppercase tracking-widest text-white/30">
+          <span className="text-xs uppercase tracking-widest text-white/25">
             Scroll to explore
           </span>
           <motion.div
             animate={{ y: [0, 8, 0] }}
             transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <ChevronDown className="w-5 h-5 text-white/20" />
+            <ChevronDown className="w-5 h-5 text-white/15" />
           </motion.div>
         </motion.div>
       </div>
