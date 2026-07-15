@@ -153,23 +153,21 @@ export default function Hero() {
         </ContainerScroll>
 
         {/* CTA Buttons */}
-        <div className="relative z-10 -mt-48 md:-mt-36 mb-16 flex justify-center px-0">
+        <div className="relative z-10 -mt-48 md:-mt-36 mb-16 flex justify-center px-5">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="w-full max-w-7xl flex flex-col sm:flex-row gap-0 overflow-hidden rounded-b-[26px]"
+            className="flex items-center gap-7"
           >
             <GradientButton
               onClick={() => navigate('events')}
-              className="flex-1 py-4 text-sm !rounded-none sm:!rounded-l-[26px] sm:!rounded-r-none border-r-0"
             >
               Explore Events
             </GradientButton>
             <GradientButton
               variant="variant"
               onClick={() => navigate('sponsors')}
-              className="flex-1 py-4 text-sm !rounded-none sm:!rounded-r-[26px] sm:!rounded-l-none border-l-0"
             >
               Become a Sponsor
             </GradientButton>

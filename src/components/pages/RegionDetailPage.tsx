@@ -170,7 +170,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            <GradientButton asChild className="inline-flex items-center gap-2 px-4 py-2 text-sm mb-10">
+            <GradientButton asChild size="sm" className="inline-flex items-center gap-2 mb-10">
               <motion.button
                 onClick={() => navigate('regions')}
                 initial={{ opacity: 0, x: -20 }}

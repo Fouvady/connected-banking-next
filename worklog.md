@@ -175,3 +175,28 @@ Stage Summary:
 - Pure CSS animation via @property --aurora-angle (GPU-accelerated)
 - Zero pseudo-elements — cleanest possible implementation
 - Two color palettes: cyan/purple/pink (default) and emerald/teal/gold (variant)
+---
+Task ID: premium-glass-button-redesign
+Agent: Main
+Task: Premium Floating Glass Button Redesign per detailed spec
+
+Work Log:
+- Updated gradient-button.tsx: rounded-[20px] superellipse, px-8 py-[14px], font-semibold, tracking-[0.3px], removed min-w
+- Size variants: sm=rounded-[16px], md=rounded-[20px], lg=rounded-[22px]
+- Added frosted glass: backdrop-filter blur(28px) saturate(1.5), rgba(255,255,255,0.06) overlay on radial gradient
+- Layered shadows: soft black (2px+8px), blue ambient glow (24px), purple outer glow (48px), inset top highlight, inset bottom shadow
+- Hover: translateY(-2px) lift, glass brightness increase (0.06→0.09), glow intensification, ::after light sweep with mix-blend-mode:soft-light
+- Active: scale(0.98), reduced shadows
+- Hero.tsx: Replaced segmented merged buttons with independent floating buttons (gap-7, centered)
+- Navbar.tsx: Register Now upgraded from size="sm" to default with px-8
+- Newsletter.tsx: Removed rounded-full override
+- EventsPage.tsx, GalleryPage.tsx, RegionDetailPage.tsx: Replaced custom px/py overrides with size="sm" variant
+- VLM verified: 8/10 premium, glass appearance, consistent across all pages, floating effect confirmed
+
+Stage Summary:
+- All ~45 GradientButton instances now share unified design language
+- Shape: 20px superellipse (not pill, not sharp rectangle)
+- Glass: frosted backdrop-blur with semi-transparent overlay
+- Shadows: 5-layer system (black depth + blue ambient + purple outer + inset highlight + inset depth)
+- Hover: 2px lift + glass brighten + glow boost + light sweep
+- Hero buttons: independent floating with 28px gap, content-based width

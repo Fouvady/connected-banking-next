@@ -264,7 +264,7 @@ export default function GalleryPage() {
           >
             Register Now
           </GradientButton>
-          <GradientButton variant="variant" className="px-6 py-2.5 text-sm" onClick={() => navigate('contact')}>
+          <GradientButton variant="variant" size="sm" onClick={() => navigate('contact')}>
             Get in Touch
           </GradientButton>
           </div>

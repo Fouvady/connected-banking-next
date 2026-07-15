@@ -82,7 +82,7 @@ export default function Newsletter() {
                 <GradientButton
                   type="submit"
                   disabled={loading}
-                  className="px-8 py-4 rounded-full flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="flex items-center justify-center gap-2"
                 >
                   {loading ? 'Subscribing...' : 'Subscribe'}
                   <ArrowRight className="w-4 h-4" />

@@ -199,8 +199,8 @@ export default function Navbar() {
           {/* ── Register CTA ── */}
           <div className="hidden lg:flex items-center">
             <GradientButton
-              size="sm"
               onClick={() => navigate('register')}
+              className="px-8"
             >
               Register Now
             </GradientButton>
