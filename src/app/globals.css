@@ -145,213 +145,76 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ═══════════════════════════════════════════════════════════
-   GLASS NAVBAR — Floating premium glass morphism
+   GLASS NAVBAR — Liquid glass morphism
    ═══════════════════════════════════════════════════════════ */
-
-/* ── Container glass (default) ── */
 .glass-navbar {
-  background: rgba(10, 10, 15, 0.52);
-  backdrop-filter: blur(20px) saturate(1.6);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.2),
-    0 8px 32px rgba(0, 0, 0, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.02),
-    0 1px 0 0 rgba(110, 231, 255, 0.06) inset;
+  position: relative;
   transition:
-    background 500ms cubic-bezier(0.22, 1, 0.36, 1),
-    backdrop-filter 500ms ease,
-    -webkit-backdrop-filter 500ms ease,
-    border-color 500ms ease,
-    box-shadow 500ms ease;
+    background 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 600ms ease,
+    -webkit-backdrop-filter 600ms ease,
+    border-color 600ms ease,
+    box-shadow 600ms ease;
 }
 
-/* ── Delicate inner highlight (top edge) ── */
+/* ── Subtle inner top-edge highlight (light refraction) ── */
 .glass-navbar::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 24px;
-  right: 24px;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.1) 20%,
-    rgba(255, 255, 255, 0.06) 80%,
-    transparent 100%
-  );
-  border-radius: 1px;
-  z-index: 1;
+  inset: 0;
+  z-index: 0;
   pointer-events: none;
-}
-
-/* ── Faint cyan ambient glow (bottom edge) ── */
-.glass-navbar::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 10%;
-  right: 10%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(110, 231, 255, 0.12) 30%,
-    rgba(110, 231, 255, 0.08) 70%,
-    transparent 100%
-  );
-  border-radius: 1px;
-  z-index: 1;
-  pointer-events: none;
-  transition: opacity 500ms ease;
-}
-
-/* Fade cyan glow on scroll */
-.glass-navbar--scrolled::after {
-  opacity: 0.4;
-}
-
-/* ── Container glass (scrolled) ── */
-.glass-navbar--scrolled {
-  background: rgba(10, 10, 15, 0.82);
-  backdrop-filter: blur(32px) saturate(1.8);
-  -webkit-backdrop-filter: blur(32px) saturate(1.8);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.3),
-    0 12px 40px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
-    0 0 60px rgba(110, 231, 255, 0.05);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   NAV LINKS — Hover & active states
-   ═══════════════════════════════════════════════════════════ */
-.nav-link {
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 15.5px;
-  font-weight: 500;
-  letter-spacing: 0.25px;
-  transition:
-    color 300ms ease-out,
-    text-shadow 300ms ease-out,
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
- position: relative;
-}
-
-.nav-link:hover {
-  color: rgba(255, 255, 255, 0.95);
-  text-shadow: 0 0 16px rgba(110, 231, 255, 0.2);
-  transform: translateY(-1px);
-}
-
-/* ── Active pill indicator (positioned by Framer Motion layoutId) ── */
-.nav-active-pill {
-  background: rgba(110, 231, 255, 0.07);
-  border: 1px solid rgba(110, 231, 255, 0.12);
-  border-radius: 8px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 0 16px rgba(110, 231, 255, 0.06);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   NAV CTA — Register button with light sweep
-   ═══════════════════════════════════════════════════════════ */
-@keyframes cta-sweep {
-  0%   { left: -100%; }
-  100% { left: 200%; }
-}
-
-.nav-cta {
-  position: relative;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 44px;
-  padding: 0 28px;
-  border-radius: 12px;
-  border: 1px solid rgba(110, 231, 255, 0.2);
-  background: linear-gradient(
-    135deg,
-    rgba(110, 231, 255, 0.1) 0%,
-    rgba(99, 102, 241, 0.1) 100%
-  );
-  box-shadow:
-    0 0 16px rgba(110, 231, 255, 0.06),
-    0 0 32px rgba(99, 102, 241, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  color: #fff;
-  font-size: 14.5px;
-  font-weight: 500;
-  letter-spacing: 0.3px;
-  cursor: pointer;
-  transition: all 300ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Light sweep pseudo */
-.nav-cta::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.06) 50%,
-    transparent 100%
-  );
-  pointer-events: none;
-  transition: none;
-}
-
-.nav-cta:hover::before {
-  animation: cta-sweep 0.8s ease-out;
-}
-
-.nav-cta:hover {
-  transform: scale(1.03);
-  border-color: rgba(110, 231, 255, 0.35);
-  box-shadow:
-    0 0 24px rgba(110, 231, 255, 0.12),
-    0 0 48px rgba(99, 102, 241, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   NAV LOGO — Hover glow
-   ═══════════════════════════════════════════════════════════ */
-.nav-logo {
-  transition: text-shadow 500ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nav-logo:hover {
-  text-shadow: 0 0 30px rgba(110, 231, 255, 0.15);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   MOBILE PANEL — Slide-out glass drawer
-   ═══════════════════════════════════════════════════════════ */
-.glass-mobile-panel {
   background: linear-gradient(
     180deg,
-    rgba(10, 10, 15, 0.94) 0%,
-    rgba(5, 5, 10, 0.97) 100%
+    rgba(255, 255, 255, 0.03) 0%,
+    transparent 40%
   );
-  backdrop-filter: blur(40px) saturate(1.6);
-  -webkit-backdrop-filter: blur(40px) saturate(1.6);
+}
+
+.glass-navbar--transparent::before {
+  background: transparent;
+}
+
+.glass-navbar--scrolled {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  background: linear-gradient(
+    180deg,
+    rgba(18, 18, 24, 0.75) 0%,
+    rgba(10, 10, 14, 0.68) 100%
+  );
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.04),
+    0 8px 40px rgba(0, 0, 0, 0.28),
+    0 0 80px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.glass-navbar--scrolled::before {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.025) 0%,
+    transparent 40%,
+    transparent 60%,
+    rgba(110, 231, 255, 0.015) 100%
+  );
+}
+
+/* ── Mobile glass panel ── */
+.glass-mobile-panel {
+  backdrop-filter: blur(32px) saturate(1.4);
+  -webkit-backdrop-filter: blur(32px) saturate(1.4);
+  background: linear-gradient(
+    180deg,
+    rgba(14, 14, 18, 0.92) 0%,
+    rgba(8, 8, 12, 0.96) 100%
+  );
   border-left: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow:
-    -8px 0 32px rgba(0, 0, 0, 0.5),
+    -8px 0 32px rgba(0, 0, 0, 0.4),
     inset 1px 0 0 rgba(255, 255, 255, 0.04),
-    inset 0 1px 0 rgba(110, 231, 255, 0.04);
+    inset 0 1px 0 rgba(255, 255, 255, 0.02);
 }
 
 /* ═══════════════════════════════════════════════════════════
