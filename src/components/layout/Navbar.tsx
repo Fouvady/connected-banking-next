@@ -131,17 +131,17 @@ export default function Navbar() {
     <>
       {/* ── Floating Glass Navbar ── */}
       <motion.header
-        initial={{ opacity: 0, y: -16, scale: 0.97 }}
+        initial={{ opacity: 0, y: -12, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        style={{ position: 'fixed', top: 24, left: 'max(16px, 2vw)', right: 'max(16px, 2vw)' }}
-        className={`z-50 rounded-[20px] h-[76px] transition-all duration-400 will-change-[background-color,backdrop-filter,box-shadow] ${
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        style={{ position: 'fixed', top: 24, left: 'max(20px, 2.5vw)', right: 'max(20px, 2.5vw)' }}
+        className={`z-50 rounded-[20px] h-[76px] will-change-[background-color,backdrop-filter,box-shadow] ${
           scrolled
             ? 'glass-navbar glass-navbar--scrolled'
             : 'glass-navbar'
         }`}
       >
-        <nav className="relative z-10 h-full mx-auto flex items-center justify-between px-6 sm:px-8 lg:px-10 max-w-[1400px]">
+        <nav className="relative z-10 h-full mx-auto flex items-center justify-between px-7 sm:px-9 lg:px-12 max-w-[1440px]">
           {/* ── Logo ── */}
           <button
             onClick={() => {
@@ -151,29 +151,40 @@ export default function Navbar() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }
             }}
-            className="nav-logo flex flex-col gap-1 group cursor-pointer"
+            className="nav-logo flex flex-col gap-[6px] cursor-pointer bg-transparent border-none outline-none"
           >
-            <span className="text-[22px] font-bold tracking-[0.3em] text-white leading-none">
+            <span className="text-[26px] font-bold tracking-[0.32em] text-white leading-none">
               CBS
             </span>
-            <span className="hidden sm:block text-[9px] font-medium tracking-[0.35em] uppercase text-white/40 leading-none">
+            <span className="hidden sm:block text-[8.5px] font-medium tracking-[0.38em] uppercase text-white/30 leading-none mt-0.5">
               Connected Banking Summit
             </span>
           </button>
 
           {/* ── Desktop Links ── */}
-          <div className="hidden lg:flex items-center gap-10">
+          <div className="hidden lg:flex items-center gap-[44px]">
             {navLinks.map((link) => {
               const active = isActive(link);
               return (
                 <button
                   key={link.page}
                   onClick={() => handleNav(link)}
-                  className={`nav-link text-[15px] font-medium tracking-[0.3px] py-2 cursor-pointer bg-transparent border-none outline-none ${
-                    active ? 'nav-link-active' : ''
+                  className={`nav-link relative py-[7px] px-[14px] cursor-pointer bg-transparent border-none outline-none ${
+                    active ? 'text-white' : ''
                   }`}
                 >
-                  {link.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      className="nav-active-pill absolute inset-0"
+                      transition={{
+                        type: 'spring',
+                        stiffness: 400,
+                        damping: 32,
+                      }}
+                    />
+                  )}
+                  <span className="relative z-10">{link.label}</span>
                 </button>
               );
             })}
@@ -193,7 +204,7 @@ export default function Navbar() {
           <div className="flex lg:hidden items-center">
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="relative z-50 flex h-10 w-10 items-center justify-center rounded-[12px] text-white/70 hover:text-white transition-colors"
+              className="relative z-50 flex h-10 w-10 items-center justify-center rounded-[12px] text-white/60 hover:text-white/90 transition-colors duration-300 bg-transparent border-none outline-none"
               aria-label="Toggle menu"
             >
               <AnimatePresence mode="wait">
@@ -205,7 +216,7 @@ export default function Navbar() {
                     exit={{ opacity: 0, rotate: 90, scale: 0.5 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <X size={22} strokeWidth={1.5} />
+                    <X size={20} strokeWidth={1.5} />
                   </motion.span>
                 ) : (
                   <motion.span
@@ -215,7 +226,7 @@ export default function Navbar() {
                     exit={{ opacity: 0, rotate: -90, scale: 0.5 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <Menu size={22} strokeWidth={1.5} />
+                    <Menu size={20} strokeWidth={1.5} />
                   </motion.span>
                 )}
               </AnimatePresence>
@@ -256,20 +267,20 @@ export default function Navbar() {
                   return (
                     <motion.button
                       key={link.page}
-                      initial={{ opacity: 0, x: 30 }}
+                      initial={{ opacity: 0, x: 24 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{
-                        delay: 0.05 * i,
+                        delay: 0.04 * i,
                         duration: 0.35,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       onClick={() => handleNav(link)}
                       className={`w-full text-left px-5 py-3.5 rounded-[12px] text-[15px] font-medium tracking-[0.2px] transition-all duration-300 cursor-pointer border-none outline-none ${
                         active
-                          ? 'text-white bg-white/[0.08] border border-white/[0.1]'
-                          : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
+                          ? 'text-white bg-white/[0.06]'
+                          : 'text-white/50 hover:text-white/90 hover:bg-white/[0.03]'
                       }`}
-                      style={active ? { boxShadow: '0 0 20px rgba(110, 231, 255, 0.08)' } : undefined}
+                      style={active ? { boxShadow: 'inset 0 0 0 1px rgba(110,231,255,0.08)' } : undefined}
                     >
                       {link.label}
                     </motion.button>
@@ -277,11 +288,11 @@ export default function Navbar() {
                 })}
               </div>
 
-              <div className="p-6 border-t border-white/[0.06]">
+              <div className="p-6 border-t border-white/[0.05]">
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4, duration: 0.35 }}
+                  transition={{ delay: 0.35, duration: 0.35 }}
                 >
                   <button
                     className="nav-cta w-full"
