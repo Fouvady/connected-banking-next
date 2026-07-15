@@ -477,7 +477,6 @@ h1, h2, h3, h4, h5, h6,
 .gradient-button {
   @apply relative appearance-none cursor-pointer;
   background:
-    rgba(255, 255, 255, 0.06),
     radial-gradient(
       var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
       var(--color-1) var(--stop-1),
@@ -486,15 +485,13 @@ h1, h2, h3, h4, h5, h6,
       var(--color-4) var(--stop-4),
       var(--color-5) var(--stop-5)
     );
-  backdrop-filter: blur(28px) saturate(1.5);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.25),
-    0 8px 32px rgba(0, 0, 0, 0.15),
-    0 0 24px rgba(110, 231, 255, 0.04),
-    0 0 48px rgba(168, 85, 247, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+    0 2px 8px rgba(0, 0, 0, 0.4),
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 0 24px rgba(110, 231, 255, 0.12),
+    0 0 48px rgba(168, 85, 247, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
   transition:
     --pos-x 0.5s,
     --pos-y 0.5s,
@@ -533,30 +530,11 @@ h1, h2, h3, h4, h5, h6,
   pointer-events: none;
 }
 
-/* Light sweep on hover */
-.gradient-button::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    108deg,
-    transparent 35%,
-    rgba(255, 255, 255, 0.03) 44%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.03) 56%,
-    transparent 65%
-  );
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  mix-blend-mode: soft-light;
-}
+
 
 .gradient-button:hover {
   transform: translateY(-2px);
   background:
-    rgba(255, 255, 255, 0.09),
     radial-gradient(
       var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
       var(--color-1) var(--stop-1),
@@ -566,12 +544,12 @@ h1, h2, h3, h4, h5, h6,
       var(--color-5) var(--stop-5)
     );
   box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.3),
-    0 12px 40px rgba(0, 0, 0, 0.2),
-    0 0 32px rgba(110, 231, 255, 0.07),
-    0 0 64px rgba(168, 85, 247, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+    0 4px 12px rgba(0, 0, 0, 0.5),
+    0 12px 40px rgba(0, 0, 0, 0.35),
+    0 0 40px rgba(110, 231, 255, 0.18),
+    0 0 80px rgba(168, 85, 247, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
   --pos-x: 0%;
   --pos-y: 91.51%;
   --spread-x: 120.24%;
@@ -591,25 +569,15 @@ h1, h2, h3, h4, h5, h6,
   --stop-5: 85.76%;
 }
 
-.gradient-button:hover::after {
-  opacity: 1;
-  animation: glass-sweep 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
 .gradient-button:active {
   transform: translateY(0) scale(0.98);
   box-shadow:
-    0 1px 4px rgba(0, 0, 0, 0.3),
-    0 4px 16px rgba(0, 0, 0, 0.2),
-    0 0 20px rgba(110, 231, 255, 0.05),
-    0 0 40px rgba(168, 85, 247, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-@keyframes glass-sweep {
-  0%   { transform: translateX(-120%) skewX(-15deg); }
-  100% { transform: translateX(280%) skewX(-15deg); }
+    0 1px 4px rgba(0, 0, 0, 0.5),
+    0 4px 16px rgba(0, 0, 0, 0.35),
+    0 0 20px rgba(110, 231, 255, 0.08),
+    0 0 40px rgba(168, 85, 247, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 2px 4px rgba(0, 0, 0, 0.25);
 }
 
 /* ── GradientButton Variant ── */
@@ -622,22 +590,22 @@ h1, h2, h3, h4, h5, h6,
   --border-color-1: hsla(320, 75%, 90%, 0.6);
   --border-color-2: hsla(320, 50%, 90%, 0.15);
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.25),
-    0 8px 32px rgba(0, 0, 0, 0.15),
-    0 0 24px rgba(52, 211, 153, 0.04),
-    0 0 48px rgba(251, 191, 36, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+    0 2px 8px rgba(0, 0, 0, 0.4),
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 0 24px rgba(52, 211, 153, 0.12),
+    0 0 48px rgba(251, 191, 36, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
 }
 
 .gradient-button-variant:hover {
   box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.3),
-    0 12px 40px rgba(0, 0, 0, 0.2),
-    0 0 32px rgba(52, 211, 153, 0.07),
-    0 0 64px rgba(251, 191, 36, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+    0 4px 12px rgba(0, 0, 0, 0.5),
+    0 12px 40px rgba(0, 0, 0, 0.35),
+    0 0 40px rgba(52, 211, 153, 0.18),
+    0 0 80px rgba(251, 191, 36, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
   --pos-x: 0%;
   --pos-y: 95.51%;
   --spread-x: 110.24%;
@@ -659,12 +627,12 @@ h1, h2, h3, h4, h5, h6,
 
 .gradient-button-variant:active {
   box-shadow:
-    0 1px 4px rgba(0, 0, 0, 0.3),
-    0 4px 16px rgba(0, 0, 0, 0.2),
-    0 0 20px rgba(52, 211, 153, 0.05),
-    0 0 40px rgba(251, 191, 36, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    0 1px 4px rgba(0, 0, 0, 0.5),
+    0 4px 16px rgba(0, 0, 0, 0.35),
+    0 0 20px rgba(52, 211, 153, 0.08),
+    0 0 40px rgba(251, 191, 36, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 2px 4px rgba(0, 0, 0, 0.25);
 }
 
 /* ═══════════════════════════════════════════════════════════

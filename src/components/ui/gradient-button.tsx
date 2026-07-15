@@ -8,13 +8,12 @@ import { cn } from "@/lib/utils"
 const gradientButtonVariants = cva(
   [
     "gradient-button",
-    "inline-flex items-center justify-center gap-2",
-    "rounded-[20px] px-8 py-[14px]",
-    "text-[15px] leading-[15px] font-semibold text-white tracking-[0.3px]",
-    "font-sans",
+    "inline-flex items-center justify-center",
+    "rounded-[20px] min-w-[132px] px-9 py-4",
+    "text-base leading-[19px] font-[500] text-white",
+    "font-sans font-bold",
     "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
     "disabled:pointer-events-none disabled:opacity-50",
-    "cursor-pointer select-none",
   ],
   {
     variants: {
@@ -23,14 +22,14 @@ const gradientButtonVariants = cva(
         variant: "gradient-button-variant",
       },
       size: {
-        sm: "px-6 py-2.5 text-sm rounded-[16px]",
-        md: "",
-        lg: "px-10 py-4 text-base rounded-[22px]",
+        default: "min-w-[132px] px-9 py-4 text-base rounded-[20px]",
+        sm: "min-w-0 px-5 py-2.5 text-sm rounded-[16px]",
+        lg: "px-10 py-5 text-lg rounded-[22px]",
       },
     },
     defaultVariants: {
       variant: "default",
-      size: "md",
+      size: "default",
     },
   }
 )
