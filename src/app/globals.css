@@ -23,7 +23,7 @@
   --ring: rgba(0, 0, 0, 0.15);
   --accent-cyan: #6EE7FF;
   --accent-cyan-dim: rgba(110, 231, 255, 0.15);
-  --font-display: 'FK Grotesk Neue', 'ABC Diatype', 'Aeonik', 'PP Neue Montreal', 'Söhne', 'Neue Haas Grotesk', system-ui, sans-serif;
+  --font-display: var(--font-sora), 'Sora', system-ui, sans-serif;
 }
 
 .dark {
@@ -91,97 +91,297 @@ body {
   -webkit-text-rendering: optimizeLegibility;
 }
 
-/* ─── All headings use FK Grotesk Neue (premium display) ──────────── */
+/* ─── All headings use Sora (premium display) ──────────── */
 h1, h2, h3, h4, h5, h6,
 .font-heading {
-  font-family: var(--font-display, 'FK Grotesk Neue', system-ui, sans-serif);
+  font-family: var(--font-display, 'Sora', system-ui, sans-serif);
 }
 
 /* ═══════════════════════════════════════════════════════════
-   ARCHITECTURAL GLASS TYPOGRAPHY — Premium Hero Headlines
-   Pure white, no gradients. Depth via text-shadow only.
-   Style: Apple keynote × Stripe editorial × Linear refinement
+   3D EXTRUDED GLASS TYPOGRAPHY
+   Multi-layer system creating physical depth:
+     - background-clip:text gradient = 3D lit surface
+     - Multi-layer text-shadow = extrusion depth
+     - Animated specular sweep = light moving over 3D surface
+     - Chromatic overlay = 4D prismatic edge effect
+     - SVG Fresnel = per-letter bevel highlights
    ═══════════════════════════════════════════════════════════ */
 
-/* ── Very soft shadow wrapper — almost invisible depth ── */
+/* ── Depth shadow wrapper — 3D separation from background ── */
 .hero-headline__shadow {
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.06))
-          drop-shadow(0 4px 16px rgba(0, 0, 0, 0.03));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35))
+          drop-shadow(0 8px 24px rgba(0, 0, 0, 0.15));
 }
 
-/* ── Cinematic light sweep — architectural lighting effect ──
-   A faint band of cool light moves across the text area,
-   simulating ambient light passing over polished acrylic.
-   mix-blend-mode: soft-light creates an extremely subtle
-   brightness shift — almost invisible, but the page feels alive. */
-.hero-sweep {
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-sweep::after {
-  content: '';
+/* ── SVG Fresnel filter target ── */
+.headline-fresnel-copy {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 45%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(200, 225, 255, 0.035) 30%,
-    rgba(215, 235, 255, 0.06) 50%,
-    rgba(200, 225, 255, 0.035) 70%,
-    transparent 100%
-  );
-  mix-blend-mode: soft-light;
-  animation: hero-sweep-move 10s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+  inset: 0;
   pointer-events: none;
   z-index: 1;
+  opacity: 0.85;
 }
 
-@keyframes hero-sweep-move {
- 0%, 25%  { transform: translateX(-250%); }
- 50%, 75% { transform: translateX(350%);  }
- 100%     { transform: translateX(-250%); }
-}
+/* ═══════════════════════════════════════════════════════════
+   GLASS-HEADLINE — 3D Extruded Surface
 
-/* ── Hero headline — pure white, architectural, editorial ── */
+   4 background layers (all clipped to letter geometry):
+     Layer 1: Micro-texture — diagonal light streaks inside glass
+     Layer 2: Specular sweep — bright band animated across surface
+     Layer 3: 3D surface gradient — top-lit curvature simulation
+     Layer 4: Base material — bright white glass
+
+   Plus text-shadow for 3D extrusion depth.
+   ═══════════════════════════════════════════════════════════ */
 .glass-headline {
-  font-family: var(--font-display, 'FK Grotesk Neue', system-ui, sans-serif);
-  font-weight: 700;
-  letter-spacing: -3px;
+  font-family: var(--font-display, 'Sora', system-ui, sans-serif);
+  font-weight: 800;
+  letter-spacing: -2px;
   line-height: 0.88;
- color: rgba(255, 255, 255, 0.93);
- position: relative;
- z-index: 0;
-  /* Fresnel edge highlights + subtle depth — not glow */
+  position: relative;
+  z-index: 2;
+
+  background:
+    /* Layer 1: Micro-texture — internal glass reflections */
+    repeating-linear-gradient(
+      130deg,
+      transparent,
+      transparent 5px,
+      rgba(255, 255, 255, 0.025) 5px,
+      rgba(255, 255, 255, 0.025) 6px
+    ),
+    /* Layer 2: Specular sweep — light reflecting off 3D curved surface.
+       Bright white center with subtle spectral fringing at edges.
+       This is the ONLY animated layer. */
+    linear-gradient(
+      45deg,
+      transparent 0%,
+      transparent 34%,
+      rgba(180, 200, 255, 0.04) 37%,
+      rgba(200, 180, 255, 0.10) 40%,
+      rgba(160, 210, 255, 0.20) 43%,
+      rgba(255, 255, 255, 0.55) 46%,
+      rgba(255, 255, 255, 0.80) 48.5%,
+      rgba(255, 255, 255, 0.95) 50%,
+      rgba(255, 255, 255, 0.80) 51.5%,
+      rgba(255, 255, 255, 0.55) 54%,
+      rgba(120, 200, 255, 0.20) 57%,
+      rgba(190, 170, 255, 0.10) 60%,
+      rgba(200, 180, 255, 0.04) 63%,
+      transparent 66%,
+      transparent 100%
+    ),
+    /* Layer 3: 3D surface curvature — top-lit, darker at bottom-right.
+       Simulates a physical glass surface catching light from above-left. */
+    linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(252, 250, 255, 1) 20%,
+      rgba(244, 244, 254, 1) 45%,
+      rgba(234, 236, 250, 1) 70%,
+      rgba(224, 228, 246, 1) 100%
+    ),
+    /* Layer 4: Base — clean bright glass white */
+    linear-gradient(
+      175deg,
+      rgba(250, 248, 255, 1) 0%,
+      rgba(246, 244, 252, 1) 50%,
+      rgba(240, 238, 250, 1) 100%
+    );
+
+  /* texture(static) | specular(250%, animated) | surface(static) | base(static) */
+  background-size:
+    100% 100%,
+    250% 100%,
+    100% 100%,
+    100% 100%;
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #e8ebf5;
+
+  /* ═══ 3D EXTRUSION via text-shadow ═══
+     Creates the illusion of text being a physical 3D object.
+     Shadows go down-right (light from top-left).
+     6 depth layers + bevel highlight + ambient glow. */
   text-shadow:
-    -0.5px -0.5px 0 rgba(255, 255, 255, 0.12),
-    0.5px 0.5px 0.5px rgba(195, 215, 235, 0.03),
-    0 0.5px 1px rgba(0, 0, 0, 0.05);
+    /* Bevel highlight — top-left edge catching light */
+    -1px -1px 0 rgba(255, 255, 255, 0.20),
+    /* 3D extrusion layers — each step = 1px deeper */
+    1px 1px 0 rgba(120, 140, 180, 0.12),
+    2px 2px 0 rgba(100, 120, 170, 0.10),
+    3px 3px 0 rgba(80, 100, 160, 0.08),
+    4px 4px 0 rgba(60, 80, 150, 0.06),
+    5px 5px 0 rgba(40, 60, 140, 0.04),
+    /* Soft ground shadow — where 3D text meets the background */
+    6px 6px 12px rgba(0, 0, 0, 0.30),
+    8px 8px 30px rgba(0, 0, 0, 0.15),
+    /* Subtle blue ambient glow — light bouncing off the glass */
+    0 0 40px rgba(140, 180, 255, 0.06);
+
+  animation: text-material-sweep 11s ease-in-out infinite;
+  will-change: background-position;
 }
 
-/* ── Middle line — lighter weight for editorial rhythm ── */
+/* ── BANKING — lighter weight, translucent glass, less extrusion ── */
 .glass-headline--light {
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.75);
+  font-weight: 600;
+  background:
+    repeating-linear-gradient(
+      130deg,
+      transparent,
+      transparent 5px,
+      rgba(255, 255, 255, 0.018) 5px,
+      rgba(255, 255, 255, 0.018) 6px
+    ),
+    linear-gradient(
+      45deg,
+      transparent 0%,
+      transparent 34%,
+      rgba(180, 200, 255, 0.03) 37%,
+      rgba(200, 180, 255, 0.07) 40%,
+      rgba(160, 210, 255, 0.14) 43%,
+      rgba(255, 255, 255, 0.40) 46%,
+      rgba(255, 255, 255, 0.62) 48.5%,
+      rgba(255, 255, 255, 0.75) 50%,
+      rgba(255, 255, 255, 0.62) 51.5%,
+      rgba(255, 255, 255, 0.40) 54%,
+      rgba(120, 200, 255, 0.14) 57%,
+      rgba(190, 170, 255, 0.07) 60%,
+      rgba(200, 180, 255, 0.03) 63%,
+      transparent 66%,
+      transparent 100%
+    ),
+    linear-gradient(
+      165deg,
+      rgba(248, 246, 255, 1) 0%,
+      rgba(244, 242, 252, 1) 20%,
+      rgba(238, 238, 250, 1) 45%,
+      rgba(228, 232, 248, 1) 70%,
+      rgba(220, 224, 244, 1) 100%
+    ),
+    linear-gradient(
+      175deg,
+      rgba(246, 244, 252, 1) 0%,
+      rgba(242, 240, 250, 1) 50%,
+      rgba(236, 234, 248, 1) 100%
+    );
+  background-size: 100% 100%, 250% 100%, 100% 100%, 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow:
+    -1px -1px 0 rgba(255, 255, 255, 0.15),
+    1px 1px 0 rgba(100, 120, 170, 0.10),
+    2px 2px 0 rgba(80, 100, 160, 0.07),
+    3px 3px 0 rgba(60, 80, 150, 0.05),
+    4px 4px 10px rgba(0, 0, 0, 0.25),
+    6px 6px 24px rgba(0, 0, 0, 0.12),
+    0 0 30px rgba(140, 180, 255, 0.04);
 }
 
-/* ── Hero subtitle — Inter, refined, understated ── */
+/* ── Specular sweep keyframes ──
+   Only Layer 2 (3rd background-position value) animates.
+   70%→90% of 11s = 2.2s active sweep window. */
+@keyframes text-material-sweep {
+  0%, 70%  { background-position: 0% 0, 100% 0, 0% 0, 0% 0; }
+  73%      { background-position: 0% 0, 95% 0,  0% 0, 0% 0; }
+  83%      { background-position: 0% 0, 20% 0,  0% 0, 0% 0; }
+  90%      { background-position: 0% 0, -30% 0, 0% 0, 0% 0; }
+  100%     { background-position: 0% 0, -30% 0, 0% 0, 0% 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CHROMATIC ABERRATION OVERLAY — 4D Prismatic Edge Effect
+
+   Same text, offset by 0.5-1px with a spectral color shift.
+   Composited via mix-blend-mode to create RGB fringing at
+   letter edges — the "4D" element that makes it feel holographic.
+   ═══════════════════════════════════════════════════════════ */
+.text-chromatic {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  font-family: var(--font-display, 'Sora', system-ui, sans-serif);
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 0.88;
+  transform: translate(0.6px, 0.4px);
+  -webkit-text-fill-color: transparent;
+  background:
+    /* Faint spectral tint — creates the RGB separation at edges */
+    linear-gradient(
+      165deg,
+      rgba(255, 200, 220, 0.06) 0%,
+      rgba(200, 200, 255, 0.08) 35%,
+      rgba(180, 220, 255, 0.06) 65%,
+      rgba(200, 180, 255, 0.05) 100%
+    );
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: text-material-sweep 11s ease-in-out infinite;
+  will-change: background-position;
+}
+
+/* ── Curved letter micro-reflections ──
+   Curved letters (C,O,B,G,U) get a brief edge highlight
+   as the specular sweep passes. GPU-composited (opacity only). */
+.letter-reflect {
+  position: relative;
+  display: inline-block;
+}
+
+.letter-reflect::after {
+  content: '';
+  position: absolute;
+  inset: -3px -2px -3px -2px;
+  background: linear-gradient(
+    45deg,
+    rgba(200, 180, 255, 0.18) 0%,
+    rgba(160, 210, 255, 0.12) 40%,
+    transparent 70%
+  );
+  border-radius: 3px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  animation: letter-catch 11s ease-in-out infinite;
+}
+
+.letter-reflect[data-d="0"]::after { animation-delay: 0s; }
+.letter-reflect[data-d="1"]::after { animation-delay: 0.22s; }
+.letter-reflect[data-d="3"]::after { animation-delay: 0.40s; }
+.letter-reflect[data-d="4"]::after { animation-delay: 0.58s; }
+.letter-reflect[data-d="5"]::after { animation-delay: 0.80s; }
+
+@keyframes letter-catch {
+  0%, 72%  { opacity: 0; }
+  78%      { opacity: 1; }
+  87%      { opacity: 0; }
+  100%     { opacity: 0; }
+}
+
+/* ── Hero subtitle — premium glass effect with depth ── */
 .glass-headline__subtitle {
   font-family: var(--font-inter, "Inter", system-ui, sans-serif);
-  font-weight: 300;
-  letter-spacing: 0.025em;
-  line-height: 1.7;
-  color: rgba(200, 210, 224, 0.7);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.20),
+    0 0 20px rgba(160, 200, 255, 0.04);
 }
+
 
 /* ═══════════════════════════════════════════════════════════
    EDITORIAL HEADINGS — Solid white, no effects, premium display
    ═══════════════════════════════════════════════════════════ */
 .editorial-heading {
-  font-family: var(--font-display, 'FK Grotesk Neue', system-ui, sans-serif);
+  font-family: var(--font-display, 'Sora', system-ui, sans-serif);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
@@ -206,7 +406,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .nav-logo-typography {
-  font-family: var(--font-display, 'General Sans', system-ui, sans-serif);
+  font-family: var(--font-display, 'Sora', system-ui, sans-serif);
   font-weight: 700;
   letter-spacing: 0.32em;
   line-height: 1;
@@ -423,7 +623,7 @@ h1, h2, h3, h4, h5, h6,
    SECTION LABEL — Premium display font label
    ═══════════════════════════════════════════════════════════ */
 .section-label {
-  font-family: var(--font-display, 'General Sans', system-ui, sans-serif);
+  font-family: var(--font-display, 'Sora', system-ui, sans-serif);
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.2em;
@@ -435,7 +635,7 @@ h1, h2, h3, h4, h5, h6,
    STAT NUMBER — Premium display font stat anchors
    ═══════════════════════════════════════════════════════════ */
 .stat-number {
-  font-family: var(--font-display, 'General Sans', system-ui, sans-serif);
+  font-family: var(--font-display, 'Sora', system-ui, sans-serif);
   font-weight: 800;
   font-size: 3.375rem;
   line-height: 1;
@@ -456,7 +656,7 @@ h1, h2, h3, h4, h5, h6,
    CARD TEXT HIERARCHY
    ═══════════════════════════════════════════════════════════ */
 .card-title {
-  font-family: var(--font-display, 'General Sans', system-ui, sans-serif);
+  font-family: var(--font-display, 'Sora', system-ui, sans-serif);
   color: #1a1a1a;
 }
 

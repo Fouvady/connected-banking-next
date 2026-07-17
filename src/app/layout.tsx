@@ -57,10 +57,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link
-          rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=fk-grotesk-neue@300,400,500,600,700&display=swap"
-        />
       </head>
       <body
         className={`${sora.variable} ${inter.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}

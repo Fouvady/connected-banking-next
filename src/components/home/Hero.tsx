@@ -35,48 +35,95 @@ export default function Hero() {
           />
         </div>
 
+        {/* Dark focal overlay — increases readability */}
+        <div
+          className="absolute inset-0 z-[5] pointer-events-none"
+          style={{
+            background: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.18) 35%, transparent 65%)',
+          }}
+        />
+
         {/* Architectural headline */}
         <div className="relative z-10 flex flex-col items-center px-5">
-          {/* Very subtle ambient light — not glow */}
+          {/* Very subtle ambient light */}
           <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[500px] rounded-full pointer-events-none"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[600px] rounded-full pointer-events-none"
             style={{
               background: 'radial-gradient(ellipse 70% 45% at 50% 50%, rgba(200, 220, 240, 0.018) 0%, transparent 70%)',
             }}
           />
 
-          {/* Soft shadow wrapper */}
-          <div className="hero-headline__shadow">
-            {/* Light sweep container */}
-            <div className="hero-sweep">
+          {/* SVG Filters — Fresnel edge detection per-letter */}
+          <svg className="absolute w-0 h-0" aria-hidden="true" style={{ position: 'absolute' }}>
+            <defs>
+              <filter id="fresnel-edge" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
+                <feMorphology operator="dilate" radius="1.5" in="SourceAlpha" result="dilated" />
+                <feComposite operator="out" in="dilated" in2="SourceAlpha" result="edge-ring" />
+                <feGaussianBlur stdDeviation="1.2" in="edge-ring" result="soft-edge" />
+                <feFlood floodColor="#c0d0ff" floodOpacity="0.20" result="tint" />
+                <feComposite operator="in" in="tint" in2="soft-edge" result="fresnel-glow" />
+                <feMerge>
+                  <feMergeNode in="fresnel-glow" />
+                </feMerge>
+              </filter>
+            </defs>
+          </svg>
+
+          {/* 3D depth shadow + Fresnel wrapper */}
+          <div className="hero-headline__shadow relative">
+            {/* Layer 1: Fresnel edge highlights (SVG filter, per-letter geometry) */}
+            <div
+              className="headline-fresnel-copy"
+              style={{ filter: 'url(#fresnel-edge)' }}
+              aria-hidden="true"
+            >
+              <h1
+                className="text-[44px] sm:text-[56px] md:text-[76px] lg:text-[96px] xl:text-[110px] text-center text-white/0"
+                style={{ maxWidth: 700 }}
+              >
+                CONNECTED<br />BANKING<br />SUMMIT
+              </h1>
+            </div>
+
+            {/* Layer 2+3: Main 3D text + Chromatic aberration overlay */}
+            <div className="relative">
+              {/* Main material text with specular sweep */}
               <motion.h1
-                initial={{ opacity: 0.5, y: 100, filter: 'blur(10px)' }}
-                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                initial={{ opacity: 0.5, y: 80 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 transition={{
                   delay: 0.3,
                   duration: 0.8,
                   ease: 'easeInOut',
                 }}
-                className="text-[46px] sm:text-[60px] md:text-[80px] lg:text-[105px] xl:text-[110px] glass-headline text-center"
-                style={{ maxWidth: 900 }}
+                className="text-[44px] sm:text-[56px] md:text-[76px] lg:text-[96px] xl:text-[110px] glass-headline text-center"
+                style={{ maxWidth: 700 }}
               >
-                CONNECTED
+                <span className="letter-reflect" data-d="0">C</span><span className="letter-reflect" data-d="1">O</span>NNECTED
                 <br />
-                <span className="glass-headline--light">
-                  BANKING
-                </span>
+                <span className="glass-headline--light"><span className="letter-reflect" data-d="3">B</span>ANKIN<span className="letter-reflect" data-d="5">G</span></span>
                 <br />
-                SUMMIT
+                S<span className="letter-reflect" data-d="4">U</span>MMIT
               </motion.h1>
+
+              {/* Chromatic aberration overlay — 4D prismatic edge effect */}
+              <div className="text-chromatic" aria-hidden="true">
+                <h1
+                  className="text-[44px] sm:text-[56px] md:text-[76px] lg:text-[96px] xl:text-[110px] text-center"
+                  style={{ maxWidth: 700 }}
+                >
+                  CONNECTED<br />BANKING<br />SUMMIT
+                </h1>
+              </div>
             </div>
           </div>
 
           {/* Subtitle */}
           <motion.p
-            initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.8 }}
-            className="glass-headline__subtitle text-[17px] md:text-[20px] max-w-[420px] mx-auto mt-8 text-center"
+            className="glass-headline__subtitle text-[20px] md:text-[22px] max-w-[700px] mx-auto mt-11 text-center md:whitespace-nowrap"
           >
             Africa &amp; Middle East&apos;s Premier Banking Event
           </motion.p>
