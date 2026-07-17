@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -12,10 +13,30 @@ const LineWaves = dynamic(() => import('@/components/ui/LineWaves'), { ssr: fals
 
 export default function Hero() {
   const navigate = useNavigation((s) => s.navigate);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [rotate, setRotate] = useState({ x: 0, y: 0 });
+  const [isHovering, setIsHovering] = useState(false);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;  // -0.5 to 0.5
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setRotate({ x: -y * 10, y: x * 10 });  // max ±10deg
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    setRotate({ x: 0, y: 0 });
+    setIsHovering(false);
+  }, []);
+
+  const handleMouseEnter = useCallback(() => {
+    setIsHovering(true);
+  }, []);
 
   return (
     <section id="hero" className="relative overflow-hidden">
-      {/* ── Part 1: LineWaves Background ── */}
+      {/* ── Part 1: LineWaves Background + Glass Card Hero ── */}
       <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
         <div className="absolute inset-0 z-0">
           <LineWaves
@@ -35,98 +56,58 @@ export default function Hero() {
           />
         </div>
 
-        {/* Dark focal overlay — increases readability */}
+        {/* Dark overlay for contrast */}
         <div
           className="absolute inset-0 z-[5] pointer-events-none"
           style={{
-            background: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.18) 35%, transparent 65%)',
+            background: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.10) 40%, transparent 70%)',
           }}
         />
 
-        {/* Architectural headline */}
-        <div className="relative z-10 flex flex-col items-center px-5">
-          {/* Very subtle ambient light */}
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[600px] rounded-full pointer-events-none"
-            style={{
-              background: 'radial-gradient(ellipse 70% 45% at 50% 50%, rgba(200, 220, 240, 0.018) 0%, transparent 70%)',
-            }}
-          />
-
-          {/* SVG Filters — Fresnel edge detection per-letter */}
-          <svg className="absolute w-0 h-0" aria-hidden="true" style={{ position: 'absolute' }}>
-            <defs>
-              <filter id="fresnel-edge" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
-                <feMorphology operator="dilate" radius="1.5" in="SourceAlpha" result="dilated" />
-                <feComposite operator="out" in="dilated" in2="SourceAlpha" result="edge-ring" />
-                <feGaussianBlur stdDeviation="1.2" in="edge-ring" result="soft-edge" />
-                <feFlood floodColor="#c0d0ff" floodOpacity="0.20" result="tint" />
-                <feComposite operator="in" in="tint" in2="soft-edge" result="fresnel-glow" />
-                <feMerge>
-                  <feMergeNode in="fresnel-glow" />
-                </feMerge>
-              </filter>
-            </defs>
-          </svg>
-
-          {/* 3D depth shadow + Fresnel wrapper */}
-          <div className="hero-headline__shadow relative">
-            {/* Layer 1: Fresnel edge highlights (SVG filter, per-letter geometry) */}
-            <div
-              className="headline-fresnel-copy"
-              style={{ filter: 'url(#fresnel-edge)' }}
-              aria-hidden="true"
+        {/* Glass Card Hero */}
+        <div className="relative z-10 flex flex-col items-center px-5 py-20">
+          <div className="glass-card-wrapper">
+            <motion.div
+              initial={{ opacity: 0, y: 60, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{
+                delay: 0.2,
+                duration: 0.9,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              ref={cardRef}
+              className="glass-card"
+              onMouseMove={handleMouseMove}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+              style={{
+                transform: `rotateX(${rotate.x}deg) rotateY(${rotate.y}deg)`,
+                transition: isHovering ? 'box-shadow 0.15s ease-out' : 'transform 0.5s ease-out, box-shadow 0.15s ease-out',
+              }}
             >
-              <h1
-                className="text-[44px] sm:text-[56px] md:text-[76px] lg:text-[96px] xl:text-[110px] text-center text-white/0"
-                style={{ maxWidth: 700 }}
-              >
-                CONNECTED<br />BANKING<br />SUMMIT
-              </h1>
-            </div>
-
-            {/* Layer 2+3: Main 3D text + Chromatic aberration overlay */}
-            <div className="relative">
-              {/* Main material text with specular sweep */}
               <motion.h1
-                initial={{ opacity: 0.5, y: 80 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{
-                  delay: 0.3,
-                  duration: 0.8,
-                  ease: 'easeInOut',
-                }}
-                className="text-[44px] sm:text-[56px] md:text-[76px] lg:text-[96px] xl:text-[110px] glass-headline text-center"
-                style={{ maxWidth: 700 }}
+                transition={{ delay: 0.5, duration: 0.7, ease: 'easeOut' }}
+                className="text-[44px] sm:text-[60px] md:text-[80px] lg:text-[96px] xl:text-[110px] glass-headline text-center"
               >
-                <span className="letter-reflect" data-d="0">C</span><span className="letter-reflect" data-d="1">O</span>NNECTED
+                CONNECTED
                 <br />
-                <span className="glass-headline--light"><span className="letter-reflect" data-d="3">B</span>ANKIN<span className="letter-reflect" data-d="5">G</span></span>
+                <span className="glass-headline--light">BANKING</span>
                 <br />
-                S<span className="letter-reflect" data-d="4">U</span>MMIT
+                SUMMIT
               </motion.h1>
 
-              {/* Chromatic aberration overlay — 4D prismatic edge effect */}
-              <div className="text-chromatic" aria-hidden="true">
-                <h1
-                  className="text-[44px] sm:text-[56px] md:text-[76px] lg:text-[96px] xl:text-[110px] text-center"
-                  style={{ maxWidth: 700 }}
-                >
-                  CONNECTED<br />BANKING<br />SUMMIT
-                </h1>
-              </div>
-            </div>
+              <motion.p
+                initial={{ opacity: 0, y: 15 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8, duration: 0.6, ease: 'easeOut' }}
+                className="glass-headline__subtitle text-[17px] md:text-[20px] max-w-[560px] mx-auto mt-10 text-center md:whitespace-nowrap"
+              >
+                Africa &amp; Middle East&apos;s Premier Banking Event
+              </motion.p>
+            </motion.div>
           </div>
-
-          {/* Subtitle */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.8 }}
-            className="glass-headline__subtitle text-[20px] md:text-[22px] max-w-[700px] mx-auto mt-11 text-center md:whitespace-nowrap"
-          >
-            Africa &amp; Middle East&apos;s Premier Banking Event
-          </motion.p>
         </div>
 
         {/* Bottom scroll indicator */}
