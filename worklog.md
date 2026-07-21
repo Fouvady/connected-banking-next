@@ -31,3 +31,32 @@ Stage Summary:
 - Shadow filter almost invisible (6% and 3% opacity)
 - All specs verified via browser computed styles
 - Zero layout changes — hero structure preserved
+
+---
+Task ID: 3
+Agent: Main Agent
+Task: Fix missing LineWaves background effect in hero section
+
+Work Log:
+- Analyzed user screenshot via VLM — confirmed background is pure black, no LineWaves canvas rendering
+- Verified OGL package is installed and imports correctly in Node.js
+- Identified three potential failure modes: OGL renderer creation failure, canvas 0-dimension, dynamic import silent failure
+- Fixed LineWaves.tsx:
+  - Added try-catch around OGL Renderer creation with console.error logging
+  - Added explicit canvas CSS: position:absolute, top/left:0, width/height:100%, display:block, pointer-events:none
+  - Added ResizeObserver for container size changes (not just window resize)
+  - Added w>0 && h>0 guard in resize function
+  - Changed container div to include `relative` class
+  - Made cleanup robust with parentNode check before removeChild
+- Fixed Hero.tsx:
+  - Added `.catch()` to dynamic import with error logging
+  - Added subtle radial gradient fallback behind LineWaves (blue/cyan glow)
+  - Added `loading: () => null` to dynamic import config
+- Lint passes clean
+
+Stage Summary:
+- LineWaves background was failing silently — no canvas element rendered in DOM
+- Root cause likely: OGL canvas not properly positioned/sized within container, or WebGL context creation failing
+- Applied defensive fixes: try-catch, explicit canvas positioning, ResizeObserver, import error handling
+- Added CSS gradient fallback so hero area has subtle depth even if LineWaves completely fails
+- User should check browser console for `[LineWaves]` or `[Hero]` error messages to confirm root cause

@@ -9,7 +9,13 @@ import { useNavigation } from '@/store/navigation';
 import { ContainerScroll } from '@/components/ui/container-scroll-animation';
 import { ShaderAnimation } from '@/components/ui/shader-animation';
 
-const LineWaves = dynamic(() => import('@/components/ui/LineWaves'), { ssr: false });
+const LineWaves = dynamic(() => import('@/components/ui/LineWaves').catch((err) => {
+  console.error('[Hero] Failed to load LineWaves:', err);
+  return { default: () => null };
+}), {
+  ssr: false,
+  loading: () => null,
+});
 
 export default function Hero() {
   const navigate = useNavigation((s) => s.navigate);
@@ -38,6 +44,13 @@ export default function Hero() {
     <section id="hero" className="relative overflow-hidden">
       {/* ── Part 1: LineWaves Background + Glass Card Hero ── */}
       <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
+        {/* Subtle radial gradient fallback (visible if LineWaves fails) */}
+        <div
+          className="absolute inset-0 z-0 pointer-events-none"
+          style={{
+            background: 'radial-gradient(ellipse 80% 60% at 50% 45%, rgba(0,59,255,0.08) 0%, rgba(110,231,255,0.04) 40%, transparent 70%)',
+          }}
+        />
         <div className="absolute inset-0 z-0">
           <LineWaves
             speed={0.3}
