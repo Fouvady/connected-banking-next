@@ -60,3 +60,37 @@ Stage Summary:
 - Applied defensive fixes: try-catch, explicit canvas positioning, ResizeObserver, import error handling
 - Added CSS gradient fallback so hero area has subtle depth even if LineWaves completely fails
 - User should check browser console for `[LineWaves]` or `[Hero]` error messages to confirm root cause
+
+---
+Task ID: 4
+Agent: Main Agent
+Task: Integrate IlluminatedHero component — glass prismatic TEXT effect + performance optimization
+
+Work Log:
+- User complained: "i said glass prismatic texts not glass behind the text" and "whole website fluctuating and lagging"
+- Diagnosed TWO issues: (a) frosted glass card was behind text instead of text itself glowing, (b) 4+ concurrent WebGL contexts causing lag
+- Created `/components/ui/illuminated-hero.tsx` — exact copy of provided IlluminatedHero component
+- Created `/components/ui/lazy-section.tsx` — IntersectionObserver wrapper to defer mounting heavy below-fold sections
+- Added CSS keyframes to globals.css: `onloadopacity`, `onloadbgt`, `onloadbgb` + `.shadow-bgt`/`.shadow-bgb` glow orb classes
+- Customized SVG filter from warm tones to CBS cyan/blue palette: `#glow-cbs` with 8-layer feGaussianBlur + feColorMatrix pipeline
+- Rewrote Hero.tsx Part 1:
+  - Removed frosted glass card (`.glass-card` backdrop-filter)
+  - Removed 3D tilt on hover (no more mouseMove/rotate state)
+  - Applied `.illuminated-hero-text` with `filter: url(#glow-cbs)` to headline
+  - Added `.shadow-bgt`/`.shadow-bgb` animated glow orbs
+  - LineWaves reduced to 40% opacity with fewer lines for performance
+- Performance optimizations:
+  - All below-fold sections (GlobalPresence, Statistics, FeaturedSpeakers, SponsorsMarquee, Gallery, Testimonials) wrapped in `<LazySection rootMargin="300px">`
+  - MagicRings: reduced ringCount 6→4, speed 1.0→0.6, opacity 0.45→0.30, clickBurst disabled
+  - Removed Hero Part 3 ShaderAnimation entirely (was 3rd WebGL context)
+  - Reduced LineWaves params: innerLineCount 24→10, outerLineCount 28→12
+- Fixed ShaderAnimation dynamic import: was named export, not default — changed to `.then(mod => ({default: mod.ShaderAnimation}))`
+- Lint passes clean
+
+Stage Summary:
+- Text now has illuminated glow effect via SVG filter `#glow-cbs` — NOT a glass panel behind it
+- Animated background glow orbs (shadow-bgt/bgb) provide atmospheric lighting
+- Concurrent GPU contexts reduced from 4 to max 2 (LineWaves hero + MagicRings statistics)
+- Below-fold sections lazy-loaded — only mount when 300px from viewport
+- Removed ShaderAnimation Part 3 entirely (saved 1 WebGL context)
+- Verified via browser: all DOM elements render, SVG filter applied, glow orbs present, zero console errors

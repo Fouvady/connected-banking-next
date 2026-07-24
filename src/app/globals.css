@@ -98,33 +98,26 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ═══════════════════════════════════════════════════════════
-   GLASS PRISMATIC TEXT — Sci-fi / Fintech
-   The TEXT ITSELF refracts light like glass prisms.
-   No glass panel behind the text — the text IS the glass.
+   ILLUMINATED GLOW TEXT — Sci-fi / Fintech
+   The TEXT ITSELF glows with multi-layered SVG filter illumination.
+   No glass panel behind the text — the text IS the light source.
    ═══════════════════════════════════════════════════════════ */
 
-/* ── @property for animated conic-gradient border angle ── */
+/* ── @property for animated conic-gradient border angle (used by gradient buttons) ── */
 @property --border-angle {
   syntax: '<angle>';
   initial-value: 0deg;
   inherits: false;
 }
 
-/* ── @property for prismatic shimmer sweep ── */
-@property --prism-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-/* ── Hero wrapper — minimal, no glass panel ── */
+/* ── Hero wrapper ── */
 .glass-card-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* ── Minimal card — just padding & structure, NO frosted glass ── */
+/* ── Minimal card (legacy, kept for ContainerScroll inner cards) ── */
 .glass-card {
   position: relative;
   width: 100%;
@@ -141,78 +134,57 @@ h1, h2, h3, h4, h5, h6,
   to { --border-angle: 360deg; }
 }
 
-/* ── GLASS PRISMATIC HEADLINE ──
-   The text itself shimmers with prismatic rainbow light.
-   Animated conic-gradient background clipped to text.
-   Multiple layered text-shadows simulate glass refraction. */
+/* ── ILLUMINATED HERO TEXT ──
+   Multi-layered SVG filter glow applied to text.
+   White-to-cyan gradient text with warm underglow via filter-[url(#glow-cbs)].
+   The text IS the light source — no glass panel behind. */
+.illuminated-hero-text {
+  font-family: var(--font-display, 'Sora', system-ui, sans-serif);
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 0.88;
+  color: rgba(255, 255, 255, 0.95);
+  filter: url(#glow-cbs);
+  animation: onloadopacity 1.2s ease-out forwards;
+}
+
+/* ── BANKING — illuminated with warm accent underglow ── */
+.illuminated-hero-text--accent {
+  font-weight: 600;
+  color: rgba(200, 230, 255, 0.85);
+}
+
+/* ── Hero subtitle — soft gradient text ── */
+.illuminated-hero-subtitle {
+  font-family: var(--font-inter, "Inter", system-ui, sans-serif);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.50);
+  animation: onloadopacity 1.4s ease-out 0.3s forwards;
+  opacity: 0;
+}
+
+/* ── Legacy glass-headline classes (kept for other pages) ── */
 .glass-headline {
   font-family: var(--font-display, 'Sora', system-ui, sans-serif);
   font-weight: 800;
   letter-spacing: -2px;
   line-height: 0.88;
-  background: conic-gradient(
-    from var(--prism-angle),
-    rgba(255, 255, 255, 0.98),
-    rgba(110, 231, 255, 0.90),
-    rgba(200, 160, 255, 0.85),
-    rgba(255, 180, 220, 0.80),
-    rgba(255, 200, 150, 0.85),
-    rgba(110, 231, 255, 0.90),
-    rgba(255, 255, 255, 0.98)
-  );
-  background-size: 100% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: prism-shimmer 4s linear infinite;
-  filter: drop-shadow(0 0 30px rgba(110, 231, 255, 0.15))
-          drop-shadow(0 0 60px rgba(168, 85, 247, 0.08));
+  color: rgba(255, 255, 255, 0.95);
 }
 
-/* ── BANKING — prismatic with lower intensity ── */
 .glass-headline--light {
   font-weight: 600;
-  background: conic-gradient(
-    from var(--prism-angle),
-    rgba(255, 255, 255, 0.75),
-    rgba(110, 231, 255, 0.65),
-    rgba(200, 160, 255, 0.60),
-    rgba(255, 180, 220, 0.55),
-    rgba(255, 200, 150, 0.60),
-    rgba(110, 231, 255, 0.65),
-    rgba(255, 255, 255, 0.75)
-  );
-  background-size: 100% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: prism-shimmer 4s linear infinite;
-  filter: drop-shadow(0 0 20px rgba(110, 231, 255, 0.10));
+  color: rgba(255, 255, 255, 0.72);
 }
 
-/* ── Prismatic shimmer animation ── */
-@keyframes prism-shimmer {
-  to { --prism-angle: 360deg; }
-}
-
-/* ── Hero subtitle — subtle prismatic hint ── */
 .glass-headline__subtitle {
   font-family: var(--font-inter, "Inter", system-ui, sans-serif);
   font-weight: 400;
   letter-spacing: 0.04em;
   line-height: 1.6;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.55),
-    rgba(110, 231, 255, 0.50),
-    rgba(200, 160, 255, 0.45),
-    rgba(255, 255, 255, 0.55)
-  );
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: headingGradient 8s ease infinite;
+  color: rgba(255, 255, 255, 0.58);
 }
 
 
@@ -1045,4 +1017,48 @@ section {
     scroll-behavior: auto !important;
     will-change: auto !important;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ILLUMINATED HERO — Glow text SVG filter animations
+   ═══════════════════════════════════════════════════════════ */
+@keyframes onloadopacity {
+  24% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes onloadbgt {
+  0% {
+    translate: 0 -70%;
+    opacity: 0.3;
+  }
+  100% {
+    translate: 0 -64%;
+    opacity: 0.8;
+  }
+}
+
+@keyframes onloadbgb {
+  0% {
+    translate: 0 70%;
+    opacity: 0.3;
+  }
+  100% {
+    translate: 0 64%;
+    opacity: 0.8;
+  }
+}
+
+/* ── Background glow orbs for illuminated hero ── */
+.shadow-bgt {
+  background: radial-gradient(circle, rgba(110, 231, 255, 0.35) 0%, rgba(0, 59, 255, 0.12) 40%, transparent 70%);
+}
+
+.shadow-bgb {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, rgba(236, 72, 153, 0.10) 40%, transparent 70%);
+  translate: 0 70%;
 }

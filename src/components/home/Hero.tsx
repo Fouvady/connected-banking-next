@@ -15,56 +15,39 @@ const LineWaves = dynamic(() => import('@/components/ui/LineWaves').catch((err) 
   loading: () => null,
 });
 
-const ShaderAnimation = dynamic(() => import('@/components/ui/shader-animation').then((mod) => ({
-  default: mod.ShaderAnimation,
-})).catch(() => ({
-  default: () => null,
-})), {
-  ssr: false,
-  loading: () => null,
-});
-
 export default function Hero() {
   const navigate = useNavigation((s) => s.navigate);
 
   return (
     <section id="hero" className="relative overflow-hidden">
-      {/* ── Part 1: LineWaves Background + Prismatic Text Hero ── */}
-      <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
-        {/* Subtle radial gradient fallback */}
-        <div
-          className="absolute inset-0 z-0 pointer-events-none"
-          style={{
-            background: 'radial-gradient(ellipse 80% 60% at 50% 45%, rgba(0,59,255,0.06) 0%, rgba(110,231,255,0.03) 40%, transparent 70%)',
-          }}
-        />
-        <div className="absolute inset-0 z-0">
+      {/* ── Part 1: Illuminated Glow Text Hero ── */}
+      <div className="relative min-h-screen flex flex-wrap items-center justify-center overflow-hidden bg-black">
+        {/* ── Background glow orbs (illuminated hero technique) ── */}
+        <div className="absolute h-full w-full max-w-[44em]">
+          <div className="shadow-bgt absolute size-full translate-[0_-70%] scale-[1.2] animate-[onloadbgt_1s_ease-in-out_forwards] rounded-[100em] opacity-60" />
+          <div className="shadow-bgb absolute size-full translate-[0_70%] scale-[1.2] animate-[onloadbgb_1s_ease-in-out_forwards] rounded-[100em] opacity-60" />
+        </div>
+
+        {/* Subtle LineWaves overlay */}
+        <div className="absolute inset-0 z-[1] opacity-40">
           <LineWaves
-            speed={0.2}
-            innerLineCount={16}
-            outerLineCount={18}
-            warpIntensity={0.8}
+            speed={0.15}
+            innerLineCount={10}
+            outerLineCount={12}
+            warpIntensity={0.5}
             rotation={-45}
-            edgeFadeWidth={0.3}
-            colorCycleSpeed={0.6}
-            brightness={0.15}
+            edgeFadeWidth={0.4}
+            colorCycleSpeed={0.4}
+            brightness={0.10}
             color1="#003bff"
             color2="#6EE7FF"
             color3="#e6e1eb"
             enableMouseInteraction={true}
-            mouseInfluence={1.5}
+            mouseInfluence={1.0}
           />
         </div>
 
-        {/* Dark overlay for contrast */}
-        <div
-          className="absolute inset-0 z-[5] pointer-events-none"
-          style={{
-            background: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0.40) 0%, rgba(0,0,0,0.15) 40%, transparent 70%)',
-          }}
-        />
-
-        {/* Prismatic Text Hero — NO glass card behind text */}
+        {/* ── Illuminated Text ── */}
         <div className="relative z-10 flex flex-col items-center px-5 py-20">
           <motion.div
             initial={{ opacity: 0, y: 60, scale: 0.96 }}
@@ -80,11 +63,11 @@ export default function Hero() {
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.7, ease: 'easeOut' }}
-              className="text-[44px] sm:text-[60px] md:text-[80px] lg:text-[96px] xl:text-[110px] glass-headline text-center"
+              className="text-[44px] sm:text-[60px] md:text-[80px] lg:text-[96px] xl:text-[110px] font-extrabold leading-[0.88] tracking-[-2px] illuminated-hero-text"
             >
               CONNECTED
               <br />
-              <span className="glass-headline--light">BANKING</span>
+              <span className="illuminated-hero-text--accent">BANKING</span>
               <br />
               SUMMIT
             </motion.h1>
@@ -93,7 +76,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.8, duration: 0.6, ease: 'easeOut' }}
-              className="glass-headline__subtitle text-[17px] md:text-[20px] max-w-[560px] mx-auto mt-10 text-center md:whitespace-nowrap"
+              className="illuminated-hero-subtitle text-[17px] md:text-[20px] max-w-[560px] mx-auto mt-10 text-center md:whitespace-nowrap"
             >
               Africa &amp; Middle East&apos;s Premier Banking Event
             </motion.p>
@@ -117,6 +100,104 @@ export default function Hero() {
             <ChevronDown className="w-5 h-5 text-white/15" />
           </motion.div>
         </motion.div>
+
+        {/* ── SVG Filter: Multi-layered cyan/blue glow ── */}
+        <svg
+          className="absolute -z-1 h-0 w-0"
+          width="1440px"
+          height="300px"
+          viewBox="0 0 1440 300"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <filter
+              id="glow-cbs"
+              colorInterpolationFilters="sRGB"
+              x="-50%"
+              y="-200%"
+              width="200%"
+              height="500%"
+            >
+              {/* Layer 0: Sharp white-cyan glow */}
+              <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur4" />
+              {/* Layer 1: Warm cyan spread */}
+              <feGaussianBlur in="SourceGraphic" stdDeviation="19" result="blur19" />
+              {/* Layer 2: Core cyan bloom */}
+              <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur9" />
+              {/* Layer 3-7: Wide atmospheric glow */}
+              <feGaussianBlur in="SourceGraphic" stdDeviation="30" result="blur30" />
+
+              <feColorMatrix in="blur4" result="c0" type="matrix"
+                values="0.90 0 0 0 0.10
+                        0 0.95 0 0 0.05
+                        0 0 1.00 0 0
+                        0 0 0 0.85 0" />
+              <feOffset in="c0" result="l0" dx="0" dy="0" />
+
+              <feColorMatrix in="blur19" result="c1" type="matrix"
+                values="0.30 0 0 0 0
+                        0 0.85 0 0 0
+                        0 0 1.00 0 0
+                        0 0 0 1 0" />
+              <feOffset in="c1" result="l1" dx="0" dy="2" />
+
+              <feColorMatrix in="blur9" result="c2" type="matrix"
+                values="0.55 0 0 0 0
+                        0 0.75 0 0 0
+                        0 0 1.00 0 0
+                        0 0 0 0.65 0" />
+              <feOffset in="c2" result="l2" dx="0" dy="2" />
+
+              <feColorMatrix in="blur30" result="c3" type="matrix"
+                values="0.20 0 0 0 0
+                        0 0.60 0 0 0
+                        0 0 1.00 0 0
+                        0 0 0 1 0" />
+              <feOffset in="c3" result="l3" dx="0" dy="2" />
+
+              <feColorMatrix in="blur30" result="c4" type="matrix"
+                values="0.15 0 0 0 0
+                        0 0.30 0 0 0
+                        0 0 0.60 0 0
+                        0 0 0 1 0" />
+              <feOffset in="c4" result="l4" dx="0" dy="16" />
+
+              <feColorMatrix in="blur30" result="c5" type="matrix"
+                values="0.10 0 0 0 0
+                        0 0.25 0 0 0
+                        0 0 0.50 0 0
+                        0 0 0 1 0" />
+              <feOffset in="c5" result="l5" dx="0" dy="64" />
+
+              <feColorMatrix in="blur30" result="c6" type="matrix"
+                values="0.05 0 0 0 0
+                        0 0.15 0 0 0
+                        0 0 0.35 0 0
+                        0 0 0 1 0" />
+              <feOffset in="c6" result="l6" dx="0" dy="64" />
+
+              <feColorMatrix in="blur30" result="c7" type="matrix"
+                values="0 0 0 0 0
+                        0 0 0 0 0
+                        0 0 0 0 0
+                        0 0 0 0.50 0" />
+              <feOffset in="c7" result="l7" dx="0" dy="64" />
+
+              <feMerge>
+                <feMergeNode in="l7" />
+                <feMergeNode in="l6" />
+                <feMergeNode in="l5" />
+                <feMergeNode in="l4" />
+                <feMergeNode in="l3" />
+                <feMergeNode in="l2" />
+                <feMergeNode in="l1" />
+                <feMergeNode in="l0" />
+                <feMergeNode in="l0" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+        </svg>
       </div>
 
       {/* ── Part 2: Container Scroll Animation ── */}
@@ -220,42 +301,6 @@ export default function Hero() {
             <ChevronDown className="w-5 h-5 text-muted-foreground/40" />
           </motion.div>
         </motion.div>
-      </div>
-
-      {/* ── Part 3: Shader Lines Background (lighter) ── */}
-      <div className="relative h-[500px] md:h-[650px] overflow-hidden bg-black">
-        <ShaderAnimation />
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6">
-          <motion.p
-            initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="section-label text-xs md:text-sm mb-5"
-          >
-            Redefining Financial Services
-          </motion.p>
-          <motion.h2
-            initial={{ opacity: 0, y: 40, filter: 'blur(10px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 1, delay: 0.4 }}
-            className="text-4xl md:text-6xl lg:text-7xl editorial-heading leading-[1.05] max-w-4xl"
-          >
-            Where Innovation
-            <br />
-            <span style={{ color: 'rgba(110, 231, 255, 0.7)' }}>
-              Meets Banking
-            </span>
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.8, delay: 0.8 }}
-            className="body-text-lg text-white/40 text-base md:text-lg max-w-xl mx-auto mt-6"
-          >
-            Discover cutting-edge technologies, forge strategic partnerships,
-            and shape the future of financial services across the region.
-          </motion.p>
-        </div>
       </div>
     </section>
   );
