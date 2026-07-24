@@ -6,19 +6,23 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { LazySection } from '@/components/ui/lazy-section';
 
-// Homepage sections
+// Homepage sections — above-fold loads immediately
 import Hero from '@/components/home/Hero';
-import GlobalPresence from '@/components/home/GlobalPresence';
 import UpcomingEvents from '@/components/home/UpcomingEvents';
-import Statistics from '@/components/home/Statistics';
-import FeaturedSpeakers from '@/components/home/FeaturedSpeakers';
-import SponsorsMarquee from '@/components/home/SponsorsMarquee';
-import Gallery from '@/components/home/Gallery';
-import Testimonials from '@/components/home/Testimonials';
-// Page components — dynamic imports for code splitting
+
+// Below-fold sections — wrapped in LazySection for deferred mounting
 import dynamic from 'next/dynamic';
 
+const GlobalPresence = dynamic(() => import('@/components/home/GlobalPresence'));
+const Statistics = dynamic(() => import('@/components/home/Statistics'));
+const FeaturedSpeakers = dynamic(() => import('@/components/home/FeaturedSpeakers'));
+const SponsorsMarquee = dynamic(() => import('@/components/home/SponsorsMarquee'));
+const Gallery = dynamic(() => import('@/components/home/Gallery'));
+const Testimonials = dynamic(() => import('@/components/home/Testimonials'));
+
+// Page components — dynamic imports for code splitting
 const AboutPage = dynamic(() => import('@/components/pages/AboutPage'));
 const EventsPage = dynamic(() => import('@/components/pages/EventsPage'));
 const RegionsPage = dynamic(() => import('@/components/pages/RegionsPage'));
@@ -43,18 +47,31 @@ const SECTION_IDS = new Set(
 
 const regionSlugs = new Set(regions.map((r) => r.slug));
 
-/** Memoized homepage — avoids recreating JSX tree on every render */
+/** Memoized homepage — avoids recreating JSX tree on every render.
+    Below-fold sections wrapped in LazySection to defer WebGL mounting. */
 function HomePageSections() {
   return useMemo(() => (
     <>
       <Hero />
       <UpcomingEvents />
-      <GlobalPresence />
-      <Statistics />
-      <FeaturedSpeakers />
-      <SponsorsMarquee />
-      <Gallery />
-      <Testimonials />
+      <LazySection rootMargin="300px">
+        <GlobalPresence />
+      </LazySection>
+      <LazySection rootMargin="300px">
+        <Statistics />
+      </LazySection>
+      <LazySection rootMargin="200px">
+        <FeaturedSpeakers />
+      </LazySection>
+      <LazySection rootMargin="200px">
+        <SponsorsMarquee />
+      </LazySection>
+      <LazySection rootMargin="300px">
+        <Gallery />
+      </LazySection>
+      <LazySection rootMargin="200px">
+        <Testimonials />
+      </LazySection>
     </>
   ), []);
 }

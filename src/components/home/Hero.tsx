@@ -1,13 +1,11 @@
 'use client';
 
-import { useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { useNavigation } from '@/store/navigation';
 import { ContainerScroll } from '@/components/ui/container-scroll-animation';
-import { ShaderAnimation } from '@/components/ui/shader-animation';
 
 const LineWaves = dynamic(() => import('@/components/ui/LineWaves').catch((err) => {
   console.error('[Hero] Failed to load LineWaves:', err);
@@ -17,55 +15,44 @@ const LineWaves = dynamic(() => import('@/components/ui/LineWaves').catch((err) 
   loading: () => null,
 });
 
+const ShaderAnimation = dynamic(() => import('@/components/ui/shader-animation').then((mod) => ({
+  default: mod.ShaderAnimation,
+})).catch(() => ({
+  default: () => null,
+})), {
+  ssr: false,
+  loading: () => null,
+});
+
 export default function Hero() {
   const navigate = useNavigation((s) => s.navigate);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [rotate, setRotate] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
-
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;  // -0.5 to 0.5
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setRotate({ x: -y * 10, y: x * 10 });  // max ±10deg
-  }, []);
-
-  const handleMouseLeave = useCallback(() => {
-    setRotate({ x: 0, y: 0 });
-    setIsHovering(false);
-  }, []);
-
-  const handleMouseEnter = useCallback(() => {
-    setIsHovering(true);
-  }, []);
 
   return (
     <section id="hero" className="relative overflow-hidden">
-      {/* ── Part 1: LineWaves Background + Glass Card Hero ── */}
+      {/* ── Part 1: LineWaves Background + Prismatic Text Hero ── */}
       <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
-        {/* Subtle radial gradient fallback (visible if LineWaves fails) */}
+        {/* Subtle radial gradient fallback */}
         <div
           className="absolute inset-0 z-0 pointer-events-none"
           style={{
-            background: 'radial-gradient(ellipse 80% 60% at 50% 45%, rgba(0,59,255,0.08) 0%, rgba(110,231,255,0.04) 40%, transparent 70%)',
+            background: 'radial-gradient(ellipse 80% 60% at 50% 45%, rgba(0,59,255,0.06) 0%, rgba(110,231,255,0.03) 40%, transparent 70%)',
           }}
         />
         <div className="absolute inset-0 z-0">
           <LineWaves
-            speed={0.3}
-            innerLineCount={24}
-            outerLineCount={28}
-            warpIntensity={1.0}
+            speed={0.2}
+            innerLineCount={16}
+            outerLineCount={18}
+            warpIntensity={0.8}
             rotation={-45}
-            edgeFadeWidth={0.25}
-            colorCycleSpeed={1.0}
-            brightness={0.2}
+            edgeFadeWidth={0.3}
+            colorCycleSpeed={0.6}
+            brightness={0.15}
             color1="#003bff"
             color2="#6EE7FF"
             color3="#e6e1eb"
             enableMouseInteraction={true}
-            mouseInfluence={2.0}
+            mouseInfluence={1.5}
           />
         </div>
 
@@ -73,54 +60,44 @@ export default function Hero() {
         <div
           className="absolute inset-0 z-[5] pointer-events-none"
           style={{
-            background: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.10) 40%, transparent 70%)',
+            background: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0.40) 0%, rgba(0,0,0,0.15) 40%, transparent 70%)',
           }}
         />
 
-        {/* Glass Card Hero */}
+        {/* Prismatic Text Hero — NO glass card behind text */}
         <div className="relative z-10 flex flex-col items-center px-5 py-20">
-          <div className="glass-card-wrapper">
-            <motion.div
-              initial={{ opacity: 0, y: 60, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{
-                delay: 0.2,
-                duration: 0.9,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              ref={cardRef}
-              className="glass-card"
-              onMouseMove={handleMouseMove}
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-              style={{
-                transform: `rotateX(${rotate.x}deg) rotateY(${rotate.y}deg)`,
-                transition: isHovering ? 'box-shadow 0.15s ease-out' : 'transform 0.5s ease-out, box-shadow 0.15s ease-out',
-              }}
+          <motion.div
+            initial={{ opacity: 0, y: 60, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{
+              delay: 0.2,
+              duration: 0.9,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="text-center"
+          >
+            <motion.h1
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5, duration: 0.7, ease: 'easeOut' }}
+              className="text-[44px] sm:text-[60px] md:text-[80px] lg:text-[96px] xl:text-[110px] glass-headline text-center"
             >
-              <motion.h1
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5, duration: 0.7, ease: 'easeOut' }}
-                className="text-[44px] sm:text-[60px] md:text-[80px] lg:text-[96px] xl:text-[110px] glass-headline text-center"
-              >
-                CONNECTED
-                <br />
-                <span className="glass-headline--light">BANKING</span>
-                <br />
-                SUMMIT
-              </motion.h1>
+              CONNECTED
+              <br />
+              <span className="glass-headline--light">BANKING</span>
+              <br />
+              SUMMIT
+            </motion.h1>
 
-              <motion.p
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.8, duration: 0.6, ease: 'easeOut' }}
-                className="glass-headline__subtitle text-[17px] md:text-[20px] max-w-[560px] mx-auto mt-10 text-center md:whitespace-nowrap"
-              >
-                Africa &amp; Middle East&apos;s Premier Banking Event
-              </motion.p>
-            </motion.div>
-          </div>
+            <motion.p
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.8, duration: 0.6, ease: 'easeOut' }}
+              className="glass-headline__subtitle text-[17px] md:text-[20px] max-w-[560px] mx-auto mt-10 text-center md:whitespace-nowrap"
+            >
+              Africa &amp; Middle East&apos;s Premier Banking Event
+            </motion.p>
+          </motion.div>
         </div>
 
         {/* Bottom scroll indicator */}
@@ -171,7 +148,6 @@ export default function Hero() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
             <div className="absolute inset-0 bg-gradient-to-r from-cyan-900/20 to-transparent" />
 
-            {/* Overlay content */}
             <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-10">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-2 h-2 rounded-full bg-[#6EE7FF] animate-pulse" />
@@ -187,7 +163,6 @@ export default function Hero() {
               </p>
             </div>
 
-            {/* Floating stats inside card */}
             <div className="absolute top-4 right-4 md:top-6 md:right-6 flex flex-col gap-1.5">
               {[
                 { value: '80+', label: 'Countries' },
@@ -247,8 +222,8 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      {/* ── Part 3: Shader Lines Background ── */}
-      <div className="relative h-[600px] md:h-[800px] overflow-hidden bg-black">
+      {/* ── Part 3: Shader Lines Background (lighter) ── */}
+      <div className="relative h-[500px] md:h-[650px] overflow-hidden bg-black">
         <ShaderAnimation />
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6">
           <motion.p

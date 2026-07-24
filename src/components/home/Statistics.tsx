@@ -44,25 +44,25 @@ export default function Statistics() {
         <MagicRings
           color="#6EE7FF"
           colorTwo="#8FDFFF"
-          ringCount={6}
-          speed={1.0}
+          ringCount={4}
+          speed={0.6}
           attenuation={10}
-          lineThickness={2}
+          lineThickness={1.5}
           baseRadius={0.35}
-          radiusStep={0.1}
-          scaleRate={0.1}
-          opacity={0.45}
+          radiusStep={0.12}
+          scaleRate={0.08}
+          opacity={0.30}
           blur={0}
-          noiseAmount={0.1}
+          noiseAmount={0.05}
           rotation={0}
           ringGap={1.5}
           fadeIn={0.7}
           fadeOut={0.5}
           followMouse
-          mouseInfluence={0.2}
-          hoverScale={1.2}
-          parallax={0.05}
-          clickBurst
+          mouseInfluence={0.15}
+          hoverScale={1.1}
+          parallax={0.03}
+          clickBurst={false}
         />
       </div>
 
