@@ -5,6 +5,7 @@ import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { Calendar, MapPin, Users, ArrowRight, Sparkles } from 'lucide-react';
 import { useNavigation } from '@/store/navigation';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { GlowOrbs } from '@/components/ui/glow-orbs';
 import { events } from '@/lib/data';
 
 function formatDate(dateStr: string) {
@@ -27,14 +28,15 @@ export default function EventsPage() {
   return (
     <div className="min-h-screen">
       {/* ─── Hero ─── */}
-      <section className="relative pt-32 pb-20 px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-950/20 via-transparent to-transparent" />
+      <section className="relative pt-32 pb-20 px-6 overflow-hidden bg-black">
+        <GlowOrbs />
+        <div className="absolute inset-0 z-[2] pointer-events-none" style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,0,0,0.45) 0%, transparent 70%)' }} />
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="relative max-w-5xl mx-auto text-center"
+          className="relative z-10 max-w-5xl mx-auto text-center"
         >
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -43,13 +45,13 @@ export default function EventsPage() {
             transition={{ delay: 0.2, duration: 0.6 }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-muted-foreground mb-8"
           >
-            <Sparkles className="w-4 h-4 text-blue-400" />
+            <Sparkles className="w-4 h-4 text-[#6EE7FF]" />
             <span>{events.length} Upcoming Events Across 8 Regions</span>
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl editorial-heading mb-6">
+          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl illuminated-hero-text mb-6">
             Our Events
           </h1>
-          <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-white/60 max-w-3xl mx-auto leading-relaxed">
             Explore our calendar of premium banking summits across Africa and the Middle East.
             Each event is curated for maximum impact and networking.
           </p>

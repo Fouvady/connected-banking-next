@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { events } from '@/lib/data';
 import { useNavigation } from '@/store/navigation';
 import { useScrollReveal } from '@/hooks/use-animations';
+import { GlowOrbs } from '@/components/ui/glow-orbs';
 
 export default function UpcomingEvents() {
   const navigate = useNavigation((s) => s.navigate);
@@ -17,9 +18,10 @@ export default function UpcomingEvents() {
   };
 
   return (
-    <section id="events" className="relative py-32 px-4" ref={ref}>
+    <section id="events" className="relative py-32 px-4 overflow-hidden bg-black" ref={ref}>
+      <GlowOrbs className="opacity-50" />
       <div className="section-divider max-w-7xl mx-auto mb-32" />
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
           animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
@@ -29,7 +31,7 @@ export default function UpcomingEvents() {
           <p className="section-label mb-4">
             Mark Your Calendar
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl editorial-heading mb-6">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl illuminated-section-heading mb-6">
             Upcoming Events
           </h2>
           <p className="body-text-lg max-w-xl mx-auto">

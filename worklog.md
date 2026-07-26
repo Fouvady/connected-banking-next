@@ -94,3 +94,43 @@ Stage Summary:
 - Below-fold sections lazy-loaded — only mount when 300px from viewport
 - Removed ShaderAnimation Part 3 entirely (saved 1 WebGL context)
 - Verified via browser: all DOM elements render, SVG filter applied, glow orbs present, zero console errors
+---
+Task ID: 5
+Agent: Main Agent
+Task: Make hero clean/clear + apply illuminated text effect to 2nd, 3rd, 4th pages
+
+Work Log:
+- User feedback: hero glow too strong/blurry, "BANKING" washed out, wants clean+clear look
+- User request: apply same illuminated text effect to 2nd, 3rd, 4th pages
+- Created `/components/ui/glow-filter.tsx` — globally mounted SVG filter `#glow-cbs`
+  - Toned DOWN from 8 layers to 3 layers (sharp + mid + outer glow)
+  - Reduced blur radii: 4→2, 9→6, 30→16
+  - Lower opacities: 0.85→0.55, 0.65→0.45, 1.0→0.30
+  - Result: tight professional halo, not blurry bloom
+- Created `/components/ui/glow-orbs.tsx` — reusable animated background orbs
+- Mounted GlowFilter globally in layout.tsx so all pages can reference `url(#glow-cbs)`
+- Hero cleanup:
+  - Removed local SVG filter (now global)
+  - Fixed BANKING color: rgba(200,230,255,0.85) → rgba(255,255,255,0.92) (bright white)
+  - Added dark radial vignette behind text for max contrast
+  - Reduced LineWaves opacity 40%→25%, fewer lines
+  - Used GlowOrbs component instead of inline shadow-bgt/bgb divs
+- Applied illuminated text effect to dedicated pages:
+  - EventsPage.tsx (2nd page): "Our Events" h1 → illuminated-hero-text + GlowOrbs
+  - RegionsPage.tsx (3rd page): "Our Regions" h1 → illuminated-hero-text + GlowOrbs
+  - SpeakersPage.tsx (4th page): "Our Speakers" h1 → illuminated-hero-text + GlowOrbs
+- Also applied to homepage section headings (visible when scrolling):
+  - UpcomingEvents: "Upcoming Events" → illuminated-section-heading + GlowOrbs
+  - GlobalPresence: "Global Presence" → illuminated-section-heading
+  - FeaturedSpeakers: "Featured Speakers" → illuminated-section-heading
+- New CSS class `.illuminated-section-heading` for H2 headings (slightly smaller than hero)
+- Lint passes clean
+
+Stage Summary:
+- Hero text now clean, crisp, professional — subtle glow halo, not blurry bloom
+- BANKING word now bright white (was washed-out pale blue)
+- Illuminated glow effect applied to all 4 pages: Home hero, Events, Regions, Speakers
+- Also applied to 3 homepage section headings (Upcoming Events, Global Presence, Featured Speakers)
+- SVG filter mounted globally — single definition, referenced by all pages
+- Verified via VLM: all headings show glowing illuminated effect, clean and readable
+- Zero console errors

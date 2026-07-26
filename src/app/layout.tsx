@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sora, Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { GlowFilter } from "@/components/ui/glow-filter";
 import "./globals.css";
 
 const sora = Sora({
@@ -67,6 +68,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange={true}
         >
+          <GlowFilter />
           {children}
         </ThemeProvider>
       </body>

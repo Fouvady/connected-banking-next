@@ -24,7 +24,7 @@ export default function FeaturedSpeakers() {
           <p className="section-label mb-4">
             World-Class Speakers
           </p>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl editorial-heading mb-6">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl illuminated-section-heading mb-6">
             Featured Speakers
           </h2>
           <p className="body-text-lg max-w-xl mx-auto">

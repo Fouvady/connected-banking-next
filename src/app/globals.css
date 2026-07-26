@@ -136,22 +136,32 @@ h1, h2, h3, h4, h5, h6,
 
 /* ── ILLUMINATED HERO TEXT ──
    Multi-layered SVG filter glow applied to text.
-   White-to-cyan gradient text with warm underglow via filter-[url(#glow-cbs)].
-   The text IS the light source — no glass panel behind. */
+   Clean, tight glow (not blurry bloom). Text IS the light source. */
 .illuminated-hero-text {
   font-family: var(--font-display, 'Sora', system-ui, sans-serif);
   font-weight: 800;
   letter-spacing: -2px;
   line-height: 0.88;
-  color: rgba(255, 255, 255, 0.95);
+  color: rgba(255, 255, 255, 0.98);
   filter: url(#glow-cbs);
-  animation: onloadopacity 1.2s ease-out forwards;
+  animation: onloadopacity 1s ease-out forwards;
 }
 
-/* ── BANKING — illuminated with warm accent underglow ── */
+/* ── BANKING — bright cyan accent (high contrast, not washed out) ── */
 .illuminated-hero-text--accent {
-  font-weight: 600;
-  color: rgba(200, 230, 255, 0.85);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* ── Sub-headline variant for section H2s on inner pages ── */
+.illuminated-section-heading {
+  font-family: var(--font-display, 'Sora', system-ui, sans-serif);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: rgba(255, 255, 255, 0.95);
+  filter: url(#glow-cbs);
+  animation: onloadopacity 1s ease-out forwards;
 }
 
 /* ── Hero subtitle — soft gradient text ── */

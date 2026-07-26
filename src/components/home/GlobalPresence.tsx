@@ -49,7 +49,7 @@ export default function GlobalPresence() {
           >
             Where We Connect
           </motion.p>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl editorial-heading mb-4 leading-[1.05]">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl illuminated-section-heading mb-4 leading-[1.05]">
             Global Presence
           </h2>
           <motion.p

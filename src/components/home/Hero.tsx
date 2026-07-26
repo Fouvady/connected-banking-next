@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { useNavigation } from '@/store/navigation';
 import { ContainerScroll } from '@/components/ui/container-scroll-animation';
+import { GlowOrbs } from '@/components/ui/glow-orbs';
 
 const LineWaves = dynamic(() => import('@/components/ui/LineWaves').catch((err) => {
   console.error('[Hero] Failed to load LineWaves:', err);
@@ -22,30 +23,35 @@ export default function Hero() {
     <section id="hero" className="relative overflow-hidden">
       {/* ── Part 1: Illuminated Glow Text Hero ── */}
       <div className="relative min-h-screen flex flex-wrap items-center justify-center overflow-hidden bg-black">
-        {/* ── Background glow orbs (illuminated hero technique) ── */}
-        <div className="absolute h-full w-full max-w-[44em]">
-          <div className="shadow-bgt absolute size-full translate-[0_-70%] scale-[1.2] animate-[onloadbgt_1s_ease-in-out_forwards] rounded-[100em] opacity-60" />
-          <div className="shadow-bgb absolute size-full translate-[0_70%] scale-[1.2] animate-[onloadbgb_1s_ease-in-out_forwards] rounded-[100em] opacity-60" />
-        </div>
+        {/* Background glow orbs */}
+        <GlowOrbs />
 
-        {/* Subtle LineWaves overlay */}
-        <div className="absolute inset-0 z-[1] opacity-40">
+        {/* Subtle LineWaves overlay — very low opacity for clean look */}
+        <div className="absolute inset-0 z-[1] opacity-25">
           <LineWaves
-            speed={0.15}
-            innerLineCount={10}
-            outerLineCount={12}
-            warpIntensity={0.5}
+            speed={0.12}
+            innerLineCount={8}
+            outerLineCount={10}
+            warpIntensity={0.4}
             rotation={-45}
-            edgeFadeWidth={0.4}
-            colorCycleSpeed={0.4}
-            brightness={0.10}
+            edgeFadeWidth={0.5}
+            colorCycleSpeed={0.3}
+            brightness={0.08}
             color1="#003bff"
             color2="#6EE7FF"
             color3="#e6e1eb"
             enableMouseInteraction={true}
-            mouseInfluence={1.0}
+            mouseInfluence={0.8}
           />
         </div>
+
+        {/* Dark radial vignette behind text for max contrast */}
+        <div
+          className="absolute inset-0 z-[2] pointer-events-none"
+          style={{
+            background: 'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,0,0,0.55) 0%, transparent 70%)',
+          }}
+        />
 
         {/* ── Illuminated Text ── */}
         <div className="relative z-10 flex flex-col items-center px-5 py-20">
@@ -63,7 +69,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.7, ease: 'easeOut' }}
-              className="text-[44px] sm:text-[60px] md:text-[80px] lg:text-[96px] xl:text-[110px] font-extrabold leading-[0.88] tracking-[-2px] illuminated-hero-text"
+              className="text-[44px] sm:text-[60px] md:text-[80px] lg:text-[96px] xl:text-[110px] illuminated-hero-text text-center"
             >
               CONNECTED
               <br />
@@ -100,104 +106,6 @@ export default function Hero() {
             <ChevronDown className="w-5 h-5 text-white/15" />
           </motion.div>
         </motion.div>
-
-        {/* ── SVG Filter: Multi-layered cyan/blue glow ── */}
-        <svg
-          className="absolute -z-1 h-0 w-0"
-          width="1440px"
-          height="300px"
-          viewBox="0 0 1440 300"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <filter
-              id="glow-cbs"
-              colorInterpolationFilters="sRGB"
-              x="-50%"
-              y="-200%"
-              width="200%"
-              height="500%"
-            >
-              {/* Layer 0: Sharp white-cyan glow */}
-              <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur4" />
-              {/* Layer 1: Warm cyan spread */}
-              <feGaussianBlur in="SourceGraphic" stdDeviation="19" result="blur19" />
-              {/* Layer 2: Core cyan bloom */}
-              <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur9" />
-              {/* Layer 3-7: Wide atmospheric glow */}
-              <feGaussianBlur in="SourceGraphic" stdDeviation="30" result="blur30" />
-
-              <feColorMatrix in="blur4" result="c0" type="matrix"
-                values="0.90 0 0 0 0.10
-                        0 0.95 0 0 0.05
-                        0 0 1.00 0 0
-                        0 0 0 0.85 0" />
-              <feOffset in="c0" result="l0" dx="0" dy="0" />
-
-              <feColorMatrix in="blur19" result="c1" type="matrix"
-                values="0.30 0 0 0 0
-                        0 0.85 0 0 0
-                        0 0 1.00 0 0
-                        0 0 0 1 0" />
-              <feOffset in="c1" result="l1" dx="0" dy="2" />
-
-              <feColorMatrix in="blur9" result="c2" type="matrix"
-                values="0.55 0 0 0 0
-                        0 0.75 0 0 0
-                        0 0 1.00 0 0
-                        0 0 0 0.65 0" />
-              <feOffset in="c2" result="l2" dx="0" dy="2" />
-
-              <feColorMatrix in="blur30" result="c3" type="matrix"
-                values="0.20 0 0 0 0
-                        0 0.60 0 0 0
-                        0 0 1.00 0 0
-                        0 0 0 1 0" />
-              <feOffset in="c3" result="l3" dx="0" dy="2" />
-
-              <feColorMatrix in="blur30" result="c4" type="matrix"
-                values="0.15 0 0 0 0
-                        0 0.30 0 0 0
-                        0 0 0.60 0 0
-                        0 0 0 1 0" />
-              <feOffset in="c4" result="l4" dx="0" dy="16" />
-
-              <feColorMatrix in="blur30" result="c5" type="matrix"
-                values="0.10 0 0 0 0
-                        0 0.25 0 0 0
-                        0 0 0.50 0 0
-                        0 0 0 1 0" />
-              <feOffset in="c5" result="l5" dx="0" dy="64" />
-
-              <feColorMatrix in="blur30" result="c6" type="matrix"
-                values="0.05 0 0 0 0
-                        0 0.15 0 0 0
-                        0 0 0.35 0 0
-                        0 0 0 1 0" />
-              <feOffset in="c6" result="l6" dx="0" dy="64" />
-
-              <feColorMatrix in="blur30" result="c7" type="matrix"
-                values="0 0 0 0 0
-                        0 0 0 0 0
-                        0 0 0 0 0
-                        0 0 0 0.50 0" />
-              <feOffset in="c7" result="l7" dx="0" dy="64" />
-
-              <feMerge>
-                <feMergeNode in="l7" />
-                <feMergeNode in="l6" />
-                <feMergeNode in="l5" />
-                <feMergeNode in="l4" />
-                <feMergeNode in="l3" />
-                <feMergeNode in="l2" />
-                <feMergeNode in="l1" />
-                <feMergeNode in="l0" />
-                <feMergeNode in="l0" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-        </svg>
       </div>
 
       {/* ── Part 2: Container Scroll Animation ── */}
@@ -212,7 +120,7 @@ export default function Hero() {
               <p className="section-label mb-5">
                 Connecting Financial Leaders Across the Region
               </p>
-              <h2 className="text-3xl md:text-5xl lg:text-6xl editorial-heading leading-[1.05]">
+              <h2 className="text-3xl md:text-5xl lg:text-6xl illuminated-section-heading leading-[1.05]">
                 The Future of
                 <br />
                 Banking is Connected
