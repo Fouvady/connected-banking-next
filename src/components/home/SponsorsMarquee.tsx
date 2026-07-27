@@ -114,14 +114,9 @@ export default function SponsorsMarquee() {
           initial={{ opacity: 0, y: 16 }}
           animate={isVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, delay: 0.08, ease: EASE }}
-          className="text-center mb-14"
+          className="text-center mb-14 illuminated-section-heading"
           style={{
-            fontWeight: 700,
-            letterSpacing: '-0.03em',
             fontSize: 'clamp(2rem, 4.5vw, 3rem)',
-            lineHeight: 1.05,
-            color: '#F2F5F8',
-            fontFamily: 'var(--font-display, "General Sans", system-ui, sans-serif)',
           }}
         >
           Our Sponsors & Partners

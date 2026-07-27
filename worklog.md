@@ -197,3 +197,28 @@ Stage Summary:
 - SVG filter `#glow-cbs` (mounted globally in layout.tsx) provides the cyan/blue glow
 - GlowOrbs provide atmospheric background lighting on every page
 - Font: Sora (display) via `--font-sora` CSS variable, consistent across all pages
+
+---
+Task ID: 9
+Agent: Main Agent
+Task: Apply glowing font effect to ALL pages (Impact/Statistics, Sponsors, Gallery, Testimonials, Newsletter, Footer, RegionDetail)
+
+Work Log:
+- Added `filter: url(#glow-cbs)` and `animation: onloadopacity` to `.editorial-heading` CSS class — this automatically fixes ALL headings using editorial-heading (Statistics "By The Numbers", Testimonials "What Leaders Say", Gallery homepage, SectionHeading component)
+- Fixed ImpactPage.tsx: replaced ALL `bg-gradient-to-r ... bg-clip-text text-transparent` headings with `illuminated-hero-text` + `illuminated-hero-text--accent`, added `GlowOrbs` component import, added glow to stat numbers and region highlight values
+- Wired ImpactPage into page.tsx routing (`case 'impact': return <ImpactPage />`) and dynamic import
+- Fixed SponsorsMarquee.tsx: replaced inline-styled heading with `illuminated-section-heading` class
+- Fixed GalleryPage.tsx: replaced `gradient-text` and plain `text-white` headings with `illuminated-section-heading` and `illuminated-hero-text--accent` on "Relive The", "Summit Moments", "Summit Spotlight", "Be Part of the Next Chapter"
+- Fixed SponsorsPage.tsx: added `illuminated-section-heading` to tier section headings (Gold/Silver/Bronze/Partners)
+- Fixed Footer.tsx: "Stay Updated" heading changed from `gradient-text` to `illuminated-section-heading`
+- Fixed Newsletter.tsx: "Stay Connected" heading changed from `gradient-text` to `illuminated-section-heading`
+- Fixed RegionDetailPage.tsx: replaced all 6 `gradient-text` headings with `illuminated-section-heading` (Event Agenda, Featured Speakers, Why Attend, Testimonials, Sponsor Highlights, Contact)
+- Verified zero `gradient-text` on headings remain (only `gradient-text-accent` on stat suffix values)
+- Lint passes clean
+- Browser verification: hero glow confirmed via computed styles
+
+Stage Summary:
+- 68 glowing heading references across 21 components
+- ALL headings on ALL pages now use illuminated glow (SVG filter #glow-cbs)
+- ImpactPage is now accessible via #impact route
+- Zero non-glowing headings remain (editorial-heading now includes glow filter)

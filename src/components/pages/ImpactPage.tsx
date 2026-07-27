@@ -7,6 +7,7 @@ import { useNavigation } from '@/store/navigation';
 import { useShaderBackground } from '@/hooks/use-shader-background';
 import { useCountUp } from '@/hooks/use-animations';
 import { stats, regions } from '@/lib/data';
+import { GlowOrbs } from '@/components/ui/glow-orbs';
 
 // ── Stat icons mapping ──
 const statIcons = [Globe, Users, Calendar, Award, Handshake, TrendingUp];
@@ -41,9 +42,9 @@ function StatCard({ stat, index }: { stat: typeof stats[0]; index: number }) {
           </span>
         </div>
 
-        <div className="text-5xl md:text-6xl lg:text-7xl font-extralight text-white mb-2 tabular-nums">
+        <div className="text-5xl md:text-6xl lg:text-7xl font-extralight text-white mb-2 tabular-nums illuminated-section-heading">
           {count}
-          <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-red-400 bg-clip-text text-transparent">
+          <span className="illuminated-hero-text--accent">
             {stat.suffix}
           </span>
         </div>
@@ -96,7 +97,7 @@ function RegionHighlights() {
           <div className="w-12 h-12 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center mx-auto mb-3">
             <item.icon className="w-5 h-5 text-white/60" />
           </div>
-          <div className="text-lg md:text-xl font-semibold text-white/90 mb-1">
+          <div className="text-lg md:text-xl font-semibold text-white/90 mb-1 illuminated-section-heading">
             {item.value}
           </div>
           <div className="text-xs text-white/40 leading-relaxed">
@@ -120,6 +121,9 @@ export default function ImpactPage() {
         className="fixed inset-0 w-full h-full object-contain touch-none"
         style={{ background: 'black' }}
       />
+
+      {/* ── Glow Orbs ── */}
+      <GlowOrbs />
 
       {/* ── Content Layer ── */}
       <div className="relative z-10 min-h-screen">
@@ -150,13 +154,11 @@ export default function ImpactPage() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="text-5xl md:text-7xl lg:text-[5.5rem] font-bold leading-[1.05] tracking-tight"
+              className="text-5xl md:text-7xl lg:text-[5.5rem] font-bold leading-[1.05] tracking-tight illuminated-hero-text"
             >
-              <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-300 bg-clip-text text-transparent">
-                Our Impact
-              </span>
+              Our Impact
               <br />
-              <span className="bg-gradient-to-r from-yellow-300 via-orange-400 to-red-400 bg-clip-text text-transparent">
+              <span className="illuminated-hero-text--accent">
                 By The Numbers
               </span>
             </motion.h1>
@@ -232,9 +234,9 @@ export default function ImpactPage() {
               <p className="text-xs uppercase tracking-[0.3em] text-white/40 mb-4">
                 Measured Across All Summits
               </p>
-              <h2 className="text-3xl md:text-5xl font-extralight text-white/90 tracking-tight">
+              <h2 className="text-3xl md:text-5xl font-extralight tracking-tight illuminated-section-heading">
                 Building{' '}
-                <span className="bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent font-normal">
+                <span className="illuminated-hero-text--accent">
                   Real Impact
                 </span>
               </h2>
@@ -261,9 +263,9 @@ export default function ImpactPage() {
               <p className="text-xs uppercase tracking-[0.3em] text-white/40 mb-4">
                 Regional Reach
               </p>
-              <h2 className="text-3xl md:text-5xl font-extralight text-white/90 tracking-tight">
+              <h2 className="text-3xl md:text-5xl font-extralight tracking-tight illuminated-section-heading">
                 Across{' '}
-                <span className="bg-gradient-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent font-normal">
+                <span className="illuminated-hero-text--accent">
                   Africa &amp; the Middle East
                 </span>
               </h2>
@@ -284,9 +286,9 @@ export default function ImpactPage() {
             transition={{ duration: 0.7 }}
             className="max-w-3xl mx-auto text-center"
           >
-            <h2 className="text-3xl md:text-5xl font-extralight text-white/90 tracking-tight mb-6">
+            <h2 className="text-3xl md:text-5xl font-extralight tracking-tight mb-6 illuminated-section-heading">
               Ready to{' '}
-              <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-red-400 bg-clip-text text-transparent font-normal">
+              <span className="illuminated-hero-text--accent">
                 Make Your Impact?
               </span>
             </h2>

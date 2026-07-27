@@ -580,7 +580,7 @@ function AgendaTimelineSection() {
         className="mb-12"
       >
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 block mb-4">Summit Programme</span>
-        <h2 className="text-4xl md:text-5xl font-light leading-tight gradient-text">
+        <h2 className="text-4xl md:text-5xl font-light leading-tight illuminated-section-heading">
           Event Agenda
         </h2>
       </motion.div>
@@ -656,7 +656,7 @@ function FeaturedSpeakersSection({ regionSpeakers, regionName }: { regionSpeaker
         className="mb-12"
       >
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 block mb-4">Speakers</span>
-        <h2 className="text-4xl md:text-5xl font-light leading-tight gradient-text">
+        <h2 className="text-4xl md:text-5xl font-light leading-tight illuminated-section-heading">
           Featured Speakers
         </h2>
         <p className="text-neutral-400 text-base mt-4 max-w-2xl">
@@ -757,7 +757,7 @@ function SponsorsSection({ displaySponsors }: { displaySponsors: typeof sponsors
         className="mb-12"
       >
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 block mb-4">Partners</span>
-        <h2 className="text-4xl md:text-5xl font-light leading-tight gradient-text">
+        <h2 className="text-4xl md:text-5xl font-light leading-tight illuminated-section-heading">
           Our Sponsors
         </h2>
       </motion.div>
@@ -802,7 +802,7 @@ function GalleryPreviewSection({ items, onOpen }: { items: GalleryItem[]; onOpen
         className="mb-12"
       >
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 block mb-4">Visual Highlights</span>
-        <h2 className="text-4xl md:text-5xl font-light leading-tight gradient-text">
+        <h2 className="text-4xl md:text-5xl font-light leading-tight illuminated-section-heading">
           Gallery
         </h2>
       </motion.div>
@@ -872,7 +872,7 @@ function FAQAccordionSection({
         className="mb-12"
       >
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 block mb-4">Information</span>
-        <h2 className="text-4xl md:text-5xl font-light leading-tight gradient-text">
+        <h2 className="text-4xl md:text-5xl font-light leading-tight illuminated-section-heading">
           Frequently Asked Questions
         </h2>
       </motion.div>
@@ -951,7 +951,7 @@ function ContactSection() {
         className="mb-12"
       >
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 block mb-4">Get in Touch</span>
-        <h2 className="text-4xl md:text-5xl font-light leading-tight gradient-text">
+        <h2 className="text-4xl md:text-5xl font-light leading-tight illuminated-section-heading">
           Contact Us
         </h2>
       </motion.div>

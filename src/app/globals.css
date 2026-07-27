@@ -206,7 +206,9 @@ h1, h2, h3, h4, h5, h6,
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
-  color: #F2F5F8;
+  color: rgba(255, 255, 255, 0.95);
+  filter: url(#glow-cbs);
+  animation: onloadopacity 1s ease-out forwards;
 }
 
 /* ═══════════════════════════════════════════════════════════

@@ -88,7 +88,7 @@ export default function Footer() {
         >
           <div className="glass rounded-2xl p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-center md:text-left">
-              <h3 className="text-xl md:text-2xl font-semibold gradient-text">
+              <h3 className="text-xl md:text-2xl font-semibold illuminated-section-heading">
                 Stay Updated
               </h3>
               <p className="text-[#C6D0E0] text-sm mt-1 max-w-md">

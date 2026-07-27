@@ -46,7 +46,7 @@ export default function Newsletter() {
         <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
           Stay Informed
         </p>
-        <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text mb-6">
+        <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight illuminated-section-heading mb-6">
           Stay Connected
         </h2>
         <p className="text-muted-foreground text-lg mb-12 max-w-xl mx-auto">

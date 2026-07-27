@@ -133,14 +133,14 @@ export default function GalleryPage() {
         </ContainerAnimated>
 
         <ContainerAnimated>
-          <h2 className="text-3xl md:text-4xl font-extralight tracking-tight text-white mb-2">
+          <h2 className="text-3xl md:text-4xl font-extralight tracking-tight text-white mb-2 illuminated-section-heading">
             Relive The
           </h2>
         </ContainerAnimated>
 
         <ContainerAnimated>
-          <h2 className="text-3xl md:text-4xl font-extralight tracking-tight text-white mb-6">
-            <span className="illuminated-hero-subtitle text-3xl md:text-4xl font-extralight tracking-tight mb-2">Summit Moments</span>
+          <h2 className="text-3xl md:text-4xl font-extralight tracking-tight mb-6 illuminated-section-heading">
+            <span className="illuminated-hero-text--accent text-3xl md:text-4xl font-extralight tracking-tight mb-2">Summit Moments</span>
           </h2>
         </ContainerAnimated>
 
@@ -230,7 +230,7 @@ export default function GalleryPage() {
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
               Featured Highlights
             </p>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-extralight tracking-tight gradient-text mb-4">
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-extralight tracking-tight illuminated-section-heading mb-4">
               Summit Spotlight
             </h2>
             <p className="text-muted-foreground text-sm md:text-base max-w-xl mx-auto">
@@ -255,8 +255,8 @@ export default function GalleryPage() {
           transition={{ duration: 0.8 }}
           className="max-w-xl mx-auto px-6"
         >
-          <h3 className="text-2xl md:text-3xl font-extralight tracking-tight text-white mb-4">
-            Be Part of the <span className="gradient-text">Next Chapter</span>
+          <h3 className="text-2xl md:text-3xl font-extralight tracking-tight mb-4 illuminated-section-heading">
+            Be Part of the <span className="illuminated-hero-text--accent">Next Chapter</span>
           </h3>
           <p className="text-muted-foreground text-sm mb-8">
             Register for our upcoming summits and experience these moments firsthand.

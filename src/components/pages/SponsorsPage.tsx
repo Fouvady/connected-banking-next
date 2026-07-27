@@ -102,7 +102,7 @@ function SponsorTierSection({
             <Icon className={`w-6 h-6 ${config.accentColor}`} />
           </div>
           <div>
-            <h2 className={`text-2xl sm:text-3xl font-bold ${config.accentColor}`}>{config.label}</h2>
+            <h2 className={`text-2xl sm:text-3xl font-bold ${config.accentColor} illuminated-section-heading`}>{config.label}</h2>
             <p className="text-muted-foreground/70 text-sm">{tierSponsors.length} partners</p>
           </div>
         </motion.div>

@@ -32,6 +32,7 @@ const GalleryPage = dynamic(() => import('@/components/pages/GalleryPage'));
 const ContactPage = dynamic(() => import('@/components/pages/ContactPage'));
 const RegisterPage = dynamic(() => import('@/components/pages/RegisterPage'));
 const RegionDetailPage = dynamic(() => import('@/components/pages/RegionDetailPage'));
+const ImpactPage = dynamic(() => import('@/components/pages/ImpactPage'));
 
 const LoadingScreen = dynamic(
   () => import('@/components/common/LoadingScreen'),
@@ -98,6 +99,8 @@ function PageContent() {
         return <GalleryPage />;
       case 'contact':
         return <ContactPage />;
+      case 'impact':
+        return <ImpactPage />;
       case 'register':
         return <RegisterPage />;
       default:
