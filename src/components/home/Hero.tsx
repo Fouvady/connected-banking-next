@@ -122,7 +122,7 @@ export default function Hero() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              <p className="section-label mb-5">
+              <p className="section-label mb-8">
                 Connecting Financial Leaders Across the Region
               </p>
               <h2 className="text-3xl md:text-5xl lg:text-6xl illuminated-section-heading leading-[1.05]">
@@ -176,7 +176,7 @@ export default function Hero() {
         </ContainerScroll>
 
         {/* CTA Buttons */}
-        <div className="relative z-10 -mt-24 md:-mt-16 mb-16 flex justify-center px-5">
+        <div className="relative z-10 -mt-24 md:-mt-16 mb-24 flex justify-center px-5">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
