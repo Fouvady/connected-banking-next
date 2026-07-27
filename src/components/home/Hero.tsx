@@ -26,8 +26,8 @@ export default function Hero() {
         {/* Background glow orbs */}
         <GlowOrbs />
 
-        {/* Subtle LineWaves overlay — very low opacity for clean look */}
-        <div className="absolute inset-0 z-[1] opacity-25">
+        {/* Subtle LineWaves overlay — visible but not overpowering */}
+        <div className="absolute inset-0 z-[1] opacity-55">
           <LineWaves
             speed={0.12}
             innerLineCount={8}
@@ -36,7 +36,7 @@ export default function Hero() {
             rotation={-45}
             edgeFadeWidth={0.5}
             colorCycleSpeed={0.3}
-            brightness={0.08}
+            brightness={0.35}
             color1="#003bff"
             color2="#6EE7FF"
             color3="#e6e1eb"
@@ -45,11 +45,11 @@ export default function Hero() {
           />
         </div>
 
-        {/* Dark radial vignette behind text for max contrast */}
+        {/* Soft radial vignette behind text for contrast (not too dark) */}
         <div
           className="absolute inset-0 z-[2] pointer-events-none"
           style={{
-            background: 'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,0,0,0.55) 0%, transparent 70%)',
+            background: 'radial-gradient(ellipse 65% 55% at 50% 50%, rgba(0,0,0,0.35) 0%, transparent 75%)',
           }}
         />
 
@@ -171,7 +171,7 @@ export default function Hero() {
         </ContainerScroll>
 
         {/* CTA Buttons */}
-        <div className="relative z-10 -mt-48 md:-mt-36 mb-16 flex justify-center px-5">
+        <div className="relative z-10 -mt-24 md:-mt-16 mb-16 flex justify-center px-5">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

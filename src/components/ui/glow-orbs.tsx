@@ -6,22 +6,22 @@
  */
 export function GlowOrbs({
   className = '',
-  topColor = 'rgba(110, 231, 255, 0.30)',
-  bottomColor = 'rgba(99, 102, 241, 0.20)',
+  topColor = 'rgba(110, 231, 255, 0.45)',
+  bottomColor = 'rgba(99, 102, 241, 0.35)',
 }: {
   className?: string;
   topColor?: string;
   bottomColor?: string;
 }) {
   return (
-    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+    <div className={`pointer-events-none absolute inset-0 overflow-hidden z-0 ${className}`}>
       <div
-        className="absolute left-1/2 top-0 h-[60vh] w-[60vh] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-[80px] animate-[onloadbgt_1.2s_ease-in-out_forwards]"
-        style={{ background: `radial-gradient(circle, ${topColor} 0%, transparent 70%)` }}
+        className="absolute left-1/2 top-0 h-[70vh] w-[70vh] -translate-x-1/2 -translate-y-1/3 rounded-full blur-[100px] animate-[onloadbgt_1.2s_ease-in-out_forwards]"
+        style={{ background: `radial-gradient(circle, ${topColor} 0%, transparent 70%)`, opacity: 0.9 }}
       />
       <div
-        className="absolute left-1/2 bottom-0 h-[50vh] w-[50vh] -translate-x-1/2 translate-y-1/2 rounded-full opacity-40 blur-[80px] animate-[onloadbgb_1.2s_ease-in-out_forwards]"
-        style={{ background: `radial-gradient(circle, ${bottomColor} 0%, transparent 70%)` }}
+        className="absolute left-1/2 bottom-0 h-[55vh] w-[55vh] -translate-x-1/2 translate-y-1/3 rounded-full blur-[100px] animate-[onloadbgb_1.2s_ease-in-out_forwards]"
+        style={{ background: `radial-gradient(circle, ${bottomColor} 0%, transparent 70%)`, opacity: 0.8 }}
       />
     </div>
   );

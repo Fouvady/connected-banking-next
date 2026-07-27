@@ -134,3 +134,23 @@ Stage Summary:
 - SVG filter mounted globally — single definition, referenced by all pages
 - Verified via VLM: all headings show glowing illuminated effect, clean and readable
 - Zero console errors
+---
+Task ID: 6
+Agent: Main Agent
+Task: Fix 5 visual/UX issues: glowing border, fade-on-scroll, scroll glitch, button delay, dimmed hero
+
+Work Log:
+- **Animated glowing border not animating**: Root cause was `@property --border-angle` declared twice with conflicting `inherits` values (false vs true), and the animation lived on `:root` which was expensive and unreliable. Fixed by: deduplicating to single `@property --border-angle { inherits: true }`, creating `@keyframes spin-border` (renamed from `border` for clarity), moving animation directly to `.glow-border` and `.testimonial-border` elements with `animation: spin-border 4s linear infinite; will-change: --border-angle;`. Removed animation from `:root`.
+- **Fade effects not showing on scroll**: Root cause was global `section { content-visibility: auto }` which makes sections render as 0×0 off-screen, breaking Framer Motion's IntersectionObserver. Fixed by removing the global rule and creating opt-in `.cv-auto` class. Also added `amount: 0.15` to AboutPage fadeUp viewport for better trigger timing.
+- **ContainerScroll glitching**: Root cause was soft springs (stiffness:80, damping:30, mass:0.8) causing lag/jitter, and oversized container (h-[60rem] md:h-[80rem]). Fixed by: stiffening springs to (stiffness:300, damping:40, mass:0.5), reducing container to (h-[44rem] md:h-[56rem]), reducing rotation range (25→8→0 vs 35→12→0), reducing scale range (1.05→1.02→1 vs 1.1→1.05→1), adjusting CTA overlap (-mt-24 md:-mt-16 vs -mt-48 md:-mt-36).
+- **Button delay**: Root cause was 15+ CSS custom property transitions at 0.5s + 0.4s AnimatePresence page transition + smooth scroll-to-top. Fixed by: reducing all button transitions to 0.2s, page transition from 0.4s to 0.18s (opacity-only, no y-offset), scroll-to-top changed from `behavior:'smooth'` to `behavior:'auto'`.
+- **Dimmed Hero background**: Root cause was LineWaves brightness=0.08, wrapper opacity=25%, dark vignette at 55%. Fixed by: increasing brightness 0.08→0.35, wrapper opacity 25%→55%, reducing vignette 0.55→0.35. Also improved GlowOrbs: larger orbs (70vh/55vh vs 60vh/50vh), stronger colors (0.45/0.35 vs 0.30/0.20), higher inline opacity (0.9/0.8).
+
+Stage Summary:
+- All 5 issues fixed and confirmed via browser verification:
+  - Glow border: `spin-border 4s linear infinite` confirmed animating
+  - Button transitions: 0.2s confirmed (was 0.5s)
+  - Sections: all `content-visibility: visible` (removed global auto)
+  - LineWaves canvas: 1280×577 at opacity 0.55, background lines visible (VLM confirmed)
+  - ContainerScroll: clean rendering, no glitch, border animating (VLM confirmed)
+- Lint passes clean

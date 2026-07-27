@@ -31,16 +31,17 @@ export const ContainerScroll = ({
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  const scaleDimensions = () => (isMobile ? [0.65, 0.75, 0.85] : [1.1, 1.05, 1]);
+  const scaleDimensions = () => (isMobile ? [0.7, 0.8, 0.9] : [1.05, 1.02, 1]);
 
-  const rawRotate = useTransform(scrollYProgress, [0, 0.4, 1], [35, 12, 0]);
+  const rawRotate = useTransform(scrollYProgress, [0, 0.4, 1], [25, 8, 0]);
   const rawScale = useTransform(scrollYProgress, [0, 0.5, 1], scaleDimensions());
-  const rawTranslate = useTransform(scrollYProgress, [0, 0.5, 1], [60, 0, -50]);
+  const rawTranslate = useTransform(scrollYProgress, [0, 0.5, 1], [40, 0, -30]);
 
-  // Spring-smoothed values for premium feel
-  const rotate = useSpring(rawRotate, { stiffness: 80, damping: 30, mass: 0.8 });
-  const scale = useSpring(rawScale, { stiffness: 80, damping: 30, mass: 0.8 });
-  const translate = useSpring(rawTranslate, { stiffness: 60, damping: 28, mass: 0.8 });
+  // Snappy springs — high stiffness, no lag/glitch
+  const springCfg = { stiffness: 300, damping: 40, mass: 0.5 };
+  const rotate = useSpring(rawRotate, springCfg);
+  const scale = useSpring(rawScale, springCfg);
+  const translate = useSpring(rawTranslate, springCfg);
 
   // Opacity: fade in as it approaches, stay full, fade slightly at end
   const opacity = useTransform(scrollYProgress, [0, 0.1, 0.85, 1], [0.3, 1, 1, 0.7]);
@@ -50,7 +51,7 @@ export const ContainerScroll = ({
 
   return (
     <div
-      className="h-[60rem] md:h-[80rem] flex items-center justify-center relative p-2 md:p-8"
+      className="h-[44rem] md:h-[56rem] flex items-center justify-center relative p-2 md:p-8"
       ref={containerRef}
     >
       <div

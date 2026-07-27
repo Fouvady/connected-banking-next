@@ -122,10 +122,10 @@ function PageContent() {
     <AnimatePresence mode="wait">
       <motion.main
         key={currentPage}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.18, ease: [0.25, 0.1, 0.25, 1] }}
         className="flex-1"
       >
         {pageComponent}
@@ -145,7 +145,7 @@ export default function HomePage() {
   // Scroll to top on page change (skip homepage — scroll-spy handles it)
   useEffect(() => {
     if (currentPage !== 'home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, [currentPage]);
 
