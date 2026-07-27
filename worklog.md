@@ -179,3 +179,21 @@ Stage Summary:
 - Root cause: Framer Motion's `whileInView` with default `amount: 0` triggers too early (1 pixel visibility), making fades invisible to users.
 - Fix: Added `viewport={{ once: true, amount: 0.2 }}` to 27 whileInView elements across 14 files. Animations now trigger when 20% of element is visible.
 - Verified: Fade effects now clearly visible on scroll. All content renders properly.
+---
+Task ID: 8
+Agent: Main Agent
+Task: Apply illuminated glow text + GlowOrbs to ALL pages consistently
+
+Work Log:
+- Applied `illuminated-hero-text` + `illuminated-hero-text--accent` to hero h1s on: AboutPage, SponsorsPage, GalleryPage, ContactPage, RegisterPage, RegionDetailPage (Events, Regions, Speakers already had it)
+- Applied `illuminated-section-heading` to section h2/h3 headings on all pages, replacing `gradient-text`
+- Added `GlowOrbs` component + `bg-black` to hero sections on: AboutPage, SponsorsPage, GalleryPage, ContactPage, RegisterPage, RegionDetailPage
+- Updated RegionDetailPage "Region Not Found" fallback
+- Total: 29 illuminated text references across page components
+- Lint passes clean
+
+Stage Summary:
+- ALL pages now have consistent illuminated glow text on hero headings and section headings
+- SVG filter `#glow-cbs` (mounted globally in layout.tsx) provides the cyan/blue glow
+- GlowOrbs provide atmospheric background lighting on every page
+- Font: Sora (display) via `--font-sora` CSS variable, consistent across all pages

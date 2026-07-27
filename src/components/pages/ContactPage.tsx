@@ -7,6 +7,7 @@ import {
   MessageSquare, Linkedin, Twitter, ExternalLink
 } from 'lucide-react';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { GlowOrbs } from '@/components/ui/glow-orbs';
 
 const subjects = ['General', 'Sponsorship', 'Speaking', 'Media', 'Other'];
 
@@ -51,7 +52,8 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen">
       {/* ─── Hero ─── */}
-      <section className="relative pt-32 pb-16 px-6 overflow-hidden">
+      <section className="relative pt-32 pb-16 px-6 overflow-hidden bg-black">
+        <GlowOrbs />
         <div className="absolute inset-0 bg-gradient-to-b from-blue-950/20 via-transparent to-transparent" />
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -70,7 +72,7 @@ export default function ContactPage() {
             <MessageSquare className="w-4 h-4 text-blue-400" />
             <span>We&apos;d Love to Hear From You</span>
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl editorial-heading mb-6">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl illuminated-hero-text mb-6">
             Contact Us
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
@@ -94,7 +96,7 @@ export default function ContactPage() {
               transition={{ duration: 0.7 }}
               className="glass rounded-2xl p-8 sm:p-10"
             >
-              <h2 className="text-2xl font-bold gradient-text mb-2">Send a Message</h2>
+              <h2 className="text-2xl font-bold illuminated-section-heading mb-2">Send a Message</h2>
               <p className="text-muted-foreground/70 text-sm mb-8">Fill out the form and we&apos;ll respond within 24 hours.</p>
 
               <AnimatePresence mode="wait">

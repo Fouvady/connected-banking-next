@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Users, Lightbulb, ArrowRight, Target, Globe, TrendingUp, Award } from 'lucide-react';
 import { useNavigation } from '@/store/navigation';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { GlowOrbs } from '@/components/ui/glow-orbs';
 
 const teamMembers = [
   {
@@ -66,8 +67,8 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen">
       {/* ─── Hero Section ─── */}
-      <section className="relative pt-32 pb-20 px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-950/20 via-transparent to-transparent" />
+      <section className="relative pt-32 pb-20 px-6 overflow-hidden bg-black">
+        <GlowOrbs />
         <motion.div
           {...fadeUp}
           className="relative max-w-5xl mx-auto text-center"
@@ -82,10 +83,10 @@ export default function AboutPage() {
             <Globe className="w-4 h-4 text-blue-400" />
             <span>Connecting Banking Leaders Since 2020</span>
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl editorial-heading mb-6">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl illuminated-hero-text mb-6">
             About Connected
             <br />
-            <span className="gradient-text-accent">Banking Summit</span>
+            <span className="illuminated-hero-text--accent">Banking Summit</span>
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Connecting the world&apos;s most influential banking leaders, innovators, and
@@ -105,7 +106,7 @@ export default function AboutPage() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl glass mb-8">
             <Target className="w-8 h-8 text-blue-400" />
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-6">Our Mission</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold illuminated-section-heading mb-6">Our Mission</h2>
           <p className="text-xl sm:text-2xl text-foreground/70 leading-relaxed font-light">
             Our mission is to connect banking leaders, drive innovation, and accelerate
             digital transformation across Africa and the Middle East.
@@ -122,7 +123,7 @@ export default function AboutPage() {
             {...fadeUp}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">What We Stand For</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold illuminated-section-heading mb-4">What We Stand For</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Three pillars that define every summit we organize, every connection we facilitate, and every innovation we showcase.
             </p>
@@ -157,7 +158,7 @@ export default function AboutPage() {
             {...fadeUp}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Our Journey</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold illuminated-section-heading mb-4">Our Journey</h2>
             <p className="text-muted-foreground">From a single event to an industry-defining platform.</p>
           </motion.div>
           <div className="relative">
@@ -199,7 +200,7 @@ export default function AboutPage() {
             {...fadeUp}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Leadership Team</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold illuminated-section-heading mb-4">Leadership Team</h2>
             <p className="text-muted-foreground">The visionaries behind Connected Banking Summit.</p>
           </motion.div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -268,7 +269,7 @@ export default function AboutPage() {
           <div className="absolute inset-0 bg-gradient-to-br from-blue-950/20 to-transparent pointer-events-none" />
           <div className="relative z-10">
             <Award className="w-12 h-12 text-blue-400 mx-auto mb-6" />
-            <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Ready to Connect?</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold illuminated-section-heading mb-4">Ready to Connect?</h2>
             <p className="text-muted-foreground mb-8 text-lg">
               Join the most influential banking summit in Africa and the Middle East.
             </p>

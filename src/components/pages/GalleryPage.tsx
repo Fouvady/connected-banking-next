@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Camera, ArrowLeft } from 'lucide-react';
 import { useNavigation } from '@/store/navigation';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { GlowOrbs } from '@/components/ui/glow-orbs';
 import {
   ContainerScroll,
   ContainerSticky,
@@ -105,6 +106,7 @@ export default function GalleryPage() {
 
   return (
     <div className="relative bg-background">
+      <GlowOrbs />
       {/* Header Section - blur-in staggered */}
       <ContainerStagger className="relative z-[9999] -mb-12 place-self-center px-6 pt-32 pb-4 text-center">
         <ContainerAnimated>
@@ -125,7 +127,7 @@ export default function GalleryPage() {
         </ContainerAnimated>
 
         <ContainerAnimated>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl editorial-heading mb-4">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl illuminated-hero-text mb-4">
             Gallery
           </h1>
         </ContainerAnimated>
@@ -138,7 +140,7 @@ export default function GalleryPage() {
 
         <ContainerAnimated>
           <h2 className="text-3xl md:text-4xl font-extralight tracking-tight text-white mb-6">
-            <span className="gradient-text">Summit Moments</span>
+            <span className="illuminated-hero-subtitle text-3xl md:text-4xl font-extralight tracking-tight mb-2">Summit Moments</span>
           </h2>
         </ContainerAnimated>
 

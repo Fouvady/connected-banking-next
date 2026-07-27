@@ -5,6 +5,7 @@ import { ExternalLink, Crown, Award, Star, Handshake } from 'lucide-react';
 import { sponsors } from '@/lib/data';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { SponsorLogo } from '@/components/home/SponsorLogos';
+import { GlowOrbs } from '@/components/ui/glow-orbs';
 import type { Sponsor } from '@/types';
 
 const tierConfig: Record<string, { label: string; icon: typeof Crown; accentColor: string; cols: string; cardClass: string }> = {
@@ -132,8 +133,8 @@ export default function SponsorsPage() {
   return (
     <div className="min-h-screen">
       {/* ─── Hero ─── */}
-      <section className="relative pt-32 pb-20 px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-950/20 via-transparent to-transparent" />
+      <section className="relative pt-32 pb-20 px-6 overflow-hidden bg-black">
+        <GlowOrbs />
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -151,10 +152,10 @@ export default function SponsorsPage() {
             <Handshake className="w-4 h-4 text-blue-400" />
             <span>20+ Industry-Leading Partners</span>
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl editorial-heading mb-6">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl illuminated-hero-text mb-6">
             Our Sponsors
             <br />
-            <span className="gradient-text-accent">&amp; Partners</span>
+            <span className="illuminated-hero-text--accent">&amp; Partners</span>
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Partnering with the world&apos;s most innovative financial technology companies
@@ -183,7 +184,7 @@ export default function SponsorsPage() {
           <div className="absolute inset-0 bg-gradient-to-br from-blue-950/20 to-transparent pointer-events-none" />
           <div className="relative z-10">
             <Crown className="w-12 h-12 text-blue-400 mx-auto mb-6" />
-            <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Become a Sponsor</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold illuminated-section-heading mb-4">Become a Sponsor</h2>
             <p className="text-muted-foreground mb-4 text-lg">
               Position your brand in front of 5,000+ banking leaders across 8 regions.
             </p>

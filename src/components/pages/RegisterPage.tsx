@@ -9,6 +9,7 @@ import {
 import { useNavigation } from '@/store/navigation';
 import { events } from '@/lib/data';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { GlowOrbs } from '@/components/ui/glow-orbs';
 
 const titles = ['Mr', 'Ms', 'Dr'];
 const countries = ['Egypt', 'Kenya', 'Ethiopia', 'Ghana', 'South Africa', 'Oman', 'Saudi Arabia', 'Turkey'];
@@ -92,7 +93,8 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen">
       {/* ─── Hero ─── */}
-      <section className="relative pt-32 pb-16 px-6 overflow-hidden">
+      <section className="relative pt-32 pb-16 px-6 overflow-hidden bg-black">
+        <GlowOrbs />
         <div className="absolute inset-0 bg-gradient-to-b from-blue-950/20 via-transparent to-transparent" />
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -111,7 +113,7 @@ export default function RegisterPage() {
             <Sparkles className="w-4 h-4 text-blue-400" />
             <span>Secure Your Spot Today</span>
           </motion.div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl editorial-heading mb-6">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl illuminated-hero-text mb-6">
             Register Now
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
@@ -135,7 +137,7 @@ export default function RegisterPage() {
               transition={{ duration: 0.7 }}
               className="glass rounded-2xl p-8 sm:p-10"
             >
-              <h2 className="text-2xl font-bold gradient-text mb-2">Registration Form</h2>
+              <h2 className="text-2xl font-bold illuminated-section-heading mb-2">Registration Form</h2>
               <p className="text-muted-foreground/70 text-sm mb-8">Complete all fields to secure your registration.</p>
 
               <AnimatePresence mode="wait">
@@ -465,7 +467,7 @@ export default function RegisterPage() {
             >
               {/* Why Attend */}
               <div className="glass rounded-2xl p-6 mb-6">
-                <h3 className="text-lg font-bold gradient-text mb-4">Why Attend?</h3>
+                <h3 className="text-lg font-bold illuminated-section-heading mb-4">Why Attend?</h3>
                 <div className="space-y-3">
                   {whyAttend.map((item, i) => (
                     <motion.div
@@ -487,7 +489,7 @@ export default function RegisterPage() {
 
               {/* Pricing Tiers */}
               <div className="space-y-4">
-                <h3 className="text-lg font-bold gradient-text">Pricing</h3>
+                <h3 className="text-lg font-bold illuminated-section-heading">Pricing</h3>
                 {pricingTiers.map((tier, i) => (
                   <motion.div
                     key={tier.name}

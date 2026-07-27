@@ -26,6 +26,7 @@ import { useNavigation } from '@/store/navigation';
 import { regions, defaultAgenda, defaultFAQ, speakers, sponsors, galleryItems } from '@/lib/data';
 import { useScrollReveal, useCountUp } from '@/hooks/use-animations';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { GlowOrbs } from '@/components/ui/glow-orbs';
 import type { AgendaItem, GalleryItem } from '@/types';
 
 // ─── Countdown State ─────────────────────────
@@ -125,7 +126,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
           animate={{ opacity: 1, y: 0 }}
           className="text-center"
         >
-          <h1 className="text-5xl md:text-7xl font-extralight gradient-text mb-4">Region Not Found</h1>
+          <h1 className="text-5xl md:text-7xl font-extralight illuminated-hero-text mb-4">Region Not Found</h1>
           <p className="text-muted-foreground/70 text-lg mb-8">
             The region you&apos;re looking for doesn&apos;t exist.
           </p>
@@ -149,6 +150,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
           1. HERO SECTION
       ═══════════════════════════════════════════ */}
       <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden">
+        <GlowOrbs />
         {/* Background Image */}
         <div className="absolute inset-0">
           <Image
@@ -195,7 +197,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="text-6xl md:text-8xl font-extralight gradient-text tracking-tight mb-6"
+              className="text-6xl md:text-8xl font-extralight illuminated-hero-text tracking-tight mb-6"
             >
               {region.country}
             </motion.h1>
@@ -254,7 +256,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
                   transition={{ duration: 0.5, delay: 0.1 * i }}
                   className="glass rounded-2xl p-4 sm:p-6 text-center"
                 >
-                  <div className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extralight gradient-text tabular-nums">
+                  <div className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extralight illuminated-section-heading tabular-nums">
                     {String(unit.value).padStart(2, '0')}
                   </div>
                   <div className="text-xs sm:text-sm text-muted-foreground/70 mt-2 tracking-wider uppercase">
@@ -510,7 +512,7 @@ function AboutRegionSection({ region }: { region: NonNullable<ReturnType<typeof 
         className="mb-12"
       >
         <span className="text-xs font-semibold tracking-[0.2em] uppercase text-neutral-500 block mb-4">About the Region</span>
-        <h2 className="text-4xl md:text-5xl font-light leading-tight gradient-text mb-6">
+        <h2 className="text-4xl md:text-5xl font-light leading-tight illuminated-section-heading mb-6">
           Banking in {region.country}
         </h2>
       </motion.div>
@@ -537,7 +539,7 @@ function AboutRegionSection({ region }: { region: NonNullable<ReturnType<typeof 
             <Award className="w-6 h-6 text-blue-400" />
           </div>
           <div>
-            <div className="text-3xl md:text-4xl font-extralight gradient-text">
+            <div className="text-3xl md:text-4xl font-extralight illuminated-section-heading">
               {countEvents}+
             </div>
             <p className="text-muted-foreground/70 text-sm mt-1">Past Events Hosted</p>
@@ -555,7 +557,7 @@ function AboutRegionSection({ region }: { region: NonNullable<ReturnType<typeof 
             <Users className="w-6 h-6 text-emerald-400" />
           </div>
           <div>
-            <div className="text-3xl md:text-4xl font-extralight gradient-text">
+            <div className="text-3xl md:text-4xl font-extralight illuminated-section-heading">
               {countDelegates.toLocaleString()}+
             </div>
             <p className="text-muted-foreground/70 text-sm mt-1">Total Delegates</p>

@@ -85,7 +85,7 @@ export default function RegionsPage() {
             transition={{ duration: 0.7 }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Explore Each Market</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold illuminated-section-heading mb-4">Explore Each Market</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Click on any region to discover its unique banking landscape and upcoming events.
             </p>
@@ -157,7 +157,7 @@ export default function RegionsPage() {
           transition={{ duration: 0.7 }}
           className="max-w-3xl mx-auto text-center"
         >
-          <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-4">Can&apos;t Decide?</h2>
+          <h2 className="text-3xl sm:text-4xl font-bold illuminated-section-heading mb-4">Can&apos;t Decide?</h2>
           <p className="text-muted-foreground mb-8 text-lg">
             Many of our delegates attend multiple events. Contact our team for
             personalized recommendations based on your goals.
