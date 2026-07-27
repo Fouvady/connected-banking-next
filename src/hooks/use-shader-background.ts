@@ -56,10 +56,10 @@ void main(void) {
     uv += 0.1 * cos(i * vec2(0.1 + 0.01 * i, 0.8) + i * i + T * 0.4 + 0.1 * uv.x);
     vec2 p = uv;
     float d = length(p);
-    col += 0.0015 / d * (cos(sin(i) * vec3(1.0, 2.0, 3.0)) + 1.0);
+    col += 0.004 / d * (cos(sin(i) * vec3(1.0, 2.0, 3.0)) + 1.0);
     float b = noise(i + p + bg * 1.731);
-    col += 0.002 * b / length(max(p, vec2(b * p.x * 0.02, p.y)));
-    col = mix(col, vec3(bg * 0.25, bg * 0.137, bg * 0.05), d);
+    col += 0.005 * b / length(max(p, vec2(b * p.x * 0.02, p.y)));
+    col = mix(col, vec3(bg * 0.45, bg * 0.35, bg * 0.65), d);
   }
 
   O = vec4(col, 1.0);

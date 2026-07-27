@@ -222,3 +222,22 @@ Stage Summary:
 - ALL headings on ALL pages now use illuminated glow (SVG filter #glow-cbs)
 - ImpactPage is now accessible via #impact route
 - Zero non-glowing headings remain (editorial-heading now includes glow filter)
+
+---
+Task ID: 10
+Agent: Main Agent
+Task: Brighten dark background on 2nd page to match bright 1st page background
+
+Work Log:
+- Analyzed two screenshots: Image 1 (Hero with LineWaves) was bright, Image 2 (ImpactPage with shader) was dark
+- Identified ImpactPage uses WebGL2 shader (dark nebula) + GlowOrbs with default opacity
+- Brightened WebGL2 shader: increased color multiplier from 0.0015→0.004, noise multiplier from 0.002→0.005, changed warm tones (0.25, 0.137, 0.05) to cyan-blue tones (0.45, 0.35, 0.65)
+- Increased GlowOrbs on ImpactPage: cyan 0.45→0.65, indigo 0.35→0.50, added z-[1] class
+- Also increased Hero GlowOrbs to same brightness: cyan 0.45→0.65, indigo 0.35→0.50 for consistency
+- Browser verification confirmed both pages now have vivid, bright glowing backgrounds
+- ImpactPage is slightly brighter than Hero (128 vs 92 avg luminance) since Hero has dark card overlay
+
+Stage Summary:
+- Both Hero and ImpactPage now have vivid cyan/blue glowing backgrounds
+- Shader colors changed from warm amber to cool cyan-blue palette
+- GlowOrbs opacity increased from default (0.45/0.35) to bright (0.65/0.50) on both pages

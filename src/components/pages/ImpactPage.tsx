@@ -122,8 +122,11 @@ export default function ImpactPage() {
         style={{ background: 'black' }}
       />
 
-      {/* ── Glow Orbs ── */}
-      <GlowOrbs />
+      <GlowOrbs
+        topColor="rgba(110, 231, 255, 0.65)"
+        bottomColor="rgba(99, 102, 241, 0.50)"
+        className="z-[1]"
+      />
 
       {/* ── Content Layer ── */}
       <div className="relative z-10 min-h-screen">

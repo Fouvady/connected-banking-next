@@ -24,7 +24,10 @@ export default function Hero() {
       {/* ── Part 1: Illuminated Glow Text Hero ── */}
       <div className="relative min-h-screen flex flex-wrap items-center justify-center overflow-hidden bg-black">
         {/* Background glow orbs */}
-        <GlowOrbs />
+        <GlowOrbs
+          topColor="rgba(110, 231, 255, 0.65)"
+          bottomColor="rgba(99, 102, 241, 0.50)"
+        />
 
         {/* Subtle LineWaves overlay — visible but not overpowering */}
         <div className="absolute inset-0 z-[1] opacity-55">
