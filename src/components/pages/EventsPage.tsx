@@ -34,14 +34,14 @@ export default function EventsPage() {
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-10 max-w-5xl mx-auto text-center"
         >
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: 0.2 }}
             transition={{ delay: 0.2, duration: 0.6 }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-muted-foreground mb-8"
           >
@@ -147,7 +147,7 @@ export default function EventsPage() {
                             <motion.div
                               initial={{ width: 0 }}
                               whileInView={{ width: `${progress}%` }}
-                              viewport={{ once: true }}
+                              viewport={{ once: true, amount: 0.2 }}
                               transition={{ duration: 1, ease: 'easeOut', delay: 0.3 }}
                               className="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-400"
                             />

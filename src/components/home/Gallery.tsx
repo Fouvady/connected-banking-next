@@ -48,6 +48,7 @@ export default function Gallery() {
           <motion.div
             initial={{ filter: 'blur(10px)' }}
             whileInView={{ filter: 'blur(0px)' }}
+            viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6 }}
           >
             <p className="section-label mb-4">
@@ -59,6 +60,7 @@ export default function Gallery() {
           <motion.div
             initial={{ filter: 'blur(10px)' }}
             whileInView={{ filter: 'blur(0px)' }}
+            viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6 }}
           >
             <h2 className="text-4xl md:text-5xl lg:text-6xl editorial-heading mb-6">
@@ -70,6 +72,7 @@ export default function Gallery() {
           <motion.div
             initial={{ filter: 'blur(10px)' }}
             whileInView={{ filter: 'blur(0px)' }}
+            viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6 }}
           >
             <p className="body-text-lg max-w-xl mx-auto">
@@ -153,6 +156,7 @@ export default function Gallery() {
       <motion.div
         initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
         whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.8 }}
         className="relative z-20 text-center py-16"
       >

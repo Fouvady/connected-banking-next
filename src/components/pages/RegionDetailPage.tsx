@@ -224,7 +224,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.6 }}
               className="text-center mb-8"
             >
@@ -236,7 +236,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.6, delay: 0.15 }}
               className="grid grid-cols-4 gap-3 sm:gap-4 md:gap-6"
             >
@@ -250,7 +250,7 @@ export default function RegionDetailPage({ slug }: RegionDetailPageProps) {
                   key={unit.label}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
+                  viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.5, delay: 0.1 * i }}
                   className="glass rounded-2xl p-4 sm:p-6 text-center"
                 >
@@ -505,7 +505,7 @@ function AboutRegionSection({ region }: { region: NonNullable<ReturnType<typeof 
       <motion.div
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="mb-12"
       >
@@ -518,7 +518,7 @@ function AboutRegionSection({ region }: { region: NonNullable<ReturnType<typeof 
       <motion.p
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6, delay: 0.15 }}
         className="text-muted-foreground text-base md:text-lg leading-relaxed mb-12 max-w-4xl"
       >
@@ -573,7 +573,7 @@ function AgendaTimelineSection() {
       <motion.div
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="mb-12"
       >
@@ -597,7 +597,7 @@ function AgendaTimelineSection() {
                 variants={fadeUp}
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, margin: '-30px' }}
+                viewport={{ once: true, amount: 0.2 }}
                 className="relative flex gap-4 sm:gap-8 group"
               >
                 {/* Time - left side */}
@@ -649,7 +649,7 @@ function FeaturedSpeakersSection({ regionSpeakers, regionName }: { regionSpeaker
       <motion.div
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="mb-12"
       >
@@ -666,7 +666,7 @@ function FeaturedSpeakersSection({ regionSpeakers, regionName }: { regionSpeaker
         <motion.p
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, amount: 0.2 }}
           className="text-muted-foreground/50 text-center py-12"
         >
           Speakers for this region will be announced soon.
@@ -680,7 +680,7 @@ function FeaturedSpeakersSection({ regionSpeakers, regionName }: { regionSpeaker
               variants={fadeUp}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: 0.2 }}
               className="glass rounded-2xl overflow-hidden group"
             >
               {/* Photo */}
@@ -718,7 +718,7 @@ function FeaturedSpeakersSection({ regionSpeakers, regionName }: { regionSpeaker
       <motion.div
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ delay: 0.4 }}
         className="text-center mt-10"
       >
@@ -750,7 +750,7 @@ function SponsorsSection({ displaySponsors }: { displaySponsors: typeof sponsors
       <motion.div
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="mb-12"
       >
@@ -770,7 +770,7 @@ function SponsorsSection({ displaySponsors }: { displaySponsors: typeof sponsors
               variants={fadeUp}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: 0.2 }}
               className="glass rounded-xl p-5 sm:p-6 text-center group hover:bg-foreground/[0.04] transition-colors duration-300"
             >
               <div className="w-12 h-12 rounded-xl bg-foreground/5 flex items-center justify-center mx-auto mb-3">
@@ -795,7 +795,7 @@ function GalleryPreviewSection({ items, onOpen }: { items: GalleryItem[]; onOpen
       <motion.div
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="mb-12"
       >
@@ -813,7 +813,7 @@ function GalleryPreviewSection({ items, onOpen }: { items: GalleryItem[]; onOpen
             variants={fadeUp}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: 0.2 }}
             className="relative aspect-[4/3] rounded-xl overflow-hidden group cursor-pointer"
             onClick={() => onOpen(item)}
           >
@@ -865,7 +865,7 @@ function FAQAccordionSection({
       <motion.div
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="mb-12"
       >
@@ -885,7 +885,7 @@ function FAQAccordionSection({
               variants={fadeUp}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: 0.2 }}
               className="glass rounded-xl overflow-hidden"
             >
               <button
@@ -944,7 +944,7 @@ function ContactSection() {
       <motion.div
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="mb-12"
       >
@@ -957,7 +957,7 @@ function ContactSection() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6, delay: 0.15 }}
         className="glass rounded-2xl p-6 sm:p-8 md:p-10"
       >
@@ -969,7 +969,7 @@ function ContactSection() {
               variants={fadeUp}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: 0.2 }}
               className="flex items-center gap-4"
             >
               <div className="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">

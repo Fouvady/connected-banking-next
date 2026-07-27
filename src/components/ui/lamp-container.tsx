@@ -41,6 +41,7 @@ export const LampContainer = ({
         <motion.div
           initial={{ opacity: 0.5, width: "15rem" }}
           whileInView={{ opacity: 1, width: "30rem" }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{
             delay: 0.3,
             duration: 0.8,
@@ -74,6 +75,7 @@ export const LampContainer = ({
         <motion.div
           initial={{ opacity: 0.5, width: "15rem" }}
           whileInView={{ opacity: 1, width: "30rem" }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{
             delay: 0.3,
             duration: 0.8,
@@ -124,6 +126,7 @@ export const LampContainer = ({
         <motion.div
           initial={{ width: "8rem" }}
           whileInView={{ width: "16rem" }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{
             delay: 0.3,
             duration: 0.8,
@@ -139,6 +142,7 @@ export const LampContainer = ({
         <motion.div
           initial={{ width: "15rem" }}
           whileInView={{ width: "30rem" }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{
             delay: 0.3,
             duration: 0.8,

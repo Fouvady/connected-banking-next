@@ -133,7 +133,7 @@ export default function AboutPage() {
                 key={item.title}
                 initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: 0.2 }}
                 transition={{ delay: i * 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 className="glass rounded-2xl p-8 group hover:glow transition-all duration-500"
               >
@@ -168,7 +168,7 @@ export default function AboutPage() {
                   key={item.year}
                   initial={{ opacity: 0, x: i % 2 === 0 ? -40 : 40 }}
                   whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
+                  viewport={{ once: true, amount: 0.2 }}
                   transition={{ delay: i * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                   className={`relative flex items-start gap-6 md:gap-12 ${
                     i % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
@@ -208,7 +208,7 @@ export default function AboutPage() {
                 key={member.name}
                 initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: 0.2 }}
                 transition={{ delay: i * 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 className="glass rounded-2xl overflow-hidden group text-center"
               >
@@ -246,7 +246,7 @@ export default function AboutPage() {
               key={stat.label}
               initial={{ opacity: 0, scale: 0.8 }}
               whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: 0.2 }}
               transition={{ delay: i * 0.1, duration: 0.5 }}
               className="text-center"
             >

@@ -19,7 +19,7 @@ function StatItem({ stat, index }: { stat: typeof stats[0]; index: number }) {
       ref={ref}
       initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true }}
+      viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.6, delay: index * 0.1 }}
       className="text-center py-8"
     >

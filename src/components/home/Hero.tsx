@@ -58,6 +58,7 @@ export default function Hero() {
           <motion.div
             initial={{ opacity: 0, y: 60, scale: 0.96 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
             transition={{
               delay: 0.2,
               duration: 0.9,
@@ -68,6 +69,7 @@ export default function Hero() {
             <motion.h1
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
               transition={{ delay: 0.5, duration: 0.7, ease: 'easeOut' }}
               className="text-[44px] sm:text-[60px] md:text-[80px] lg:text-[96px] xl:text-[110px] illuminated-hero-text text-center"
             >
@@ -81,6 +83,7 @@ export default function Hero() {
             <motion.p
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
               transition={{ delay: 0.8, duration: 0.6, ease: 'easeOut' }}
               className="illuminated-hero-subtitle text-[17px] md:text-[20px] max-w-[560px] mx-auto mt-10 text-center md:whitespace-nowrap"
             >
@@ -93,6 +96,7 @@ export default function Hero() {
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ delay: 1.2, duration: 1 }}
           className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
         >
@@ -115,6 +119,7 @@ export default function Hero() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
               <p className="section-label mb-5">
@@ -175,6 +180,7 @@ export default function Hero() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.8, delay: 0.3 }}
             className="flex items-center gap-7"
           >
@@ -196,6 +202,7 @@ export default function Hero() {
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ delay: 0.5, duration: 1 }}
           className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
         >
