@@ -264,3 +264,29 @@ Stage Summary:
 - Performance improved: removed duplicate Hero LineWaves + ImpactPage WebGL shader (was 2-3 GPU contexts, now 1)
 - Single GlobalLineWaves instance at fixed z-0 behind all content
 - All pages share the same vivid cyan/blue aesthetic
+
+---
+Task ID: 12
+Agent: Main Agent
+Task: Extend LineWaves from Hero Part 1 through Part 2 + enhance 3D smooth flowing effect
+
+Work Log:
+- Moved LineWaves from inside Part 1 to the outer <section id="hero"> level — now covers both Part 1 (hero text) AND Part 2 (tablet mockup + CTA buttons)
+- Enhanced 3D parameters for smoother, deeper flowing effect:
+  - speed: 0.12 → 0.08 (slower = smoother flow)
+  - innerLineCount: 8 → 18 (more lines = richer depth)
+  - outerLineCount: 10 → 24
+  - warpIntensity: 0.4 → 0.65 (more 3D distortion)
+  - edgeFadeWidth: 0.5 → 0.15 (less fading at edges = waves visible further)
+  - colorCycleSpeed: 0.3 → 0.2 (smoother color transitions)
+  - brightness: 0.35 → 0.40 (slightly brighter)
+  - mouseInfluence: 0.8 → 1.2 (stronger mouse parallax)
+- Moved GlowOrbs to section level too for consistent atmospheric lighting
+- Set Part 2 wrapper to z-[3] so content stays above waves
+- Browser verification: waves confirmed visible from hero text (y=187) through CTA buttons (y=1565), stopping at hero section boundary (~y=1641)
+
+Stage Summary:
+- LineWaves now covers FULL hero section (Part 1 + Part 2) via absolute inset-0 at section level
+- Enhanced 3D depth: more lines (18/24), stronger warp (0.65), wider edge coverage (0.15 fade)
+- Smooth flowing: slower speed (0.08), gentler color cycling (0.2)
+- Waves do NOT extend to other pages (reverted previous global change)

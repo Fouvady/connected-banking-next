@@ -21,34 +21,35 @@ export default function Hero() {
 
   return (
     <section id="hero" className="relative overflow-hidden">
-      {/* ── Part 1: Illuminated Glow Text Hero ── */}
-      <div className="relative min-h-screen flex flex-wrap items-center justify-center overflow-hidden bg-black">
-        {/* Background glow orbs */}
-        <GlowOrbs
-          topColor="rgba(110, 231, 255, 0.65)"
-          bottomColor="rgba(99, 102, 241, 0.50)"
+      {/* ── Global LineWaves — covers BOTH Part 1 & Part 2 with 3D flowing effect ── */}
+      <div className="absolute inset-0 z-0 opacity-50">
+        <LineWaves
+          speed={0.08}
+          innerLineCount={18}
+          outerLineCount={24}
+          warpIntensity={0.65}
+          rotation={-45}
+          edgeFadeWidth={0.15}
+          colorCycleSpeed={0.2}
+          brightness={0.40}
+          color1="#003bff"
+          color2="#6EE7FF"
+          color3="#e6e1eb"
+          enableMouseInteraction={true}
+          mouseInfluence={1.2}
         />
+      </div>
 
-        {/* Subtle LineWaves overlay — visible but not overpowering */}
-        <div className="absolute inset-0 z-[1] opacity-55">
-          <LineWaves
-            speed={0.12}
-            innerLineCount={8}
-            outerLineCount={10}
-            warpIntensity={0.4}
-            rotation={-45}
-            edgeFadeWidth={0.5}
-            colorCycleSpeed={0.3}
-            brightness={0.35}
-            color1="#003bff"
-            color2="#6EE7FF"
-            color3="#e6e1eb"
-            enableMouseInteraction={true}
-            mouseInfluence={0.8}
-          />
-        </div>
+      {/* ── Glow Orbs — atmospheric lighting across full hero ── */}
+      <GlowOrbs
+        topColor="rgba(110, 231, 255, 0.65)"
+        bottomColor="rgba(99, 102, 241, 0.50)"
+        className="z-[1]"
+      />
 
-        {/* Soft radial vignette behind text for contrast (not too dark) */}
+      {/* ── Part 1: Illuminated Glow Text Hero ── */}
+      <div className="relative min-h-screen flex flex-wrap items-center justify-center overflow-hidden">
+        {/* Soft radial vignette behind text for contrast */}
         <div
           className="absolute inset-0 z-[2] pointer-events-none"
           style={{
@@ -116,7 +117,7 @@ export default function Hero() {
       </div>
 
       {/* ── Part 2: Container Scroll Animation ── */}
-      <div className="relative">
+      <div className="relative z-[3]">
         <ContainerScroll
           titleComponent={
             <motion.div
