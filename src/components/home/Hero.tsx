@@ -21,8 +21,16 @@ export default function Hero() {
 
   return (
     <section id="hero" className="relative overflow-hidden">
-      {/* ── Global LineWaves — covers BOTH Part 1 & Part 2 with 3D flowing effect ── */}
-      <div className="absolute inset-0 z-0 opacity-50">
+      {/* ── Global LineWaves — covers BOTH Part 1 & Part 2 with 3D flowing effect ──
+           Mask gradient creates a smooth horizon-style fade-out at the bottom so
+           the waves dissolve into darkness instead of cutting off sharply. */}
+      <div
+        className="absolute inset-0 z-0 opacity-50"
+        style={{
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 55%, rgba(0,0,0,0.7) 75%, rgba(0,0,0,0.25) 90%, transparent 100%)',
+          maskImage: 'linear-gradient(to bottom, #000 0%, #000 55%, rgba(0,0,0,0.7) 75%, rgba(0,0,0,0.25) 90%, transparent 100%)',
+        }}
+      >
         <LineWaves
           speed={0.08}
           innerLineCount={18}
@@ -221,6 +229,11 @@ export default function Hero() {
           </motion.div>
         </motion.div>
       </div>
+
+      {/* ── Bottom fade spacer — extends wave mask fade into a soft horizon ──
+           The mask gradient above makes the waves dissolve gradually from 55% → 100%.
+           This extra space lets the fade breathe so users can't tell where waves end. */}
+      <div className="relative z-[2] h-32 bg-gradient-to-b from-transparent to-black pointer-events-none" />
     </section>
   );
 }

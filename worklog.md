@@ -290,3 +290,28 @@ Stage Summary:
 - Enhanced 3D depth: more lines (18/24), stronger warp (0.65), wider edge coverage (0.15 fade)
 - Smooth flowing: slower speed (0.08), gentler color cycling (0.2)
 - Waves do NOT extend to other pages (reverted previous global change)
+
+---
+Task ID: 13
+Agent: Main Agent
+Task: Fix sharp wave cut-off at bottom of hero - add smooth 3D horizon fade-out
+
+Work Log:
+- User reported waves end with a sharp horizontal line at the hero boundary - wants smooth dissolve
+- Applied CSS mask-image gradient to LineWaves container:
+  - 0% → 55%: fully visible (no fade)
+  - 55% → 75%: gentle fade to 70% opacity
+  - 75% → 90%: stronger fade to 25% opacity
+  - 90% → 100%: final dissolve to transparent
+- Added 128px (h-32) bottom fade spacer with gradient from-transparent to-black after Part 2
+  - Gives the mask fade breathing room so users can't tell exactly where waves end
+  - Creates a soft "horizon" effect where waves dissolve into darkness
+- Kept edgeFadeWidth=0.15 on LineWaves for additional edge softening
+- Lint passes clean, dev log clean
+
+Stage Summary:
+- Sharp cut-off replaced with 3-layer smooth fade:
+  1. CSS mask gradient (45% of hero height = wide transition zone)
+  2. LineWaves edgeFadeWidth (internal edge softening)
+  3. Bottom spacer gradient (128px breathing room into next section)
+- Waves now dissolve naturally into black background like a 3D horizon - no visible "wall"
