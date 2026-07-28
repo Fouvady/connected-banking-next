@@ -46,8 +46,8 @@ export default function Gallery() {
       <ContainerStagger className="relative z-[9999] -mb-12 place-self-center px-6 pb-4 text-center">
         <ContainerAnimated>
           <motion.div
-            initial={{ filter: 'blur(10px)' }}
-            whileInView={{ filter: 'blur(0px)' }}
+            initial={{ opacity: 0.4 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6 }}
           >
@@ -58,8 +58,8 @@ export default function Gallery() {
         </ContainerAnimated>
         <ContainerAnimated>
           <motion.div
-            initial={{ filter: 'blur(10px)' }}
-            whileInView={{ filter: 'blur(0px)' }}
+            initial={{ opacity: 0.4 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6 }}
           >
@@ -70,8 +70,8 @@ export default function Gallery() {
         </ContainerAnimated>
         <ContainerAnimated>
           <motion.div
-            initial={{ filter: 'blur(10px)' }}
-            whileInView={{ filter: 'blur(0px)' }}
+            initial={{ opacity: 0.4 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6 }}
           >
@@ -154,8 +154,8 @@ export default function Gallery() {
 
       {/* View All CTA */}
       <motion.div
-        initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
-        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.8 }}
         className="relative z-20 text-center py-16"

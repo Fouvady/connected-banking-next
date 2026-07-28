@@ -255,9 +255,27 @@ export default function LineWaves({
     }
 
     let animationFrameId: number;
+    let isVisible = true;
+
+    // Pause rendering when off-screen for massive perf gain
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !animationFrameId) {
+          animationFrameId = requestAnimationFrame(update);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
 
     function update(time: number) {
       animationFrameId = requestAnimationFrame(update);
+      if (!isVisible) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+        return;
+      }
       program.uniforms.uTime.value = time * 0.001;
 
       if (enableMouseInteraction) {
@@ -276,6 +294,7 @@ export default function LineWaves({
 
     return () => {
       cancelAnimationFrame(animationFrameId);
+      observer.disconnect();
       window.removeEventListener('resize', resize);
       ro.disconnect();
       if (enableMouseInteraction) {

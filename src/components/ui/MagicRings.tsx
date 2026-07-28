@@ -214,15 +214,25 @@ export default function MagicRings({
     // Pause animation when off-screen
     let isVisible = true;
     const observer = new IntersectionObserver(
-      ([entry]) => { isVisible = entry.isIntersecting; },
+      ([entry]) => {
+        const wasInvisible = !isVisible;
+        isVisible = entry.isIntersecting;
+        // Resume animation loop when element comes back into view
+        if (isVisible && wasInvisible && !frameId) {
+          frameId = requestAnimationFrame(animate);
+        }
+      },
       { threshold: 0.05 }
     );
     observer.observe(mount);
 
     let frameId: number;
     const animate = (t: number) => {
+      if (!isVisible) {
+        frameId = 0;
+        return; // Stop the loop entirely — no rAF calls when off-screen
+      }
       frameId = requestAnimationFrame(animate);
-      if (!isVisible) return;
       const p = propsRef.current!;
 
       smoothMouseRef.current[0] += (mouseRef.current[0] - smoothMouseRef.current[0]) * 0.08;

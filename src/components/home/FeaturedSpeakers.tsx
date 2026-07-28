@@ -16,8 +16,8 @@ export default function FeaturedSpeakers() {
       <div className="section-divider max-w-7xl mx-auto mb-32" />
       <div className="max-w-7xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
-          animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
+          initial={{ opacity: 0, y: 20 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
@@ -36,8 +36,8 @@ export default function FeaturedSpeakers() {
           {featuredSpeakers.map((speaker, i) => (
             <motion.div
               key={speaker.id}
-              initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
-              animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
+              initial={{ opacity: 0, y: 20 }}
+              animate={isVisible ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.7, delay: i * 0.12 }}
             >
               <CometCard className="my-6 md:my-10">

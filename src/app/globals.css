@@ -80,6 +80,9 @@ html {
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
   text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+  /* GPU-accelerated scroll: decouple scroll from main thread */
+  scroll-behavior: smooth;
 }
 
 body {
@@ -89,6 +92,32 @@ body {
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
   -webkit-text-rendering: optimizeLegibility;
+  /* Promote body to its own GPU layer for buttery scrolling */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+  /* Hint the browser to use compositor scrolling */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ─── Performance: GPU-accelerate all motion-driven elements ─── */
+motion-div,
+[data-framer-motion],
+.fr-motion,
+[class*="motion"] {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* ─── Performance: off-screen sections skip rendering ─── */
+section[id] {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 800px;
+}
+
+/* ─── Performance: hardware-accelerate images during scroll ─── */
+img {
+  content-visibility: auto;
 }
 
 /* ─── All headings use Sora (premium display) ──────────── */
@@ -153,15 +182,20 @@ h1, h2, h3, h4, h5, h6,
   color: rgba(255, 255, 255, 0.92);
 }
 
-/* ── Sub-headline variant for section H2s on inner pages ── */
+/* ── Sub-headline variant for section H2s on inner pages ──
+   Uses pure CSS text-shadow for fast GPU-accelerated glow (no SVG filter). */
 .illuminated-section-heading {
   font-family: var(--font-display, 'Sora', system-ui, sans-serif);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
   color: rgba(255, 255, 255, 0.95);
-  filter: url(#glow-cbs);
-  animation: onloadopacity 1s ease-out forwards;
+  text-shadow:
+    0 0 6px rgba(110, 231, 255, 0.45),
+    0 0 18px rgba(110, 231, 255, 0.25),
+    0 0 38px rgba(0, 59, 255, 0.18);
+  will-change: transform;
+  animation: onloadopacity 0.8s ease-out forwards;
 }
 
 /* ── Hero subtitle — soft gradient text with glow ── */
@@ -171,8 +205,10 @@ h1, h2, h3, h4, h5, h6,
   letter-spacing: 0.04em;
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.50);
-  filter: url(#glow-cbs);
-  animation: onloadopacity 1.4s ease-out 0.3s forwards;
+  text-shadow:
+    0 0 8px rgba(110, 231, 255, 0.35),
+    0 0 22px rgba(110, 231, 255, 0.15);
+  animation: onloadopacity 1s ease-out 0.2s forwards;
   opacity: 0;
 }
 
@@ -200,7 +236,7 @@ h1, h2, h3, h4, h5, h6,
 
 
 /* ═══════════════════════════════════════════════════════════
-   EDITORIAL HEADINGS — Solid white, no effects, premium display
+   EDITORIAL HEADINGS — Solid white, fast CSS glow, premium display
    ═══════════════════════════════════════════════════════════ */
 .editorial-heading {
   font-family: var(--font-display, 'Sora', system-ui, sans-serif);
@@ -208,8 +244,12 @@ h1, h2, h3, h4, h5, h6,
   letter-spacing: -0.03em;
   line-height: 1.05;
   color: rgba(255, 255, 255, 0.95);
-  filter: url(#glow-cbs);
-  animation: onloadopacity 1s ease-out forwards;
+  text-shadow:
+    0 0 6px rgba(110, 231, 255, 0.45),
+    0 0 18px rgba(110, 231, 255, 0.25),
+    0 0 38px rgba(0, 59, 255, 0.18);
+  will-change: transform;
+  animation: onloadopacity 0.8s ease-out forwards;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -261,13 +301,15 @@ h1, h2, h3, h4, h5, h6,
   letter-spacing: 0.01em;
   line-height: 1.65;
   color: rgba(198, 208, 224, 0.8);
-  filter: url(#glow-cbs);
-  text-shadow: 0 0 20px rgba(110, 231, 255, 0.3), 0 0 40px rgba(110, 231, 255, 0.1);
+  text-shadow:
+    0 0 10px rgba(110, 231, 255, 0.25),
+    0 0 24px rgba(110, 231, 255, 0.10);
 }
 
 .dark .body-text-lg {
-  filter: url(#glow-cbs);
-  text-shadow: 0 0 20px rgba(110, 231, 255, 0.3), 0 0 40px rgba(110, 231, 255, 0.1);
+  text-shadow:
+    0 0 10px rgba(110, 231, 255, 0.25),
+    0 0 24px rgba(110, 231, 255, 0.10);
 }
 
 /* ─── Custom Scrollbar ─────────────────── */
@@ -460,8 +502,9 @@ h1, h2, h3, h4, h5, h6,
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--accent-cyan);
-  filter: url(#glow-cbs);
-  text-shadow: 0 0 12px rgba(110, 231, 255, 0.4), 0 0 30px rgba(110, 231, 255, 0.15);
+  text-shadow:
+    0 0 6px rgba(110, 231, 255, 0.55),
+    0 0 16px rgba(110, 231, 255, 0.30);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -477,8 +520,10 @@ h1, h2, h3, h4, h5, h6,
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  filter: url(#glow-cbs);
-  text-shadow: 0 0 20px rgba(110, 231, 255, 0.35), 0 0 45px rgba(110, 231, 255, 0.15);
+  text-shadow:
+    0 0 12px rgba(110, 231, 255, 0.40),
+    0 0 30px rgba(110, 231, 255, 0.18);
+  will-change: transform;
 }
 
 @media (min-width: 768px) {
@@ -493,14 +538,13 @@ h1, h2, h3, h4, h5, h6,
 .card-title {
   font-family: var(--font-display, 'Sora', system-ui, sans-serif);
   color: #1a1a1a;
-  filter: url(#glow-cbs);
-  text-shadow: 0 0 15px rgba(110, 231, 255, 0.3), 0 0 35px rgba(110, 231, 255, 0.1);
 }
 
 .dark .card-title {
   color: #F8FAFC;
-  filter: url(#glow-cbs);
-  text-shadow: 0 0 15px rgba(110, 231, 255, 0.3), 0 0 35px rgba(110, 231, 255, 0.1);
+  text-shadow:
+    0 0 8px rgba(110, 231, 255, 0.30),
+    0 0 22px rgba(110, 231, 255, 0.10);
 }
 
 .card-description {
@@ -513,8 +557,9 @@ h1, h2, h3, h4, h5, h6,
 
 .dark .card-description {
   color: rgba(255, 255, 255, 0.72);
-  filter: url(#glow-cbs);
-  text-shadow: 0 0 12px rgba(110, 231, 255, 0.2), 0 0 25px rgba(110, 231, 255, 0.08);
+  text-shadow:
+    0 0 6px rgba(110, 231, 255, 0.20),
+    0 0 16px rgba(110, 231, 255, 0.08);
 }
 
 /* ═══════════════════════════════════════════════════════════

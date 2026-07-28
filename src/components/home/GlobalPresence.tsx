@@ -36,8 +36,8 @@ export default function GlobalPresence() {
       <div className="relative w-full bg-black">
         {/* Title */}
         <motion.div
-          initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
-          animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
+          initial={{ opacity: 0, y: 20 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 1, ease: [0.25, 0.1, 0.25, 1] }}
           className="relative z-20 pt-10 sm:pt-12 pb-2 text-center pointer-events-none"
         >
@@ -64,8 +64,8 @@ export default function GlobalPresence() {
 
         {/* ── Premium Globe ── */}
         <motion.div
-          initial={{ opacity: 0, filter: 'blur(10px)' }}
-          animate={isVisible ? { opacity: 1, filter: 'blur(0px)' } : {}}
+          initial={{ opacity: 0 }}
+          animate={isVisible ? { opacity: 1 } : {}}
           transition={{ duration: 1.4, delay: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
           className="relative z-10 w-full h-[700px] sm:h-[820px] md:h-[960px] lg:h-[1060px]"
         >
@@ -84,8 +84,8 @@ export default function GlobalPresence() {
           {regions.map((region, i) => (
             <motion.div
               key={region.id}
-              initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
-              animate={isVisible ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
+              initial={{ opacity: 0, y: 20 }}
+              animate={isVisible ? { opacity: 1, y: 0 } : {}}
               transition={{
                 duration: 0.7,
                 delay: 0.3 + i * 0.08,

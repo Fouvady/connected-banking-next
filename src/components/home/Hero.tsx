@@ -71,21 +71,17 @@ export default function Hero() {
         {/* ── Illuminated Text ── */}
         <div className="relative z-10 flex flex-col items-center px-5 py-20">
           <motion.div
-            initial={{ opacity: 0, y: 60, scale: 0.96 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{
-              delay: 0.2,
-              duration: 0.9,
-              ease: [0.22, 1, 0.36, 1],
-            }}
+            transition={{ delay: 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="text-center"
           >
             <motion.h1
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ delay: 0.5, duration: 0.7, ease: 'easeOut' }}
+              transition={{ delay: 0.25, duration: 0.5, ease: 'easeOut' }}
               className="text-[44px] sm:text-[60px] md:text-[80px] lg:text-[96px] xl:text-[110px] illuminated-hero-text text-center"
             >
               CONNECTED
@@ -96,10 +92,10 @@ export default function Hero() {
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ delay: 0.8, duration: 0.6, ease: 'easeOut' }}
+              transition={{ delay: 0.4, duration: 0.4, ease: 'easeOut' }}
               className="illuminated-hero-subtitle text-[17px] md:text-[20px] max-w-[560px] mx-auto mt-10 text-center md:whitespace-nowrap"
             >
               Africa &amp; Middle East&apos;s Premier Banking Event

@@ -37,8 +37,8 @@ export const ContainerScroll = ({
   const rawScale = useTransform(scrollYProgress, [0, 0.5, 1], scaleDimensions());
   const rawTranslate = useTransform(scrollYProgress, [0, 0.5, 1], [40, 0, -30]);
 
-  // Snappy springs — high stiffness, no lag/glitch
-  const springCfg = { stiffness: 300, damping: 40, mass: 0.5 };
+  // Snappy springs — ultra-responsive, no lag
+  const springCfg = { stiffness: 500, damping: 55, mass: 0.3 };
   const rotate = useSpring(rawRotate, springCfg);
   const scale = useSpring(rawScale, springCfg);
   const translate = useSpring(rawTranslate, springCfg);

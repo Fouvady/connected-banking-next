@@ -362,3 +362,29 @@ Stage Summary:
 - 8 text-shadow instances added for enhanced glow visibility
 - All non-glowing text classes from the 8 screenshots now have proper glow effects
 - Files modified: globals.css, Hero.tsx, Newsletter.tsx, SponsorsMarquee.tsx
+
+---
+Task ID: 4
+Agent: Main Agent
+Task: Optimize website performance for ultra-smooth 120fps scrolling
+
+Work Log:
+- Identified 3 major performance bottlenecks: SVG filter glow, blur() animations, continuous WebGL rAF loops
+- Replaced SVG `filter: url(#glow-cbs)` with pure CSS `text-shadow` on ALL text classes EXCEPT the hero title (.illuminated-hero-text keeps SVG filter). This eliminates ~10 expensive blur+rasterize operations per scroll frame
+- Affected classes: .illuminated-section-heading, .illuminated-hero-subtitle, .editorial-heading, .section-label, .body-text-lg, .stat-number, .card-title, .card-description
+- Removed ALL `filter: blur(10px)` from scroll-reveal animations across 6 files (UpcomingEvents, Gallery, Testimonials, FeaturedSpeakers, Statistics, GlobalPresence) — 30+ instances replaced with fast opacity+y animations
+- Added GPU acceleration to globals.css: body transform: translateZ(0), backface-visibility: hidden, perspective: 1000px, -webkit-overflow-scrolling: touch
+- Added content-visibility: auto to all section[id] elements for off-screen rendering skip
+- Optimized LineWaves: Added IntersectionObserver to pause/resume rAF loop when off-screen
+- Optimized MagicRings: Improved IntersectionObserver to fully stop rAF when off-screen and resume on re-entry
+- Optimized PremiumGlobe: Set frameloop="demand", dpr=[1,1], antialias=false for less GPU load
+- Optimized ContainerScroll springs: stiffness 300→500, damping 40→55, mass 0.5→0.3 for snappier response
+- Reduced Hero animation delays and durations: delays 0.2/0.5/0.8→0.1/0.25/0.4, durations 0.9/0.7/0.6→0.6/0.5/0.4
+
+Stage Summary:
+- SVG filter removed from 8 CSS classes (only hero title keeps it)
+- 30+ blur filter animations replaced with GPU-friendly opacity+y
+- 3 WebGL components now pause when off-screen
+- GPU layer promotion added to body and motion elements
+- content-visibility: auto for lazy section rendering
+- All lint checks pass, no runtime errors

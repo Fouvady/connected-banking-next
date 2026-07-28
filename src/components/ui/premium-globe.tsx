@@ -934,9 +934,10 @@ function PremiumGlobe({ className, autoRotateSpeed = 1.0 }: PremiumGlobeProps) {
   return (
     <div className={className} style={{ background: 'transparent' }}>
       <Canvas
-        dpr={[1, 2]}
+        dpr={[1, 1]}
+        frameloop="demand"
         gl={{
-          antialias: true,
+          antialias: false,
           alpha: true,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
