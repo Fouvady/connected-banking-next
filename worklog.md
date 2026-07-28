@@ -315,3 +315,25 @@ Stage Summary:
   2. LineWaves edgeFadeWidth (internal edge softening)
   3. Bottom spacer gradient (128px breathing room into next section)
 - Waves now dissolve naturally into black background like a 3D horizon - no visible "wall"
+
+---
+Task ID: 14
+Agent: Main Agent
+Task: Extend wave effect past hero boundary to the white line user identified - smooth fade
+
+Work Log:
+- User identified a sharp white horizontal line where waves were being cut off
+- Removed `overflow-hidden` from hero section (was clipping waves at section boundary)
+- Extended waves container 50vh BELOW hero section with `bottom: -50vh`
+- Set hero section to `z-[100]` so extended waves paint above sibling sections
+- Removed `bg-black` from UpcomingEvents section, replaced with gradient: `transparent 0% → black 12%` so waves show through at top
+- Removed section-divider from top of UpcomingEvents (was creating visible white line)
+- Adjusted mask gradient: 0→60% fully visible, 60→75% gentle fade, 75→88% stronger fade, 88→100% transparent
+- Browser verification (VLM at scroll position 1450px): "The effect appears to be fading out gradually rather than cutting off sharply. The glowing cyan lines become progressively dimmer and more diffuse as they move downward"
+
+Stage Summary:
+- Waves now extend ~50vh past the hero section bottom
+- Smooth 4-stop mask gradient creates gradual dissolve (no hard cut-off)
+- UpcomingEvents section has transparent-to-black gradient at top for seamless blend
+- Section divider (white line) removed from events section top
+- VLM confirms: waves fade out gradually, no sharp boundary visible

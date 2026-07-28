@@ -18,9 +18,10 @@ export default function UpcomingEvents() {
   };
 
   return (
-    <section id="events" className="relative py-32 px-4 overflow-hidden bg-black" ref={ref}>
+    <section id="events" className="relative py-32 px-4 overflow-hidden" ref={ref}
+      style={{ background: 'linear-gradient(to bottom, transparent 0%, #000000 12%)' }}
+    >
       <GlowOrbs className="opacity-50" />
-      <div className="section-divider max-w-7xl mx-auto mb-32" />
       <div className="max-w-7xl mx-auto relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
