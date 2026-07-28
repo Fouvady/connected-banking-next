@@ -39,6 +39,15 @@ const LoadingScreen = dynamic(
   { ssr: false }
 );
 import { regions, navLinks } from '@/lib/data';
+
+// Global LineWaves background — single WebGL instance for all pages
+const GlobalLineWaves = dynamic(
+  () => import('@/components/ui/LineWaves').catch((err) => {
+    console.error('[Global] Failed to load LineWaves:', err);
+    return { default: () => null };
+  }),
+  { ssr: false, loading: () => null }
+);
 import type { PageName } from '@/types';
 
 /** Section IDs that scroll on the homepage rather than navigating */
@@ -193,9 +202,29 @@ export default function HomePage() {
       {showLoader && <LoadingScreen onComplete={handleLoadComplete} />}
       {!showLoader && (
         <>
+          {/* Global LineWaves — cyan/blue diagonal wave lines on ALL pages */}
+          <div className="fixed inset-0 z-0 opacity-40 pointer-events-none">
+            <GlobalLineWaves
+              speed={0.12}
+              innerLineCount={10}
+              outerLineCount={12}
+              warpIntensity={0.4}
+              rotation={-45}
+              edgeFadeWidth={0.5}
+              colorCycleSpeed={0.3}
+              brightness={0.35}
+              color1="#003bff"
+              color2="#6EE7FF"
+              color3="#e6e1eb"
+              enableMouseInteraction={true}
+              mouseInfluence={0.8}
+            />
+          </div>
           <Navbar />
-          <PageContent />
-          <Footer />
+          <div className="relative z-[1]">
+            <PageContent />
+            <Footer />
+          </div>
         </>
       )}
     </div>

@@ -241,3 +241,26 @@ Stage Summary:
 - Both Hero and ImpactPage now have vivid cyan/blue glowing backgrounds
 - Shader colors changed from warm amber to cool cyan-blue palette
 - GlowOrbs opacity increased from default (0.45/0.35) to bright (0.65/0.50) on both pages
+
+---
+Task ID: 11
+Agent: Main Agent
+Task: Apply cyan/blue diagonal wave lines (LineWaves) as global background on ALL pages
+
+Work Log:
+- User screenshot showed the LineWaves effect from the Hero (vibrant cyan/blue diagonal waves) and requested it on ALL pages
+- Added GlobalLineWaves as a fixed-position background in page.tsx:
+  - Single WebGL canvas instance rendered at z-0, fixed inset-0, opacity-40, pointer-events-none
+  - Same LineWaves params as Hero: speed=0.12, innerLineCount=10, outerLineCount=12, rotation=-45, colors #003bff/#6EE7FF/#e6e1eb
+  - All page content wrapped in relative z-[1] to layer above waves
+- Removed duplicate LineWaves from Hero.tsx (was creating 2 WebGL contexts)
+- Removed WebGL2 shader from ImpactPage.tsx (replaced by global LineWaves)
+- Removed useShaderBackground import from ImpactPage
+- Browser verification confirmed: wave lines visible on Home, Events, Sponsors, Gallery, Impact, About pages
+- Only 1 WebGL context active (LineWaves) instead of previous 2-3
+
+Stage Summary:
+- Cyan/blue diagonal wave lines now visible on EVERY page as a persistent global background
+- Performance improved: removed duplicate Hero LineWaves + ImpactPage WebGL shader (was 2-3 GPU contexts, now 1)
+- Single GlobalLineWaves instance at fixed z-0 behind all content
+- All pages share the same vivid cyan/blue aesthetic

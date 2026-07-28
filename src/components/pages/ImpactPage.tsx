@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Globe, Users, Award, TrendingUp, Calendar, Handshake } from 'lucide-react';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { useNavigation } from '@/store/navigation';
-import { useShaderBackground } from '@/hooks/use-shader-background';
 import { useCountUp } from '@/hooks/use-animations';
 import { stats, regions } from '@/lib/data';
 import { GlowOrbs } from '@/components/ui/glow-orbs';
@@ -111,17 +110,9 @@ function RegionHighlights() {
 
 export default function ImpactPage() {
   const navigate = useNavigation((s) => s.navigate);
-  const canvasRef = useShaderBackground();
 
   return (
-    <div className="relative w-full min-h-screen bg-black">
-      {/* ── WebGL2 Shader Background ── */}
-      <canvas
-        ref={canvasRef}
-        className="fixed inset-0 w-full h-full object-contain touch-none"
-        style={{ background: 'black' }}
-      />
-
+    <div className="relative w-full min-h-screen bg-transparent">
       <GlowOrbs
         topColor="rgba(110, 231, 255, 0.65)"
         bottomColor="rgba(99, 102, 241, 0.50)"

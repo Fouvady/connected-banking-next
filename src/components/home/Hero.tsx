@@ -2,19 +2,10 @@
 
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import dynamic from 'next/dynamic';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { useNavigation } from '@/store/navigation';
 import { ContainerScroll } from '@/components/ui/container-scroll-animation';
 import { GlowOrbs } from '@/components/ui/glow-orbs';
-
-const LineWaves = dynamic(() => import('@/components/ui/LineWaves').catch((err) => {
-  console.error('[Hero] Failed to load LineWaves:', err);
-  return { default: () => null };
-}), {
-  ssr: false,
-  loading: () => null,
-});
 
 export default function Hero() {
   const navigate = useNavigation((s) => s.navigate);
@@ -22,31 +13,12 @@ export default function Hero() {
   return (
     <section id="hero" className="relative overflow-hidden">
       {/* ── Part 1: Illuminated Glow Text Hero ── */}
-      <div className="relative min-h-screen flex flex-wrap items-center justify-center overflow-hidden bg-black">
+      <div className="relative min-h-screen flex flex-wrap items-center justify-center overflow-hidden bg-transparent">
         {/* Background glow orbs */}
         <GlowOrbs
           topColor="rgba(110, 231, 255, 0.65)"
           bottomColor="rgba(99, 102, 241, 0.50)"
         />
-
-        {/* Subtle LineWaves overlay — visible but not overpowering */}
-        <div className="absolute inset-0 z-[1] opacity-55">
-          <LineWaves
-            speed={0.12}
-            innerLineCount={8}
-            outerLineCount={10}
-            warpIntensity={0.4}
-            rotation={-45}
-            edgeFadeWidth={0.5}
-            colorCycleSpeed={0.3}
-            brightness={0.35}
-            color1="#003bff"
-            color2="#6EE7FF"
-            color3="#e6e1eb"
-            enableMouseInteraction={true}
-            mouseInfluence={0.8}
-          />
-        </div>
 
         {/* Soft radial vignette behind text for contrast (not too dark) */}
         <div
