@@ -337,3 +337,28 @@ Stage Summary:
 - UpcomingEvents section has transparent-to-black gradient at top for seamless blend
 - Section divider (white line) removed from events section top
 - VLM confirms: waves fade out gradually, no sharp boundary visible
+
+---
+Task ID: 3
+Agent: Main Agent
+Task: Make all text across the site glow like the CONNECTED BANKING SUMMIT hero text
+
+Work Log:
+- Analyzed 8 screenshots to identify all non-glowing text elements across 10 home page components
+- Added `filter: url(#glow-cbs)` and `text-shadow` glow effects to `.section-label` CSS class (auto-fixes 9 instances: "Mark Your Calendar", "Where We Connect", "Our Impact", "World-Class Speakers", "Relive The Moments", "Testimonials", "Connecting Financial Leaders Across the Region", etc.)
+- Added glow to `.body-text-lg` CSS class (auto-fixes 5 subtitle descriptions across UpcomingEvents, FeaturedSpeakers, Gallery, GlobalPresence, Newsletter)
+- Added glow to `.card-title` CSS class (auto-fixes card headings in FeaturedSpeakers, Testimonials, UpcomingEvents, GlobalPresence)
+- Added glow to `.dark .card-description` CSS class (auto-fixes card body text in Testimonials, UpcomingEvents, GlobalPresence, FeaturedSpeakers)
+- Added glow to `.stat-number` CSS class (auto-fixes all stat values in Statistics section)
+- Added glow to `.illuminated-hero-subtitle` CSS class (Hero Part 1 subtitle)
+- Updated Hero.tsx Part 2 tablet overlay texts to use `illuminated-section-heading` and `illuminated-hero-subtitle` classes
+- Updated Newsletter.tsx to use `section-label` class instead of inline Tailwind for "Stay Informed"
+- Updated Newsletter.tsx to use `body-text-lg` class for subtitle text
+- Updated SponsorsMarquee.tsx to use `section-label` class for "Trusted By The Best" and tier labels
+- Verified all changes compile cleanly with lint
+
+Stage Summary:
+- 11 CSS classes now have glow effects via `filter: url(#glow-cbs)` + `text-shadow`
+- 8 text-shadow instances added for enhanced glow visibility
+- All non-glowing text classes from the 8 screenshots now have proper glow effects
+- Files modified: globals.css, Hero.tsx, Newsletter.tsx, SponsorsMarquee.tsx

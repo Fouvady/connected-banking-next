@@ -96,15 +96,7 @@ export default function SponsorsMarquee() {
           initial={{ opacity: 0, y: 12 }}
           animate={isVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, ease: EASE }}
-          className="text-center mb-4"
-          style={{
-            fontWeight: 700,
-            letterSpacing: '0.35em',
-            color: '#67E8F9',
-            opacity: 0.9,
-            textTransform: 'uppercase',
-            fontFamily: 'var(--font-display, "General Sans", system-ui, sans-serif)',
-          }}
+          className="section-label text-center mb-4"
         >
           Trusted By The Best
         </motion.p>
@@ -133,14 +125,7 @@ export default function SponsorsMarquee() {
           >
             <div className="flex flex-col items-center mb-5">
               <p
-                className="uppercase"
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  letterSpacing: '0.30em',
-                  color: 'rgba(103,232,249,0.85)',
-                  fontFamily: 'var(--font-display, "General Sans", system-ui, sans-serif)',
-                }}
+                className="section-label uppercase"
               >
                 {tier.label}
               </p>

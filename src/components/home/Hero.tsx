@@ -160,14 +160,14 @@ export default function Hero() {
             <div className="absolute inset-0 flex flex-col justify-end p-5 md:p-10">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-2 h-2 rounded-full bg-[#6EE7FF] animate-pulse" />
-                <span className="text-xs uppercase tracking-widest text-[#6EE7FF]/80">
+                <span className="illuminated-hero-subtitle text-xs uppercase tracking-widest text-[#6EE7FF]/80">
                   Live Across 8 Regions
                 </span>
               </div>
-              <h3 className="text-lg md:text-2xl font-light text-white mb-1.5">
+              <h3 className="illuminated-section-heading text-lg md:text-2xl font-light mb-1.5">
                 5,000+ Delegates · 300+ Speakers · 200+ Sponsors
               </h3>
-              <p className="text-xs md:text-base text-white/50 max-w-lg">
+              <p className="illuminated-hero-subtitle text-xs md:text-base max-w-lg">
                 Join Africa &amp; the Middle East&apos;s most prestigious banking technology summit series.
               </p>
             </div>
@@ -182,8 +182,8 @@ export default function Hero() {
                   key={stat.label}
                   className="glass rounded-lg px-2.5 py-1.5 text-right"
                 >
-                  <div className="text-base md:text-lg font-semibold text-foreground">{stat.value}</div>
-                  <div className="text-[9px] md:text-[10px] uppercase tracking-widest text-muted-foreground">{stat.label}</div>
+                  <div className="text-base md:text-lg font-semibold text-foreground illuminated-hero-subtitle">{stat.value}</div>
+                  <div className="text-[9px] md:text-[10px] uppercase tracking-widest text-muted-foreground illuminated-hero-subtitle">{stat.label}</div>
                 </div>
               ))}
             </div>

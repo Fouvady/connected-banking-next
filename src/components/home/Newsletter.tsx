@@ -43,13 +43,13 @@ export default function Newsletter() {
         transition={{ duration: 0.8 }}
         className="relative max-w-2xl mx-auto text-center"
       >
-        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
+        <p className="section-label mb-4">
           Stay Informed
         </p>
         <h2 className="text-4xl md:text-5xl lg:text-6xl font-extralight illuminated-section-heading mb-6">
           Stay Connected
         </h2>
-        <p className="text-muted-foreground text-lg mb-12 max-w-xl mx-auto">
+        <p className="body-text-lg mb-12 max-w-xl mx-auto">
           Join 15,000+ banking professionals. Get exclusive insights, early bird access, and summit updates.
         </p>
 
