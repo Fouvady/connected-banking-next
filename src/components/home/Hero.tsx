@@ -190,8 +190,8 @@ export default function Hero() {
           </div>
         </ContainerScroll>
 
-        {/* CTA Buttons */}
-        <div className="relative z-10 -mt-24 md:-mt-16 mb-24 flex justify-center px-5">
+        {/* CTA Buttons — well below the tablet, with generous breathing room */}
+        <div className="relative z-10 pt-8 pb-10 flex justify-center px-5">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -213,24 +213,26 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ delay: 0.5, duration: 1 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
-        >
-          <span className="text-xs uppercase tracking-widest text-muted-foreground/50">
-            Scroll to explore
-          </span>
+        {/* Scroll indicator — anchored to bottom with proper padding */}
+        <div className="flex justify-center pb-12 pt-6">
           <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ delay: 0.5, duration: 1 }}
+            className="flex flex-col items-center gap-2"
           >
-            <ChevronDown className="w-5 h-5 text-muted-foreground/40" />
+            <span className="text-xs uppercase tracking-widest text-muted-foreground/50">
+              Scroll to explore
+            </span>
+            <motion.div
+              animate={{ y: [0, 8, 0] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <ChevronDown className="w-5 h-5 text-muted-foreground/40" />
+            </motion.div>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
 
     </section>
