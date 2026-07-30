@@ -30,8 +30,8 @@ export default function Hero() {
         style={{
           bottom: '-50vh',
           opacity: 0.5,
-          WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 60%, rgba(0,0,0,0.85) 75%, rgba(0,0,0,0.4) 88%, transparent 100%)',
-          maskImage: 'linear-gradient(to bottom, #000 0%, #000 60%, rgba(0,0,0,0.85) 75%, rgba(0,0,0,0.4) 88%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 45%, rgba(0,0,0,0.9) 60%, rgba(0,0,0,0.5) 75%, rgba(0,0,0,0.15) 90%, transparent 100%)',
+          maskImage: 'linear-gradient(to bottom, #000 0%, #000 45%, rgba(0,0,0,0.9) 60%, rgba(0,0,0,0.5) 75%, rgba(0,0,0,0.15) 90%, transparent 100%)',
         }}
       >
         <LineWaves
