@@ -408,3 +408,24 @@ Stage Summary:
 - ONLY change: Added 1 bottom fade gradient div to Hero.tsx (6 lines)
 - Gallery.tsx: Reverted accidental change (no net changes)
 - Hero→Events transition now smoothly fades to black instead of sharp cut
+
+---
+Task ID: 16
+Agent: Main Agent
+Task: Fix sharp background seam + restore dramatic tablet 3D angle
+
+Work Log:
+- User reported: (1) background showing a visible seam/repetition artifact, (2) tablet back to flat
+- Background seam: Caused by bottom fade div I added inside Part 1 (which has overflow-hidden). The fade created a black area clipped at Part 1 boundary, but LineWaves continued below in Part 2, creating a visible seam.
+- Fix: Removed the fade div from Part 1 entirely. Made LineWaves mask more aggressive (fades from 30% instead of 45%). Changed UpcomingEvents background from transparent→black gradient to solid #000000.
+- Tablet flat: The 55° rotateX was at scrollYProgress=0, but the card is centered in a tall container and not visible at that scroll position. By the time the card enters viewport, scrollYProgress is ~0.12 and rotation has already dropped.
+- Fix: Shifted all keyframe start points from 0 to 0.08: rotateX [0.08, 0.3, 0.6, 1]→[55, 20, 5, 0], scale [0.08, 0.45, 1]→[1.4, 1.05, 1], translate [0.08, 0.45, 1]→[120, 0, -40]. Also adjusted opacity to start at 0 (invisible) before 0.08, then 1 at 0.08.
+- VLM confirmed: tablet now shows "dramatically tilted at a steep angle" with "significant foreshortening" consistent with ~55°
+- VLM confirmed: background flows smoothly with no seam (answer A)
+
+Stage Summary:
+- Removed bad fade div from Hero Part 1 (was causing seam)
+- Strengthened LineWaves mask (30% visible → 85% transparent)
+- UpcomingEvents: solid black background (no transparent top)
+- Tablet 3D: shifted keyframes so 55° is visible when card enters viewport
+- Only files changed: Hero.tsx, container-scroll-animation.tsx, UpcomingEvents.tsx

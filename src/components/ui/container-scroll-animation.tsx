@@ -33,9 +33,9 @@ export const ContainerScroll = ({
 
   const scaleDimensions = () => (isMobile ? [0.7, 0.8, 0.9] : [1.4, 1.05, 1]);
 
-  const rawRotate = useTransform(scrollYProgress, [0, 0.4, 0.7, 1], [55, 20, 5, 0]);
-  const rawScale = useTransform(scrollYProgress, [0, 0.5, 1], scaleDimensions());
-  const rawTranslate = useTransform(scrollYProgress, [0, 0.5, 1], [120, 0, -40]);
+  const rawRotate = useTransform(scrollYProgress, [0.08, 0.3, 0.6, 1], [55, 20, 5, 0]);
+  const rawScale = useTransform(scrollYProgress, [0.08, 0.45, 1], scaleDimensions());
+  const rawTranslate = useTransform(scrollYProgress, [0.08, 0.45, 1], [120, 0, -40]);
 
   // Smooth springs — dramatic 3D feel
   const springCfg = { stiffness: 100, damping: 30, mass: 0.8 };
@@ -44,7 +44,7 @@ export const ContainerScroll = ({
   const translate = useSpring(rawTranslate, springCfg);
 
   // Opacity: fade in as it approaches, stay full, fade slightly at end
-  const opacity = useTransform(scrollYProgress, [0, 0.1, 0.85, 1], [0.3, 1, 1, 0.7]);
+  const opacity = useTransform(scrollYProgress, [0, 0.08, 0.85, 1], [0, 1, 1, 0.7]);
 
   // Glow intensity based on scroll
   const glowIntensity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0.2, 0.8, 1, 0.5]);

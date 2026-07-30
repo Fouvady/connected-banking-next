@@ -30,8 +30,8 @@ export default function Hero() {
         style={{
           bottom: '-50vh',
           opacity: 0.5,
-          WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 45%, rgba(0,0,0,0.9) 60%, rgba(0,0,0,0.5) 75%, rgba(0,0,0,0.15) 90%, transparent 100%)',
-          maskImage: 'linear-gradient(to bottom, #000 0%, #000 45%, rgba(0,0,0,0.9) 60%, rgba(0,0,0,0.5) 75%, rgba(0,0,0,0.15) 90%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,0.8) 50%, rgba(0,0,0,0.3) 70%, transparent 85%)',
+          maskImage: 'linear-gradient(to bottom, #000 0%, #000 30%, rgba(0,0,0,0.8) 50%, rgba(0,0,0,0.3) 70%, transparent 85%)',
         }}
       >
         <LineWaves
@@ -122,14 +122,6 @@ export default function Hero() {
           </motion.div>
         </motion.div>
 
-        {/* Bottom fade — smooths the LineWaves/GlowOrbs into black at Part 1 boundary */}
-        <div
-          className="absolute bottom-0 left-0 right-0 h-[35vh] pointer-events-none z-[5]"
-          style={{
-            background:
-              'linear-gradient(to top, #000000 0%, rgba(0,0,0,0.85) 25%, rgba(0,0,0,0.5) 50%, transparent 100%)',
-          }}
-        />
       </div>
 
       {/* ── Part 2: Container Scroll Animation ── */}
