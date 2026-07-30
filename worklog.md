@@ -429,3 +429,26 @@ Stage Summary:
 - UpcomingEvents: solid black background (no transparent top)
 - Tablet 3D: shifted keyframes so 55° is visible when card enters viewport
 - Only files changed: Hero.tsx, container-scroll-animation.tsx, UpcomingEvents.tsx
+
+---
+Task ID: 17
+Agent: Main Agent
+Task: Performance optimization - make website fast without changing visuals
+
+Work Log:
+- Comprehensive performance audit identified 10 issues
+- Removed puppeteer (~5MB Chromium) from dependencies
+- Removed body-level GPU promotion (transform: translateZ(0), backface-visibility, perspective) - was forcing entire page into one GPU layer, wasting massive memory
+- Removed blanket motion-div/[data-framer-motion] GPU layer promotion - was creating excessive compositing layers for every Framer Motion element
+- Removed content-visibility: auto from all img elements (was causing layout shifts)
+- Removed content-visibility: auto from section[id] elements (was causing scroll jumps with hardcoded 800px intrinsic size)
+- Removed duplicate scroll-behavior: smooth declaration on html
+- Added experimental.optimizePackageImports for 30+ packages (lucide-react, all @radix-ui/*, date-fns, framer-motion) - enables deep tree-shaking, significantly reduces client JS bundle
+- Added images.minimumCacheTTL: 3600 (1 hour) for cached remote images
+- Added font display: 'swap' to both Sora and Inter (prevents FOIT - text stays visible during font load)
+- Added fetchPriority='high' to hero tablet background image (above-fold LCP image)
+
+Stage Summary:
+- Zero visual changes - all optimizations are invisible to the user
+- Biggest wins: body GPU layer removal (massive GPU memory savings), optimizePackageImports (smaller JS bundle), content-visibility removal (no more layout jumps)
+- Lint passes clean, zero runtime errors, all sections render correctly

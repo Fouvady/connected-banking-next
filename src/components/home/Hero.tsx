@@ -150,6 +150,7 @@ export default function Hero() {
               src="/hero-tablet-bg.png"
               alt="Connected Banking Summit"
               className="w-full h-full object-cover"
+              fetchPriority="high"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
             <div className="absolute inset-0 bg-gradient-to-r from-cyan-900/20 to-transparent" />
