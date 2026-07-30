@@ -231,6 +231,14 @@ export default function Hero() {
         </div>
       </div>
 
+      {/* ── Bottom fade — smooth transition into next section ── */}
+      <div
+        className="pointer-events-none absolute bottom-0 left-0 right-0 z-[2] h-[25vh]"
+        style={{
+          background:
+            'linear-gradient(to top, #000000 0%, rgba(0,0,0,0.7) 35%, transparent 100%)',
+        }}
+      />
     </section>
   );
 }

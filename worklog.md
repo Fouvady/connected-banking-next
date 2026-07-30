@@ -388,3 +388,23 @@ Stage Summary:
 - GPU layer promotion added to body and motion elements
 - content-visibility: auto for lazy section rendering
 - All lint checks pass, no runtime errors
+
+---
+Task ID: 15
+Agent: Main Agent
+Task: Fix sharp horizontal edge at bottom of hero section
+
+Work Log:
+- User uploaded screenshot showing sharp/hard cut between hero (flowing LineWaves) and events section (MARK YOUR CALENDAR)
+- Analyzed screenshot with VLM: confirmed sharp edge is at hero→events boundary, NOT gallery
+- Initially misdiagnosed as gallery issue (based on previous session context), added then reverted gallery bottom fade
+- Root cause: Hero section has LineWaves + GlowOrbs creating rich atmospheric background, but no gradient overlay at the bottom to smooth the transition into the next section
+- Fix: Added single `pointer-events-none absolute bottom-0` div with `linear-gradient(to top, #000 0%, rgba(0,0,0,0.7) 35%, transparent 100%)` at z-[2] (above LineWaves z-0 and GlowOrbs z-[1], below content z-3/z-10)
+- h-[25vh] provides sufficient fade distance
+- Reverted unnecessary gallery bottom fade that was added during misdiagnosis
+- Browser verification: VLM confirmed "smooth gradient fade" and "no distinct horizontal line"
+
+Stage Summary:
+- ONLY change: Added 1 bottom fade gradient div to Hero.tsx (6 lines)
+- Gallery.tsx: Reverted accidental change (no net changes)
+- Hero→Events transition now smoothly fades to black instead of sharp cut
