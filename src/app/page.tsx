@@ -50,36 +50,33 @@ const regionSlugs = new Set(regions.map((r) => r.slug));
 
 /** Memoized homepage — avoids recreating JSX tree on every render.
     Below-fold sections wrapped in LazySection to defer WebGL mounting. */
-function HomePageSections() {
-  return useMemo(() => (
-    <>
-      <Hero />
-      <UpcomingEvents />
-      <LazySection rootMargin="300px">
-        <GlobalPresence />
-      </LazySection>
-      <LazySection rootMargin="300px">
-        <Statistics />
-      </LazySection>
-      <LazySection rootMargin="200px">
-        <FeaturedSpeakers />
-      </LazySection>
-      <LazySection rootMargin="200px">
-        <SponsorsMarquee />
-      </LazySection>
-      <LazySection rootMargin="300px">
-        <Gallery />
-      </LazySection>
-      <LazySection rootMargin="200px">
-        <Testimonials />
-      </LazySection>
-    </>
-  ), []);
-}
+const homeSections = (
+  <>
+    <Hero />
+    <UpcomingEvents />
+    <LazySection rootMargin="300px">
+      <GlobalPresence />
+    </LazySection>
+    <LazySection rootMargin="300px">
+      <Statistics />
+    </LazySection>
+    <LazySection rootMargin="200px">
+      <FeaturedSpeakers />
+    </LazySection>
+    <LazySection rootMargin="200px">
+      <SponsorsMarquee />
+    </LazySection>
+    <LazySection rootMargin="300px">
+      <Gallery />
+    </LazySection>
+    <LazySection rootMargin="200px">
+      <Testimonials />
+    </LazySection>
+  </>
+);
 
 function PageContent() {
   const currentPage = useNavigation((s) => s.currentPage);
-  const homeSections = useMemo(() => <HomePageSections />, []);
 
   const pageComponent = useMemo(() => {
     switch (currentPage) {
@@ -119,7 +116,7 @@ function PageContent() {
           </div>
         );
     }
-  }, [currentPage, homeSections]);
+  }, [currentPage]);
 
   return (
     <AnimatePresence mode="wait">
@@ -128,7 +125,7 @@ function PageContent() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.18, ease: [0.25, 0.1, 0.25, 1] }}
+        transition={{ duration: 0.12, ease: [0.25, 0.1, 0.25, 1] }}
         className="flex-1"
       >
         {pageComponent}

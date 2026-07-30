@@ -170,7 +170,7 @@ export default function GalleryPage() {
 
       {/* Ambient glow behind gallery */}
       <div
-        className="pointer-events-none absolute z-10 h-[70vh] w-full"
+        className="pointer-events-none absolute z-10 h-[70vh] w-full [contain:layout_style]"
         style={{
           background: 'linear-gradient(to right, rgba(6,182,212,0.15), rgba(37,99,235,0.15), rgba(6,182,212,0.15))',
           filter: 'blur(84px)',
@@ -187,6 +187,9 @@ export default function GalleryPage() {
                 <img
                   key={index}
                   className="aspect-video block h-auto max-h-full w-full rounded-md object-cover shadow-2xl"
+                  loading="lazy"
+                  decoding="async"
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   src={imageUrl}
                   alt={`Summit moment ${index + 1}`}
                 />
@@ -197,6 +200,9 @@ export default function GalleryPage() {
                 <img
                   key={index}
                   className="aspect-video block h-auto max-h-full w-full rounded-md object-cover shadow-2xl"
+                  loading="lazy"
+                  decoding="async"
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   src={imageUrl}
                   alt={`Summit moment ${index + 5}`}
                 />
@@ -207,6 +213,9 @@ export default function GalleryPage() {
                 <img
                   key={index}
                   className="aspect-video block h-auto max-h-full w-full rounded-md object-cover shadow-2xl"
+                  loading="lazy"
+                  decoding="async"
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   src={imageUrl}
                   alt={`Summit moment ${index + 9}`}
                 />

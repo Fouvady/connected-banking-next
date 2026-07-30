@@ -84,7 +84,7 @@ export default function Gallery() {
 
       {/* Ambient glow behind gallery */}
       <div
-        className="pointer-events-none absolute z-10 h-[70vh] w-full"
+        className="pointer-events-none absolute z-10 h-[70vh] w-full [contain:layout_style]"
         style={{
           background:
             'linear-gradient(to right, rgba(110,231,255,0.15), rgba(110,231,255,0.08), rgba(110,231,255,0.15))',
@@ -108,6 +108,7 @@ export default function Gallery() {
                     className="aspect-video block h-auto max-h-full w-full object-cover"
                     loading="lazy"
                     decoding="async"
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     src={imageUrl}
                     alt={`Summit moment ${index + 1}`}
                   />
@@ -125,6 +126,7 @@ export default function Gallery() {
                     className="aspect-video block h-auto max-h-full w-full object-cover"
                     loading="lazy"
                     decoding="async"
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     src={imageUrl}
                     alt={`Summit moment ${index + 5}`}
                   />
@@ -142,6 +144,7 @@ export default function Gallery() {
                     className="aspect-video block h-auto max-h-full w-full object-cover"
                     loading="lazy"
                     decoding="async"
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     src={imageUrl}
                     alt={`Summit moment ${index + 9}`}
                   />

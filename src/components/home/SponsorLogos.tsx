@@ -26,7 +26,7 @@ function getInitials(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-export function SponsorLogo({ name, domain, tier = 'partner', compact = false, size = 40 }: SponsorLogoProps) {
+export const SponsorLogo = React.memo(function SponsorLogo({ name, domain, tier = 'partner', compact = false, size = 40 }: SponsorLogoProps) {
   const imgRef = useRef<HTMLImageElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
   const logoUrl = `/api/sponsor-logo?domain=${encodeURIComponent(domain)}`;
@@ -155,4 +155,4 @@ export function SponsorLogo({ name, domain, tier = 'partner', compact = false, s
       </span>
     </div>
   );
-}
+});

@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState, memo } from "react";
 import {
   useScroll,
   useTransform,
@@ -22,13 +22,13 @@ export const ContainerScroll = ({
     target: containerRef,
     offset: ["start end", "end start"],
   });
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 768);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
+    const mql = window.matchMedia('(max-width: 768px)');
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mql.addEventListener('change', handler);
+    return () => mql.removeEventListener('change', handler);
   }, []);
 
   const scaleDimensions = () => (isMobile ? [0.7, 0.8, 0.9] : [1.4, 1.05, 1]);
@@ -74,13 +74,12 @@ export const ContainerScroll = ({
   );
 };
 
-export const Header = ({
-  translate,
-  titleComponent,
-}: {
+interface HeaderProps {
   translate: MotionValue<number>;
   titleComponent: React.ReactNode;
-}) => {
+}
+
+export const Header = memo(function Header({ translate, titleComponent }: HeaderProps) {
   const opacity = useTransform(translate, [60, 20, 0, -20], [0, 0.6, 1, 0.6]);
   return (
     <motion.div
@@ -90,17 +89,9 @@ export const Header = ({
       {titleComponent}
     </motion.div>
   );
-};
+});
 
-export const Card = ({
-  rotate,
-  scale,
-  translate,
-  opacity,
-  glowIntensity,
-  children,
-  footer,
-}: {
+interface CardProps {
   rotate: MotionValue<number>;
   scale: MotionValue<number>;
   translate: MotionValue<number>;
@@ -108,7 +99,9 @@ export const Card = ({
   glowIntensity: MotionValue<number>;
   children: React.ReactNode;
   footer?: React.ReactNode;
-}) => {
+}
+
+export const Card = memo(function Card({ rotate, scale, translate, opacity, glowIntensity, children, footer }: CardProps) {
   return (
     <motion.div
       style={{
@@ -169,4 +162,4 @@ export const Card = ({
       />
     </motion.div>
   );
-};
+});

@@ -26,7 +26,7 @@ export default function Hero() {
            the waves dissolve into darkness instead of cutting off sharply. */}
       {/* ── LineWaves — extends 50vh BELOW the hero section, fading out smoothly ── */}
       <div
-        className="absolute top-0 left-0 right-0 z-0 pointer-events-none"
+        className="absolute top-0 left-0 right-0 z-0 pointer-events-none [contain:strict]"
         style={{
           bottom: '-50vh',
           opacity: 0.5,

@@ -92,6 +92,12 @@ body {
   -webkit-text-rendering: optimizeLegibility;
 }
 
+/* ─── Section containment — isolate layout/paint without content-visibility ─── */
+section[id] {
+  contain: layout style paint;
+  contain-intrinsic-width: 0 100vw;
+}
+
 /* ─── All headings use Sora (premium display) ──────────── */
 h1, h2, h3, h4, h5, h6,
 .font-heading {
@@ -166,7 +172,6 @@ h1, h2, h3, h4, h5, h6,
     0 0 6px rgba(110, 231, 255, 0.45),
     0 0 18px rgba(110, 231, 255, 0.25),
     0 0 38px rgba(0, 59, 255, 0.18);
-  will-change: transform;
   animation: onloadopacity 0.8s ease-out forwards;
 }
 
@@ -220,7 +225,6 @@ h1, h2, h3, h4, h5, h6,
     0 0 6px rgba(110, 231, 255, 0.45),
     0 0 18px rgba(110, 231, 255, 0.25),
     0 0 38px rgba(0, 59, 255, 0.18);
-  will-change: transform;
   animation: onloadopacity 0.8s ease-out forwards;
 }
 
@@ -495,7 +499,6 @@ h1, h2, h3, h4, h5, h6,
   text-shadow:
     0 0 12px rgba(110, 231, 255, 0.40),
     0 0 30px rgba(110, 231, 255, 0.18);
-  will-change: transform;
 }
 
 @media (min-width: 768px) {
@@ -881,7 +884,6 @@ h1, h2, h3, h4, h5, h6,
 
 .animate-marquee {
   animation: marquee 30s linear infinite;
-  will-change: transform;
 }
 
 /* ─── Floating Animation ───────────────── */
@@ -892,7 +894,6 @@ h1, h2, h3, h4, h5, h6,
 
 .animate-float {
   animation: float 6s ease-in-out infinite;
-  will-change: transform;
 }
 
 /* ─── Pulse Ring ───────────────────────── */
@@ -943,6 +944,17 @@ h1, h2, h3, h4, h5, h6,
   overflow: hidden;
 }
 
+/* ─── Sponsor Marquee Item — pure CSS hover, no JS ─── */
+.sponsor-marquee-item {
+  transition: all 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sponsor-marquee-item:hover {
+  border-color: rgba(34, 211, 238, 0.3);
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.08), 0 4px 16px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transform: translateY(-2px) scale(1.02);
+  background: rgba(255, 255, 255, 0.07);
+}
+
 /* ─── Selection ────────────────────────── */
 ::selection {
   background: rgba(110, 231, 255, 0.2);
@@ -977,7 +989,6 @@ h1, h2, h3, h4, h5, h6,
   background-origin: padding-box, border-box;
   background-clip: padding-box, border-box;
   animation: spin-border 4s linear infinite;
-  will-change: --border-angle;
 }
 
 .testimonial-border-inner {
@@ -1004,7 +1015,6 @@ h1, h2, h3, h4, h5, h6,
   background-origin: padding-box, border-box !important;
   background-clip: padding-box, border-box !important;
   animation: spin-border 4s linear infinite;
-  will-change: --border-angle;
   box-shadow:
     0 0 12px rgba(110, 231, 255, 0.15),
     0 0 30px rgba(110, 231, 255, 0.08),

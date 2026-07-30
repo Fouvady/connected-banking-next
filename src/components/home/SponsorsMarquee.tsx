@@ -7,7 +7,7 @@ import { SponsorLogo } from './SponsorLogos';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-// ── Marquee Row ──
+// ── Marquee Row — CSS hover instead of JS for zero-JS interaction cost ──
 function MarqueeRow({
   items,
   tier,
@@ -29,32 +29,16 @@ function MarqueeRow({
         style={{
           animation: `marquee ${speed}s linear infinite`,
           animationDirection: direction,
-          willChange: 'transform',
         }}
       >
         {tripled.map((s, i) => (
           <div
             key={`${s.id}-${i}`}
-            className="group shrink-0 flex items-center rounded-xl px-5 py-3 whitespace-nowrap select-none relative"
+            className="sponsor-marquee-item group shrink-0 flex items-center rounded-xl px-5 py-3 whitespace-nowrap select-none relative"
             style={{
               background: 'rgba(255,255,255,0.04)',
               border: '1px solid rgba(255,255,255,0.07)',
               boxShadow: '0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04)',
-              transition: 'all 500ms cubic-bezier(0.22,1,0.36,1)',
-            }}
-            onMouseEnter={(e) => {
-              const el = e.currentTarget;
-              el.style.borderColor = 'rgba(34,211,238,0.3)';
-              el.style.boxShadow = '0 0 20px rgba(34,211,238,0.08), 0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06)';
-              el.style.transform = 'translateY(-2px) scale(1.02)';
-              el.style.background = 'rgba(255,255,255,0.07)';
-            }}
-            onMouseLeave={(e) => {
-              const el = e.currentTarget;
-              el.style.borderColor = 'rgba(255,255,255,0.07)';
-              el.style.boxShadow = '0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04)';
-              el.style.transform = '';
-              el.style.background = 'rgba(255,255,255,0.04)';
             }}
           >
             <SponsorLogo name={s.name} domain={s.domain} tier={tier} />

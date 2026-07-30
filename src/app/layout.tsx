@@ -60,6 +60,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://images.unsplash.com" />
       </head>
       <body
         className={`${sora.variable} ${inter.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}

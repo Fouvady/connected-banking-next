@@ -270,9 +270,7 @@ export default function LineWaves({
     observer.observe(container);
 
     function update(time: number) {
-      animationFrameId = requestAnimationFrame(update);
       if (!isVisible) {
-        cancelAnimationFrame(animationFrameId);
         animationFrameId = 0;
         return;
       }
@@ -289,6 +287,7 @@ export default function LineWaves({
       }
 
       renderer.render({ scene: mesh });
+      animationFrameId = requestAnimationFrame(update);
     }
     animationFrameId = requestAnimationFrame(update);
 

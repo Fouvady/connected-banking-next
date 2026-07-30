@@ -1,10 +1,12 @@
+import React from 'react';
+
 /**
  * GlowOrbs — animated background glow orbs for hero sections.
  * Renders two soft radial-gradient orbs (top + bottom) that fade in.
  *
  * Usage: place inside a `relative` container.
  */
-export function GlowOrbs({
+export const GlowOrbs = React.memo(function GlowOrbs({
   className = '',
   topColor = 'rgba(110, 231, 255, 0.45)',
   bottomColor = 'rgba(99, 102, 241, 0.35)',
@@ -25,4 +27,4 @@ export function GlowOrbs({
       />
     </div>
   );
-}
+});
