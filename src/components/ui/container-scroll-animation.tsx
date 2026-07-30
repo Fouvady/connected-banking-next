@@ -31,14 +31,14 @@ export const ContainerScroll = ({
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  const scaleDimensions = () => (isMobile ? [0.7, 0.8, 0.9] : [1.05, 1.02, 1]);
+  const scaleDimensions = () => (isMobile ? [0.7, 0.8, 0.9] : [1.4, 1.05, 1]);
 
-  const rawRotate = useTransform(scrollYProgress, [0, 0.4, 1], [25, 8, 0]);
+  const rawRotate = useTransform(scrollYProgress, [0, 0.4, 0.7, 1], [55, 20, 5, 0]);
   const rawScale = useTransform(scrollYProgress, [0, 0.5, 1], scaleDimensions());
-  const rawTranslate = useTransform(scrollYProgress, [0, 0.5, 1], [40, 0, -30]);
+  const rawTranslate = useTransform(scrollYProgress, [0, 0.5, 1], [120, 0, -40]);
 
-  // Snappy springs — ultra-responsive, no lag
-  const springCfg = { stiffness: 500, damping: 55, mass: 0.3 };
+  // Smooth springs — dramatic 3D feel
+  const springCfg = { stiffness: 100, damping: 30, mass: 0.8 };
   const rotate = useSpring(rawRotate, springCfg);
   const scale = useSpring(rawScale, springCfg);
   const translate = useSpring(rawTranslate, springCfg);
@@ -51,12 +51,12 @@ export const ContainerScroll = ({
 
   return (
     <div
-      className="h-[44rem] md:h-[56rem] flex items-center justify-center relative p-2 md:p-8"
+      className="h-[50rem] md:h-[64rem] flex items-center justify-center relative p-2 md:p-8"
       ref={containerRef}
     >
       <div
         className="py-10 md:py-20 w-full relative"
-        style={{ perspective: "2000px" }}
+        style={{ perspective: "1200px" }}
       >
         <Header translate={translate} titleComponent={titleComponent} />
         <Card

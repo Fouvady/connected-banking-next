@@ -121,6 +121,15 @@ export default function Hero() {
             <ChevronDown className="w-5 h-5 text-white/15" />
           </motion.div>
         </motion.div>
+
+        {/* Bottom fade — smooths the LineWaves/GlowOrbs into black at Part 1 boundary */}
+        <div
+          className="absolute bottom-0 left-0 right-0 h-[35vh] pointer-events-none z-[5]"
+          style={{
+            background:
+              'linear-gradient(to top, #000000 0%, rgba(0,0,0,0.85) 25%, rgba(0,0,0,0.5) 50%, transparent 100%)',
+          }}
+        />
       </div>
 
       {/* ── Part 2: Container Scroll Animation ── */}
@@ -231,14 +240,6 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* ── Bottom fade — smooth transition into next section ── */}
-      <div
-        className="pointer-events-none absolute bottom-0 left-0 right-0 z-[2] h-[25vh]"
-        style={{
-          background:
-            'linear-gradient(to top, #000000 0%, rgba(0,0,0,0.7) 35%, transparent 100%)',
-        }}
-      />
     </section>
   );
 }
