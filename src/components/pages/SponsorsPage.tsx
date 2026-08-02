@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink, Crown, Award, Star, Handshake } from 'lucide-react';
 import { sponsors } from '@/lib/data';
@@ -41,19 +42,17 @@ const tierConfig: Record<string, { label: string; icon: typeof Crown; accentColo
 
 const tierOrder = ['gold', 'silver', 'bronze', 'partner'];
 
-function SponsorCard({ sponsor, config }: { sponsor: Sponsor; config: typeof tierConfig.gold }) {
+const SponsorCard = memo(function SponsorCard({ sponsor, config }: { sponsor: Sponsor; config: typeof tierConfig.gold }) {
   const Icon = config.icon;
   return (
-    <motion.div
-      whileHover={{ y: -4, scale: 1.02 }}
-      transition={{ duration: 0.3 }}
+    <div
       className={`glass rounded-2xl p-6 group border ${config.cardClass} hover:glow transition-shadow duration-500`}
     >
       <div className="flex items-start justify-between mb-4">
         <div className="w-12 h-12 rounded-xl glass-strong flex items-center justify-center overflow-hidden">
           <SponsorLogo name={sponsor.name} domain={sponsor.domain} tier={sponsor.tier} compact size={40} />
         </div>
-        <span className={`text-xs font-medium uppercase tracking-wider ${config.accentColor} opacity-60`}>
+        <span className={`text-xs font-medium uppercase tracking-wider ${config.accentColor} opacity-60`} >
           {sponsor.tier}
         </span>
       </div>
@@ -72,17 +71,25 @@ function SponsorCard({ sponsor, config }: { sponsor: Sponsor; config: typeof tie
           <ExternalLink className="w-3.5 h-3.5" />
         </a>
       )}
-    </motion.div>
+    </div>
   );
-}
+});
 
-function SponsorTierSection({
+const fadeUp = {
+  initial: { opacity: 0, y: 16 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.1 } as const,
+  transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as number[] },
+};
+
+// Pre-group sponsors by tier (computed once, never changes)
+const sponsorsByTier = tierOrder.map((tier) => ({
   tier,
-  tierIndex,
-}: {
-  tier: string;
-  tierIndex: number;
-}) {
+  sponsors: sponsors.filter((s) => s.tier === tier),
+  config: tierConfig[tier],
+}));
+
+function SponsorTierSection({ tier, tierIndex }: { tier: string; tierIndex: number }) {
   const config = tierConfig[tier];
   const tierSponsors = sponsors.filter((s) => s.tier === tier);
   const Icon = config.icon;
@@ -92,10 +99,7 @@ function SponsorTierSection({
       <div className="section-divider max-w-6xl mx-auto mb-16" />
       <div className="max-w-7xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, delay: tierIndex * 0.1 }}
+          {...fadeUp}
           className="flex items-center gap-4 mb-10"
         >
           <div className="w-12 h-12 rounded-xl glass-strong flex items-center justify-center">
@@ -108,17 +112,10 @@ function SponsorTierSection({
         </motion.div>
 
         <div className={`grid ${config.cols} gap-6`}>
-          {tierSponsors.map((sponsor, i) => (
+          {tierSponsors.map((sponsor) => (
             <motion.div
               key={sponsor.id}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{
-                delay: i * 0.08,
-                duration: 0.5,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              {...fadeUp}
             >
               <SponsorCard sponsor={sponsor} config={config} />
             </motion.div>
@@ -136,10 +133,7 @@ export default function SponsorsPage() {
       <section className="relative pt-32 pb-20 px-6 overflow-hidden bg-black">
         <GlowOrbs />
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          {...fadeUp}
           className="relative max-w-5xl mx-auto text-center"
         >
           <motion.div
@@ -175,10 +169,7 @@ export default function SponsorsPage() {
       <section className="py-20 px-6">
         <div className="section-divider max-w-6xl mx-auto mb-16" />
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.7 }}
+          {...fadeUp}
           className="max-w-3xl mx-auto text-center glass rounded-3xl p-12 relative overflow-hidden"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-blue-950/20 to-transparent pointer-events-none" />

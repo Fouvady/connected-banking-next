@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Globe, Users, Award, TrendingUp, Calendar, Handshake } from 'lucide-react';
 import { GradientButton } from '@/components/ui/gradient-button';
@@ -11,24 +12,39 @@ import { GlowOrbs } from '@/components/ui/glow-orbs';
 // ── Stat icons mapping ──
 const statIcons = [Globe, Users, Calendar, Award, Handshake, TrendingUp];
 
+// ── Pre-compute region highlights (never changes) ──
+const totalDelegates = regions.reduce((sum, r) => sum + r.totalDelegates, 0);
+const totalPastEvents = regions.reduce((sum, r) => sum + r.pastEvents, 0);
+const nextEvent = [...regions].sort(
+  (a, b) => new Date(a.upcomingEvent?.date || '2099').getTime() - new Date(b.upcomingEvent?.date || '2099').getTime()
+)[0];
+
+const highlights = [
+  { value: `${regions.length} Regions`, desc: 'Spanning Africa & the Middle East', icon: Globe },
+  { value: `${totalDelegates.toLocaleString()}+`, desc: 'Total delegates across all events', icon: Users },
+  { value: `${totalPastEvents} Events`, desc: 'Successfully completed summits', icon: Calendar },
+  {
+    value: nextEvent?.city || 'Cairo',
+    desc: `Next: ${nextEvent?.upcomingEvent?.date ? new Date(nextEvent.upcomingEvent.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '2026'}`,
+    icon: TrendingUp,
+  },
+];
+
 // ── Animated stat card ──
-function StatCard({ stat, index }: { stat: typeof stats[0]; index: number }) {
-  const { count, ref } = useCountUp(stat.value, 2800);
+const StatCard = memo(function StatCard({ stat, index }: { stat: typeof stats[0]; index: number }) {
+  const { count, ref } = useCountUp(stat.value, 2000);
   const Icon = statIcons[index % statIcons.length];
 
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 40, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{
-        duration: 0.7,
-        delay: 0.6 + index * 0.1,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.5, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
       className="group relative"
     >
-      <div className="relative px-6 py-8 rounded-2xl bg-white/[0.04] backdrop-blur-md border border-white/[0.08] hover:border-white/[0.15] transition-all duration-500 hover:bg-white/[0.06]">
+      <div className="relative px-6 py-8 rounded-2xl bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.15] transition-all duration-500 hover:bg-white/[0.06]">
         {/* Glow effect */}
         <div className="absolute -inset-px rounded-2xl bg-gradient-to-b from-white/[0.08] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
 
@@ -50,47 +66,19 @@ function StatCard({ stat, index }: { stat: typeof stats[0]; index: number }) {
       </div>
     </motion.div>
   );
-}
+});
 
 // ── Region highlight row ──
-function RegionHighlights() {
-  const totalDelegates = regions.reduce((sum, r) => sum + r.totalDelegates, 0);
-  const totalPastEvents = regions.reduce((sum, r) => sum + r.pastEvents, 0);
-  const nextEvent = [...regions].sort(
-    (a, b) => new Date(a.upcomingEvent?.date || '2099').getTime() - new Date(b.upcomingEvent?.date || '2099').getTime()
-  )[0];
-
-  const highlights = [
-    {
-      value: `${regions.length} Regions`,
-      desc: 'Spanning Africa & the Middle East',
-      icon: Globe,
-    },
-    {
-      value: `${totalDelegates.toLocaleString()}+`,
-      desc: 'Total delegates across all events',
-      icon: Users,
-    },
-    {
-      value: `${totalPastEvents} Events`,
-      desc: 'Successfully completed summits',
-      icon: Calendar,
-    },
-    {
-      value: nextEvent?.city || 'Cairo',
-      desc: `Next: ${nextEvent?.upcomingEvent?.date ? new Date(nextEvent.upcomingEvent.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '2026'}`,
-      icon: TrendingUp,
-    },
-  ];
-
+const RegionHighlights = memo(function RegionHighlights() {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
       {highlights.map((item, i) => (
         <motion.div
           key={item.value}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 1.4 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.4, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
           className="text-center py-4 px-3"
         >
           <div className="w-12 h-12 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center mx-auto mb-3">
@@ -106,7 +94,14 @@ function RegionHighlights() {
       ))}
     </div>
   );
-}
+});
+
+const fadeUp = {
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.1 } as const,
+  transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as number[] },
+};
 
 export default function ImpactPage() {
   const navigate = useNavigation((s) => s.navigate);
@@ -127,10 +122,10 @@ export default function ImpactPage() {
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="mb-8"
           >
-            <div className="flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-amber-500/[0.08] backdrop-blur-xl border border-amber-400/20">
+            <div className="flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-amber-500/[0.08] border border-amber-400/20">
               <div className="flex gap-1">
                 {['🟡', '🟠', '🔴'].map((icon, i) => (
                   <span key={i} className="text-sm">{icon}</span>
@@ -147,7 +142,7 @@ export default function ImpactPage() {
             <motion.h1
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
               className="text-5xl md:text-7xl lg:text-[5.5rem] font-bold leading-[1.05] tracking-tight illuminated-hero-text"
             >
               Our Impact
@@ -162,7 +157,7 @@ export default function ImpactPage() {
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="text-lg md:text-xl lg:text-2xl text-white/70 font-light leading-relaxed max-w-3xl mx-auto mb-10 text-center"
           >
             Measurable results across 8 regions, connecting banking leaders,
@@ -173,7 +168,7 @@ export default function ImpactPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col sm:flex-row gap-4 mb-16"
           >
             <GradientButton
@@ -196,7 +191,7 @@ export default function ImpactPage() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1.2, duration: 1 }}
+            transition={{ delay: 0.8, duration: 0.8 }}
             className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
           >
             <span className="text-[10px] uppercase tracking-[0.3em] text-white/30">
@@ -214,17 +209,10 @@ export default function ImpactPage() {
 
         {/* ── Stats Grid Section ── */}
         <section className="relative py-24 md:py-32 px-4">
-          {/* Top fade */}
           <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black to-transparent pointer-events-none" />
 
           <div className="max-w-7xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.7 }}
-              className="text-center mb-16"
-            >
+            <motion.div {...fadeUp} className="text-center mb-16">
               <p className="text-xs uppercase tracking-[0.3em] text-white/40 mb-4">
                 Measured Across All Summits
               </p>
@@ -247,13 +235,7 @@ export default function ImpactPage() {
         {/* ── Region Highlights Section ── */}
         <section className="relative py-24 md:py-32 px-4">
           <div className="max-w-5xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.7 }}
-              className="text-center mb-16"
-            >
+            <motion.div {...fadeUp} className="text-center mb-16">
               <p className="text-xs uppercase tracking-[0.3em] text-white/40 mb-4">
                 Regional Reach
               </p>
@@ -273,13 +255,7 @@ export default function ImpactPage() {
         <section className="relative py-32 px-4">
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent pointer-events-none" />
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7 }}
-            className="max-w-3xl mx-auto text-center"
-          >
+          <motion.div {...fadeUp} className="max-w-3xl mx-auto text-center">
             <h2 className="text-3xl md:text-5xl font-extralight tracking-tight mb-6 illuminated-section-heading">
               Ready to{' '}
               <span className="illuminated-hero-text--accent">
@@ -309,7 +285,6 @@ export default function ImpactPage() {
           </motion.div>
         </section>
 
-        {/* Bottom spacer for footer */}
         <div className="h-8" />
       </div>
     </div>

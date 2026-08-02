@@ -1,10 +1,90 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useMemo, memo } from 'react';
+import { motion } from 'framer-motion';
 import { Search, Linkedin, Twitter, MapPin, Star, Mic } from 'lucide-react';
 import { GlowOrbs } from '@/components/ui/glow-orbs';
 import { speakers } from '@/lib/data';
+
+const fadeUp = {
+  initial: { opacity: 0, y: 16 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.1 } as const,
+  transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as number[] },
+};
+
+const SpeakerCard = memo(function SpeakerCard({ speaker }: { speaker: typeof speakers[0] }) {
+  return (
+    <motion.div {...fadeUp} className="glass rounded-2xl overflow-hidden group hover:glow transition-shadow duration-500">
+      {/* Photo */}
+      <div className="relative h-72 overflow-hidden">
+        <img
+          src={speaker.photo}
+          alt={speaker.name}
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+
+        {speaker.featured && (
+          <div className="absolute top-4 right-4">
+            <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/10 border border-amber-400/20 backdrop-blur-md">
+              <Star className="w-3 h-3 text-amber-400" />
+              <span className="text-xs text-amber-400 font-medium">Featured</span>
+            </div>
+          </div>
+        )}
+
+        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+          <p className="text-white/70 text-sm leading-relaxed line-clamp-3">{speaker.bio}</p>
+        </div>
+      </div>
+
+      {/* Info */}
+      <div className="p-5">
+        <h3 className="text-lg font-bold text-foreground group-hover:text-blue-400 transition-colors duration-300">
+          {speaker.name}
+        </h3>
+        <p className="text-blue-400/80 text-sm mt-0.5">{speaker.title}</p>
+        <p className="text-muted-foreground text-sm mt-1">{speaker.company}</p>
+
+        <div className="flex items-center justify-between mt-4 pt-4 border-t border-foreground/5">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground/70">
+            <MapPin className="w-3.5 h-3.5" />
+            <span>{speaker.country}</span>
+          </div>
+          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-400/10 text-blue-400 border border-blue-400/20 capitalize">
+            {speaker.region}
+          </span>
+        </div>
+
+        <div className="flex gap-3 mt-4">
+          {speaker.social.linkedin && (
+            <a
+              href={speaker.social.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-8 h-8 rounded-lg glass flex items-center justify-center text-muted-foreground/50 hover:text-blue-400 hover:bg-blue-400/10 transition-all duration-300"
+            >
+              <Linkedin className="w-4 h-4" />
+            </a>
+          )}
+          {speaker.social.twitter && (
+            <a
+              href={speaker.social.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-8 h-8 rounded-lg glass flex items-center justify-center text-muted-foreground/50 hover:text-blue-400 hover:bg-blue-400/10 transition-all duration-300"
+            >
+              <Twitter className="w-4 h-4" />
+            </a>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+});
 
 export default function SpeakersPage() {
   const [query, setQuery] = useState('');
@@ -28,10 +108,7 @@ export default function SpeakersPage() {
         <GlowOrbs />
         <div className="absolute inset-0 z-[2] pointer-events-none" style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,0,0,0.45) 0%, transparent 70%)' }} />
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          {...fadeUp}
           className="relative z-10 max-w-5xl mx-auto text-center"
         >
           <motion.div
@@ -77,100 +154,17 @@ export default function SpeakersPage() {
       {/* ─── Speakers Grid ─── */}
       <section className="pb-20 px-6">
         <div className="max-w-[90rem] mx-auto">
-          <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            <AnimatePresence mode="popLayout">
-              {filteredSpeakers.map((speaker, i) => (
-                <motion.div
-                  key={speaker.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{
-                    delay: i * 0.04,
-                    duration: 0.5,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="glass rounded-2xl overflow-hidden group hover:glow transition-shadow duration-500"
-                >
-                  {/* Photo */}
-                  <div className="relative h-72 overflow-hidden">
-                    <img
-                      src={speaker.photo}
-                      alt={speaker.name}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-
-                    {speaker.featured && (
-                      <div className="absolute top-4 right-4">
-                        <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/10 border border-amber-400/20 backdrop-blur-md">
-                          <Star className="w-3 h-3 text-amber-400" />
-                          <span className="text-xs text-amber-400 font-medium">Featured</span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="absolute inset-0 bg-black/70 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
-                      <p className="text-white/70 text-sm leading-relaxed line-clamp-3">{speaker.bio}</p>
-                    </div>
-                  </div>
-
-                  {/* Info */}
-                  <div className="p-5">
-                    <h3 className="text-lg font-bold text-foreground group-hover:text-blue-400 transition-colors duration-300">
-                      {speaker.name}
-                    </h3>
-                    <p className="text-blue-400/80 text-sm mt-0.5">{speaker.title}</p>
-                    <p className="text-muted-foreground text-sm mt-1">{speaker.company}</p>
-
-                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-foreground/5">
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground/70">
-                        <MapPin className="w-3.5 h-3.5" />
-                        <span>{speaker.country}</span>
-                      </div>
-                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-400/10 text-blue-400 border border-blue-400/20 capitalize">
-                        {speaker.region}
-                      </span>
-                    </div>
-
-                    <div className="flex gap-3 mt-4">
-                      {speaker.social.linkedin && (
-                        <a
-                          href={speaker.social.linkedin}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-8 h-8 rounded-lg glass flex items-center justify-center text-muted-foreground/50 hover:text-blue-400 hover:bg-blue-400/10 transition-all duration-300"
-                        >
-                          <Linkedin className="w-4 h-4" />
-                        </a>
-                      )}
-                      {speaker.social.twitter && (
-                        <a
-                          href={speaker.social.twitter}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-8 h-8 rounded-lg glass flex items-center justify-center text-muted-foreground/50 hover:text-blue-400 hover:bg-blue-400/10 transition-all duration-300"
-                        >
-                          <Twitter className="w-4 h-4" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredSpeakers.map((speaker) => (
+              <SpeakerCard key={speaker.id} speaker={speaker} />
+            ))}
+          </div>
 
           {filteredSpeakers.length === 0 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center py-20"
-            >
+            <div className="text-center py-20">
               <Search className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4" />
               <p className="text-muted-foreground/50 text-lg">No speakers match your search.</p>
-            </motion.div>
+            </div>
           )}
         </div>
       </section>

@@ -331,11 +331,16 @@ h1, h2, h3, h4, h5, h6,
 .dark .glass {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.06);
+  /* backdrop-filter disabled: bg is 97% opaque so blur is invisible but expensive */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .dark .glass-strong {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* ═══════════════════════════════════════════════════════════

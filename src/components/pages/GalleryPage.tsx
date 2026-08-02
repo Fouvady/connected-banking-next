@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { Camera, ArrowLeft } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useNavigation } from '@/store/navigation';
 import { GradientButton } from '@/components/ui/gradient-button';
 import { GlowOrbs } from '@/components/ui/glow-orbs';
@@ -13,7 +14,10 @@ import {
   ContainerStagger,
   ContainerAnimated,
 } from '@/components/ui/animated-gallery';
-import FloatingCardGallery from '@/components/ui/floating-card-gallery';
+
+const FloatingCardGallery = dynamic(() => import('@/components/ui/floating-card-gallery'), {
+  ssr: false,
+});
 
 // Summit-themed gallery images organized in 3 columns
 const IMAGES_COL_1 = [
@@ -37,7 +41,6 @@ const IMAGES_COL_3 = [
   'https://images.unsplash.com/photo-1587825140708-dfaf18c4b138?w=800&auto=format&fit=crop&q=60',
 ];
 
-// Summit highlight cards for floating gallery
 const highlightCards = [
   {
     title: 'Opening Keynote — Nairobi',
@@ -227,13 +230,12 @@ export default function GalleryPage() {
 
       {/* ── Part 2: Floating Card Gallery — Summit Highlights ── */}
       <div className="relative">
-        {/* Section divider */}
         <div className="max-w-7xl mx-auto px-6">
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.6 }}
             className="text-center pt-24 pb-8"
           >
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
@@ -261,7 +263,7 @@ export default function GalleryPage() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.8 }}
+          transition={{ duration: 0.6 }}
           className="max-w-xl mx-auto px-6"
         >
           <h3 className="text-2xl md:text-3xl font-extralight tracking-tight mb-4 illuminated-section-heading">
@@ -271,15 +273,15 @@ export default function GalleryPage() {
             Register for our upcoming summits and experience these moments firsthand.
           </p>
           <div className="flex justify-center gap-3">
-          <GradientButton
-            className="gap-2 px-6 py-2.5 text-sm"
-            onClick={() => navigate('register')}
-          >
-            Register Now
-          </GradientButton>
-          <GradientButton variant="variant" size="sm" onClick={() => navigate('contact')}>
-            Get in Touch
-          </GradientButton>
+            <GradientButton
+              className="gap-2 px-6 py-2.5 text-sm"
+              onClick={() => navigate('register')}
+            >
+              Register Now
+            </GradientButton>
+            <GradientButton variant="variant" size="sm" onClick={() => navigate('contact')}>
+              Get in Touch
+            </GradientButton>
           </div>
         </motion.div>
       </div>
