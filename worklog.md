@@ -476,3 +476,21 @@ Stage Summary:
 - No content-visibility added (previously broke Framer Motion)
 - No body GPU hints added (previously caused issues)
 - Lint passes clean, compilation successful
+
+---
+Task ID: 1
+Agent: main
+Task: Fix background glow orb animations not visible
+
+Work Log:
+- Diagnosed root cause: Tailwind CSS 4 uses individual CSS translate property for translate utilities (-translate-x-1/2)
+- The @keyframes onloadbgt/onloadbgb also set the translate property, which OVERRIDES Tailwind centering
+- This killed the -50% X centering, shifting orbs off to the right
+- Fixed GlowOrbs: wrapped each orb in a centering wrapper div, inner div handles Y animation only
+- Verified via browser: orbs now centered correctly (x=438 center of 404px orb = 640 = viewport center)
+- All CSS animations confirmed: onloadbgt/bgb finished, spin-border/marquee/headingGradient/pulse running
+- Lint passes clean
+
+Stage Summary:
+- Fixed glow-orbs.tsx: separated X centering (wrapper) from Y animation (inner div)
+- Root cause: CSS translate property conflict between Tailwind CSS 4 and @keyframes
