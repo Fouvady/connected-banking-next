@@ -874,6 +874,131 @@ function CameraRig() {
   return null;
 }
 
+// ── ORBITAL SATELLITES ──────────────────────────────────────
+
+const SAT_CONFIGS = [
+  { radius: 3.2, speed: 0.25, inclination: 0.45, phase: 0 },
+  { radius: 3.6, speed: 0.18, inclination: -0.35, phase: 2.1 },
+  { radius: 4.0, speed: 0.12, inclination: 0.7, phase: 4.5 },
+] as const;
+
+function Satellite({ radius, speed, inclination, phase }: {
+  radius: number; speed: number; inclination: number; phase: number;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  const cosI = Math.cos(inclination);
+  const sinI = Math.sin(inclination);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime() * speed + phase;
+    if (ref.current) ref.current.position.set(
+      Math.cos(t) * radius,
+      Math.sin(t) * radius * sinI,
+      Math.sin(t) * radius * cosI,
+    );
+  });
+
+  return (
+    <group ref={ref}>
+      <mesh>
+        <sphereGeometry args={[0.016, 8, 8]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[0.045, 8, 8]} />
+        <meshBasicMaterial color={CYAN} transparent opacity={0.12} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </mesh>
+    </group>
+  );
+}
+
+function OrbitRing({ radius, inclination }: { radius: number; inclination: number }) {
+  const lineObj = useMemo(() => {
+    const cosI = Math.cos(inclination);
+    const sinI = Math.sin(inclination);
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 128; i++) {
+      const a = (i / 128) * Math.PI * 2;
+      pts.push(new THREE.Vector3(Math.cos(a) * radius, Math.sin(a) * radius * sinI, Math.sin(a) * radius * cosI));
+    }
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({ color: new THREE.Color(CYAN), transparent: true, opacity: 0.06, depthWrite: false });
+    return new THREE.Line(geo, mat);
+  }, [radius, inclination]);
+  return <primitive object={lineObj} />;
+}
+
+// ── DISTANT SUN GLOW ──────────────────────────────────────────
+
+const sunGlowFrag = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    float d = distance(vUv, vec2(0.5));
+    float intensity = exp(-d * d * 6.0) * 0.10;
+    vec3 col = mix(vec3(1.0, 0.96, 0.88), vec3(1.0, 0.7, 0.4), d * 0.8);
+    gl_FragColor = vec4(col, intensity);
+  }
+`;
+
+function SunGlow() {
+  return (
+    <mesh position={[-25, 8, -35]}>
+      <planeGeometry args={[30, 30]} />
+      <shaderMaterial vertexShader={atmoVertexShader} fragmentShader={sunGlowFrag} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+    </mesh>
+  );
+}
+
+// ── SHOOTING STARS ─────────────────────────────────────────────
+
+function ShootingStar({ speed, phase, radius }: { speed: number; phase: number; radius: number }) {
+  const ref = useRef<THREE.Line>(null);
+
+  const { geometry } = useMemo(() => {
+    const segs = 16;
+    const pos = new Float32Array((segs + 1) * 3);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setDrawRange(0, segs + 1);
+    return { geometry: geo };
+  }, []);
+
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const cycle = 8 + phase * 2;
+    const t = ((clock.getElapsedTime() * speed + phase) % cycle) / cycle;
+    const visible = t < 0.15;
+    ref.current.visible = visible;
+    if (!visible) return;
+
+    const posAttr = ref.current.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const angle = phase * 7.3;
+    const dirX = Math.cos(angle);
+    const dirZ = Math.sin(angle);
+    const startY = 8 + phase * 12;
+    const headT = t / 0.15;
+    const trailLen = 2.5;
+
+    for (let i = 0; i <= 16; i++) {
+      const p = i / 16;
+      const dist = headT * trailLen - p * trailLen;
+      posAttr.setXYZ(
+        i,
+        dirX * radius + dist * dirX * 0.4,
+        startY - dist * 0.6,
+        dirZ * radius - 20 - dist * 0.3,
+      );
+    }
+    posAttr.needsUpdate = true;
+  });
+
+  return (
+    <line ref={ref} geometry={geometry}>
+      <lineBasicMaterial color="#ffffff" transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} />
+    </line>
+  );
+}
+
 /** Master scene */
 function Scene({ autoRotateSpeed }: { autoRotateSpeed: number }) {
   const groupRef = useRef<THREE.Group>(null);
@@ -919,12 +1044,24 @@ function Scene({ autoRotateSpeed }: { autoRotateSpeed: number }) {
       <Stars
         radius={60}
         depth={100}
-        count={1500}
-        factor={0.25}
+        count={2000}
+        factor={0.3}
         saturation={0}
         fade
         speed={0.2}
       />
+
+      {/* Background space elements */}
+      <SunGlow />
+      {SAT_CONFIGS.map((s, i) => (
+        <group key={i}>
+          <OrbitRing radius={s.radius} inclination={s.inclination} />
+          <Satellite radius={s.radius} speed={s.speed} inclination={s.inclination} phase={s.phase} />
+        </group>
+      ))}
+      <ShootingStar speed={1} phase={0} radius={18} />
+      <ShootingStar speed={0.7} phase={3} radius={22} />
+      <ShootingStar speed={1.3} phase={6} radius={15} />
 
       <CameraRig />
     </>
