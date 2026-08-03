@@ -879,11 +879,11 @@ function Scene({ autoRotateSpeed }: { autoRotateSpeed: number }) {
   const groupRef = useRef<THREE.Group>(null);
   const angle = useRef(-0.4);
 
-  useFrame(({ pointer }) => {
+  useFrame(({ pointer }, delta) => {
     if (!groupRef.current) return;
 
-    // Continuous smooth rotation
-    angle.current += ROT_SPEED * autoRotateSpeed * 0.016;
+    // Continuous smooth rotation — uses actual frame delta for consistent speed
+    angle.current += ROT_SPEED * autoRotateSpeed * delta;
 
     // Subtle tilt from mouse
     const targetTiltX = pointer.y * 0.05;
