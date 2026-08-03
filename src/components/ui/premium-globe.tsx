@@ -8,7 +8,6 @@
 
 import { useRef, useMemo, useState, useEffect } from 'react';
 import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber';
-import { Stars } from '@react-three/drei';
 import * as THREE from 'three';
 
 // ── Safe Texture Loader (never throws) ─────────────────────────
@@ -393,6 +392,117 @@ const arcFragmentShader = /* glsl */ `
     vec3 color = mix(uColor * 0.4, vec3(1.0), pulse * 0.6);
 
     gl_FragColor = vec4(color, alpha);
+  }
+`;
+
+// ── DENSE STARFIELD SHADER ────────────────────────────────
+
+const starfieldVertShader = /* glsl */ `
+  attribute float aSize;
+  attribute float aBrightness;
+  attribute vec3 aStarColor;
+  varying float vBrightness;
+  varying vec3 vStarColor;
+
+  void main() {
+    vBrightness = aBrightness;
+    vStarColor = aStarColor;
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    gl_PointSize = aSize * (250.0 / -mvPosition.z);
+    gl_PointSize = max(gl_PointSize, 0.5);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const starfieldFragShader = /* glsl */ `
+  uniform float uTime;
+  varying float vBrightness;
+  varying vec3 vStarColor;
+
+  void main() {
+    vec2 center = gl_PointCoord - vec2(0.5);
+    float dist = length(center);
+    if (dist > 0.5) discard;
+
+    // Soft round point with glow
+    float alpha = smoothstep(0.5, 0.0, dist);
+    alpha = pow(alpha, 1.5);
+
+    // Subtle twinkle per star (phase from brightness hash)
+    float twinkle = 0.8 + 0.2 * sin(uTime * 1.2 + vBrightness * 100.0);
+    alpha *= vBrightness * twinkle;
+
+    gl_FragColor = vec4(vStarColor, alpha);
+  }
+`;
+
+// ── NEBULA / COSMIC DUST SHADER ──────────────────────────
+
+const nebulaVertShader = /* glsl */ `
+  varying vec3 vWorldPos;
+  void main() {
+    vec4 worldPos = modelMatrix * vec4(position, 1.0);
+    vWorldPos = worldPos.xyz;
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
+  }
+`;
+
+const nebulaFragShader = /* glsl */ `
+  varying vec3 vWorldPos;
+
+  float hash(vec3 p) {
+    p = fract(p * vec3(443.897, 441.423, 437.195));
+    p += dot(p, p.yzx + 19.19);
+    return fract((p.x + p.y) * p.z);
+  }
+
+  float noise(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x),
+          mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+      mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+          mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+      f.z
+    );
+  }
+
+  float fbm(vec3 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+      v += a * noise(p);
+      p *= 2.03;
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  void main() {
+    vec3 dir = normalize(vWorldPos);
+
+    // Multiple noise layers for rich, subtle nebula
+    float n1 = fbm(dir * 3.0 + vec3(0.0, 0.5, 1.0));
+    float n2 = fbm(dir * 2.5 + vec3(5.0, 2.0, 0.0));
+    float n3 = fbm(dir * 4.0 + vec3(10.0, 0.0, 5.0));
+
+    // Deep indigo base
+    vec3 col = vec3(0.07, 0.03, 0.16) * n1;
+
+    // Cyan-blue accent
+    col += vec3(0.03, 0.09, 0.17) * n2;
+
+    // Subtle violet dust
+    col += vec3(0.05, 0.015, 0.09) * n3;
+
+    // Subtle glow near center (where Earth sits)
+    float centerDist = length(dir.xz);
+    float centerGlow = exp(-centerDist * 0.7) * 0.05;
+    col += vec3(0.02, 0.06, 0.12) * centerGlow;
+
+    gl_FragColor = vec4(col, 1.0);
   }
 `;
 
@@ -999,6 +1109,201 @@ function ShootingStar({ speed, phase, radius }: { speed: number; phase: number; 
   );
 }
 
+// ── DENSE STARFIELD ───────────────────────────────────────
+
+function DenseStarfield() {
+  const matRef = useRef<THREE.ShaderMaterial>(null);
+
+  const geometry = useMemo(() => {
+    const count = 20000;
+    const positions = new Float32Array(count * 3);
+    const sizes = new Float32Array(count);
+    const brightnesses = new Float32Array(count);
+    const colors = new Float32Array(count * 3);
+
+    for (let i = 0; i < count; i++) {
+      // Random position on sphere shell (radius 30–85)
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const r = 30 + Math.random() * 55;
+      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      positions[i * 3 + 2] = r * Math.cos(phi);
+
+      // Size distribution: many small, some medium, few bright
+      const sizeRand = Math.random();
+      if (sizeRand > 0.997) {
+        sizes[i] = 3.5 + Math.random() * 2.5;
+        brightnesses[i] = 0.9 + Math.random() * 0.1;
+      } else if (sizeRand > 0.98) {
+        sizes[i] = 2.0 + Math.random() * 1.2;
+        brightnesses[i] = 0.6 + Math.random() * 0.3;
+      } else if (sizeRand > 0.9) {
+        sizes[i] = 1.0 + Math.random() * 0.8;
+        brightnesses[i] = 0.4 + Math.random() * 0.25;
+      } else {
+        sizes[i] = 0.5 + Math.random() * 0.5;
+        brightnesses[i] = 0.3 + Math.random() * 0.2;
+      }
+
+      // Color temperature: mostly white, some blue-white, some warm
+      const temp = Math.random();
+      if (temp > 0.88) {
+        colors[i * 3] = 0.75 + Math.random() * 0.15;
+        colors[i * 3 + 1] = 0.82 + Math.random() * 0.12;
+        colors[i * 3 + 2] = 1.0;
+      } else if (temp > 0.78) {
+        colors[i * 3] = 1.0;
+        colors[i * 3 + 1] = 0.85 + Math.random() * 0.1;
+        colors[i * 3 + 2] = 0.65 + Math.random() * 0.15;
+      } else {
+        const w = 0.88 + Math.random() * 0.12;
+        colors[i * 3] = w;
+        colors[i * 3 + 1] = w;
+        colors[i * 3 + 2] = w;
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+    geo.setAttribute('aBrightness', new THREE.BufferAttribute(brightnesses, 1));
+    geo.setAttribute('aStarColor', new THREE.BufferAttribute(colors, 3));
+    return geo;
+  }, []);
+
+  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+
+  useFrame(({ clock }) => {
+    if (matRef.current) matRef.current.uniforms.uTime.value = clock.getElapsedTime();
+  });
+
+  return (
+    <points geometry={geometry}>
+      <shaderMaterial
+        ref={matRef}
+        vertexShader={starfieldVertShader}
+        fragmentShader={starfieldFragShader}
+        uniforms={uniforms}
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  );
+}
+
+// ── NEBULA / COSMIC DUST BACKGROUND ───────────────────────
+
+function NebulaBackground() {
+  return (
+    <mesh>
+      <sphereGeometry args={[95, 32, 32]} />
+      <shaderMaterial
+        vertexShader={nebulaVertShader}
+        fragmentShader={nebulaFragShader}
+        side={THREE.BackSide}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+}
+
+// ── BRIGHT STARS WITH DIFFRACTION SPIKES ──────────────────
+
+const BRIGHT_STAR_DATA = [
+  { pos: [-28, 18, -48] as [number, number, number], size: 5.0, speed: 1.2 },
+  { pos: [22, 22, -42] as [number, number, number], size: 4.0, speed: 0.8 },
+  { pos: [-32, -12, -38] as [number, number, number], size: 3.5, speed: 1.5 },
+  { pos: [38, 6, -52] as [number, number, number], size: 4.5, speed: 1.0 },
+  { pos: [-12, -22, -55] as [number, number, number], size: 3.2, speed: 1.8 },
+  { pos: [8, 28, -58] as [number, number, number], size: 3.5, speed: 0.9 },
+  { pos: [-42, 10, -32] as [number, number, number], size: 3.0, speed: 1.3 },
+  { pos: [30, -18, -45] as [number, number, number], size: 4.2, speed: 1.1 },
+  { pos: [-18, 30, -35] as [number, number, number], size: 3.8, speed: 1.6 },
+  { pos: [45, -5, -40] as [number, number, number], size: 3.0, speed: 0.7 },
+];
+
+let _spikeTex: THREE.CanvasTexture | null = null;
+
+function getSpikeTexture(): THREE.CanvasTexture {
+  if (_spikeTex) return _spikeTex;
+
+  const s = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = s;
+  canvas.height = s;
+  const ctx = canvas.getContext('2d')!;
+  const cx = s / 2;
+  const cy = s / 2;
+
+  // Core radial glow
+  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, cx);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.03, 'rgba(230,240,255,0.95)');
+  grad.addColorStop(0.12, 'rgba(180,210,255,0.35)');
+  grad.addColorStop(0.4, 'rgba(120,160,255,0.06)');
+  grad.addColorStop(1, 'rgba(60,100,200,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, s, s);
+
+  // Cross-shaped diffraction spikes
+  ctx.globalCompositeOperation = 'lighter';
+
+  // Vertical spike
+  const vg = ctx.createLinearGradient(cx, 0, cx, s);
+  vg.addColorStop(0, 'rgba(140,170,255,0)');
+  vg.addColorStop(0.3, 'rgba(170,200,255,0.15)');
+  vg.addColorStop(0.5, 'rgba(255,255,255,0.7)');
+  vg.addColorStop(0.7, 'rgba(170,200,255,0.15)');
+  vg.addColorStop(1, 'rgba(140,170,255,0)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(cx - 2.5, 0, 5, s);
+
+  // Horizontal spike
+  const hg = ctx.createLinearGradient(0, cy, s, cy);
+  hg.addColorStop(0, 'rgba(140,170,255,0)');
+  hg.addColorStop(0.3, 'rgba(170,200,255,0.15)');
+  hg.addColorStop(0.5, 'rgba(255,255,255,0.7)');
+  hg.addColorStop(0.7, 'rgba(170,200,255,0.15)');
+  hg.addColorStop(1, 'rgba(140,170,255,0)');
+  ctx.fillStyle = hg;
+  ctx.fillRect(0, cy - 2.5, s, 5);
+
+  _spikeTex = new THREE.CanvasTexture(canvas);
+  return _spikeTex;
+}
+
+function BrightStar({ pos, size, speed }: { pos: [number, number, number]; size: number; speed: number }) {
+  const spriteRef = useRef<THREE.Sprite>(null);
+  const tex = useMemo(() => getSpikeTexture(), []);
+
+  useFrame(({ clock }) => {
+    if (!spriteRef.current) return;
+    const t = clock.getElapsedTime() * speed;
+    const twinkle = 0.6 + 0.4 * Math.sin(t * 2.5);
+    (spriteRef.current.material as THREE.SpriteMaterial).opacity = twinkle;
+    const s = size * (0.9 + 0.1 * Math.sin(t * 1.5));
+    spriteRef.current.scale.set(s, s, 1);
+  });
+
+  return (
+    <sprite ref={spriteRef} position={pos} scale={[size, size, 1]}>
+      <spriteMaterial map={tex} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={1} />
+    </sprite>
+  );
+}
+
+function BrightStarField() {
+  return (
+    <group>
+      {BRIGHT_STAR_DATA.map((s, i) => (
+        <BrightStar key={i} pos={s.pos} size={s.size} speed={s.speed} />
+      ))}
+    </group>
+  );
+}
+
 /** Master scene */
 function Scene({ autoRotateSpeed }: { autoRotateSpeed: number }) {
   const groupRef = useRef<THREE.Group>(null);
@@ -1040,16 +1345,10 @@ function Scene({ autoRotateSpeed }: { autoRotateSpeed: number }) {
         <AtmosphereMesh />
       </group>
 
-      {/* Stars (not inside rotating group) */}
-      <Stars
-        radius={60}
-        depth={100}
-        count={2000}
-        factor={0.3}
-        saturation={0}
-        fade
-        speed={0.2}
-      />
+      {/* Space background — nebula, dense starfield, bright stars */}
+      <NebulaBackground />
+      <DenseStarfield />
+      <BrightStarField />
 
       {/* Background space elements */}
       <SunGlow />

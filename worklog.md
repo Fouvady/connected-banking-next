@@ -535,3 +535,27 @@ Stage Summary:
 - GC pressure eliminated: 0 per-frame Vector3 allocations (was 4/frame)
 - Zero visual changes: all poly counts still far above pixel-level at camera distance z=9, FOV 46°
 - Only file changed: src/components/ui/premium-globe.tsx
+
+---
+Task ID: space-bg-enhancement
+Agent: Main Agent
+Task: Add stars, nebula/cosmic dust, bright diffraction-spike stars to globe background
+
+Work Log:
+- Removed drei `Stars` component import (only consumer was the old sparse starfield)
+- Added custom GLSL starfield vertex/fragment shaders with per-star size, brightness, color temperature, and twinkling
+- Added custom GLSL nebula/cosmic dust shader using 4-octave FBM noise for procedural indigo/cyan/violet nebula
+- Created `DenseStarfield` component: 20,000 points with power-law size distribution (tiny→medium→bright), color temperature variation (white, blue-white, warm)
+- Created `NebulaBackground` component: 95-radius BackSide sphere with procedural nebula shader (indigo base + cyan accent + violet dust + center glow)
+- Created `BrightStar` component: sprite with canvas-generated diffraction spike texture (radial glow + cross-shaped spikes), per-star twinkling animation
+- Created `BrightStarField`: 10 bright stars positioned in the visible sky hemisphere
+- Updated Scene to replace old `<Stars count={2000}>` with `<NebulaBackground />`, `<DenseStarfield />`, `<BrightStarField />`
+- No changes to any existing elements (Earth, clouds, atmosphere, arcs, satellites, shooting stars, camera rig)
+- All new elements placed OUTSIDE the rotating group so they stay fixed as background
+- Performance optimized: zero per-frame allocations, efficient Points geometry, module-level spike texture caching
+
+Stage Summary:
+- VLM rating: Stars 8/10, Nebula 9/10, Diffraction spikes 9/10, Earth 8/10, Overall 9/10
+- File modified: `/home/z/my-project/src/components/ui/premium-globe.tsx` only
+- Lint: clean, zero errors
+- All existing visual elements untouched (standing constraint from prior session)
