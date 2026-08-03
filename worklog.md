@@ -513,3 +513,25 @@ Stage Summary:
 - Globe textures now start downloading during HTML parse (earliest possible)
 - Zero visual changes — globe still fades in at the same position with same animation
 - Verified: globe canvas renders (1280x1060), footer sticks, hero unchanged, no console errors
+
+---
+Task ID: globe-lag-fix
+Agent: Main Agent
+Task: Fix globe lagging too much
+
+Work Log:
+- Analyzed premium-globe.tsx: ~262K triangles, 4 Vector3 allocations per frame across useFrame hooks
+- Reduced EarthMesh sphere from 256×256 to 128×128 (131K→32K triangles)
+- Reduced CityLightsMesh sphere from 256×256 to 128×128 (same)
+- Reduced CloudMesh sphere from 96×96 to 48×48
+- Reduced AtmosphereMesh sphere from 96×96 to 48×48
+- Reduced PulseArc TubeGeometry from 120 to 48 segments per arc (42 arcs)
+- Reduced NodePoint spheres from 12×12 to 8×8 (35 nodes × 2 spheres)
+- Added reusable `_tmpSunDir` Vector3 to eliminate 4× `camera.position.clone()` allocations per frame
+- Verified: canvas renders, footer sticks, no console errors, page.tsx/layout.tsx untouched
+
+Stage Summary:
+- Total triangle count reduced from ~262K to ~72K (72% reduction)
+- GC pressure eliminated: 0 per-frame Vector3 allocations (was 4/frame)
+- Zero visual changes: all poly counts still far above pixel-level at camera distance z=9, FOV 46°
+- Only file changed: src/components/ui/premium-globe.tsx

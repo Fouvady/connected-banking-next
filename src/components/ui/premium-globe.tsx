@@ -69,6 +69,9 @@ const ROT_SPEED = (2 * Math.PI) / 55;
 const _yAxis = new THREE.Vector3(0, 1, 0);
 const _sunOffset = 0.35;
 
+// Reusable temp Vector3 — avoids allocating a new one every frame in 4 useFrame hooks
+const _tmpSunDir = new THREE.Vector3();
+
 // ── Helpers ────────────────────────────────────────────────────
 
 function latLngToVec3(lat: number, lng: number, radius: number): THREE.Vector3 {
@@ -425,14 +428,14 @@ function EarthMesh() {
     if (matRef.current) {
       matRef.current.uniforms.uTime.value = clock.getElapsedTime();
       // Camera-tracking sun: visible hemisphere stays consistently lit during rotation
-      const sunDir = camera.position.clone().normalize().applyAxisAngle(_yAxis, _sunOffset);
-      matRef.current.uniforms.uSunDir.value.copy(sunDir);
+      _tmpSunDir.copy(camera.position).normalize().applyAxisAngle(_yAxis, _sunOffset);
+      matRef.current.uniforms.uSunDir.value.copy(_tmpSunDir);
     }
   });
 
   return (
     <mesh>
-      <sphereGeometry args={[R, 256, 256]} />
+      <sphereGeometry args={[R, 128, 128]} />
       <shaderMaterial
         ref={matRef}
         vertexShader={earthVertexShader}
@@ -465,14 +468,14 @@ function CloudMesh() {
     }
     if (matRef.current) {
       // Camera-tracking sun: consistent cloud lighting during rotation
-      const sunDir = camera.position.clone().normalize().applyAxisAngle(_yAxis, _sunOffset);
-      matRef.current.uniforms.uSunDir.value.copy(sunDir);
+      _tmpSunDir.copy(camera.position).normalize().applyAxisAngle(_yAxis, _sunOffset);
+      matRef.current.uniforms.uSunDir.value.copy(_tmpSunDir);
     }
   });
 
   return (
     <mesh ref={meshRef}>
-      <sphereGeometry args={[CLOUD_R, 96, 96]} />
+      <sphereGeometry args={[CLOUD_R, 48, 48]} />
       <shaderMaterial
         ref={matRef}
         vertexShader={cloudVertexShader}
@@ -550,14 +553,14 @@ function CityLightsMesh() {
   useFrame(({ camera }) => {
     if (matRef.current) {
       // Camera-tracking sun: consistent city light visibility during rotation
-      const sunDir = camera.position.clone().normalize().applyAxisAngle(_yAxis, _sunOffset);
-      matRef.current.uniforms.uSunDir.value.copy(sunDir);
+      _tmpSunDir.copy(camera.position).normalize().applyAxisAngle(_yAxis, _sunOffset);
+      matRef.current.uniforms.uSunDir.value.copy(_tmpSunDir);
     }
   });
 
   return (
     <mesh>
-      <sphereGeometry args={[R * 1.002, 256, 256]} />
+      <sphereGeometry args={[R * 1.002, 128, 128]} />
       <shaderMaterial
         ref={matRef}
         vertexShader={cityLightsVertShader}
@@ -583,14 +586,14 @@ function AtmosphereMesh() {
     if (matRef.current) {
       matRef.current.uniforms.uTime.value = clock.getElapsedTime();
       // Camera-tracking sun: consistent atmosphere during rotation
-      const sunDir = camera.position.clone().normalize().applyAxisAngle(_yAxis, _sunOffset);
-      matRef.current.uniforms.uSunDir.value.copy(sunDir);
+      _tmpSunDir.copy(camera.position).normalize().applyAxisAngle(_yAxis, _sunOffset);
+      matRef.current.uniforms.uSunDir.value.copy(_tmpSunDir);
     }
   });
 
   return (
     <mesh>
-      <sphereGeometry args={[ATMO_RIM, 96, 96]} />
+      <sphereGeometry args={[ATMO_RIM, 48, 48]} />
       <shaderMaterial
         ref={matRef}
         vertexShader={atmoVertexShader}
@@ -622,7 +625,7 @@ function PulseArc({
 
   const { geometry } = useMemo(() => {
     const curve = createArcCurve(from, to, height);
-    const tubeGeo = new THREE.TubeGeometry(curve, 120, 0.0012, 4, false);
+    const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.0012, 4, false);
 
     // Add aLineDistance attribute for pulse shader
     const posAttr = tubeGeo.getAttribute('position');
@@ -710,11 +713,11 @@ function NodePoint({
   return (
     <group position={pos}>
       <mesh ref={coreRef}>
-        <sphereGeometry args={[0.022, 12, 12]} />
+        <sphereGeometry args={[0.022, 8, 8]} />
         <meshBasicMaterial color="#F7FBFF" transparent opacity={0.9} />
       </mesh>
       <mesh ref={glowRef}>
-        <sphereGeometry args={[0.022, 12, 12]} />
+        <sphereGeometry args={[0.022, 8, 8]} />
         <meshBasicMaterial
           color={CYAN}
           transparent
