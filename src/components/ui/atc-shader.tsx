@@ -94,8 +94,8 @@ export default function ATCShader() {
 
     const resize = () => {
       const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-      const w = Math.floor((canvas.clientWidth || canvas.offsetWidth) * dpr);
-      const h = Math.floor((canvas.clientHeight || canvas.offsetHeight) * dpr);
+      const w = Math.floor((canvas.clientWidth || window.innerWidth) * dpr);
+      const h = Math.floor((canvas.clientHeight || window.innerHeight) * dpr);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -127,8 +127,8 @@ export default function ATCShader() {
   return (
     <canvas
       ref={ref}
-      className="absolute inset-0 w-full h-full block"
-      style={{ background: '#000' }}
+      className="absolute inset-0 w-full block"
+      style={{ height: '100%', minHeight: '100vh', background: '#000' }}
     />
   );
 }
