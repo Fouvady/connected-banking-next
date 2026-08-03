@@ -494,3 +494,22 @@ Work Log:
 Stage Summary:
 - Fixed glow-orbs.tsx: separated X centering (wrapper) from Y animation (inner div)
 - Root cause: CSS translate property conflict between Tailwind CSS 4 and @keyframes
+---
+Task ID: globe-preload
+Agent: Main Agent
+Task: Eliminate 1-2s loading delay on Globe (GlobalPresence) page
+
+Work Log:
+- Analyzed the two-layer lazy loading chain: LazySection(300px) → dynamic(GlobalPresence) → dynamic(PremiumGlobe with three.js)
+- Identified root cause: both JS chunk (three.js + r3f + drei) and textures (8MB total) only start loading when user scrolls within 300px of globe
+- Attempted `GlobalPresence.preload()` and bare `import('premium-globe')` in useEffect — both caused runtime errors in turbopack dev mode
+- Attempted module-level `PremiumGlobe.preload()` in GlobalPresence.tsx — also caused crash
+- Final solution (2 changes, zero visual impact):
+  1. **layout.tsx**: Added `<link rel="preload" as="image">` for 4 globe textures — browser starts downloading during HTML parse, before any JS runs
+  2. **page.tsx**: Removed LazySection wrapper from GlobalPresence — the dynamic import chain starts immediately on page render instead of waiting for scroll proximity. Globe stays invisible (opacity: 0) until scroll-reveal triggers the fade-in animation
+
+Stage Summary:
+- Globe JS chunks now start loading ~3-5 seconds earlier (on page mount, not on scroll)
+- Globe textures now start downloading during HTML parse (earliest possible)
+- Zero visual changes — globe still fades in at the same position with same animation
+- Verified: globe canvas renders (1280x1060), footer sticks, hero unchanged, no console errors

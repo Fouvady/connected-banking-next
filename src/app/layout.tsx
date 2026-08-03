@@ -61,6 +61,10 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://images.unsplash.com" />
+        <link rel="preload" as="image" href="/textures/earth-blue-marble.jpg" />
+        <link rel="preload" as="image" href="/textures/earth-night-nasa.png" />
+        <link rel="preload" as="image" href="/textures/earth-topology.png" />
+        <link rel="preload" as="image" href="/textures/earth-clouds.png" />
       </head>
       <body
         className={`${sora.variable} ${inter.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}

@@ -54,9 +54,9 @@ const homeSections = (
   <>
     <Hero />
     <UpcomingEvents />
-    <LazySection rootMargin="300px">
-      <GlobalPresence />
-    </LazySection>
+    {/* Globe: no LazySection — let its dynamic imports start loading immediately.
+        The globe stays invisible until scroll-reveal triggers the fade-in animation. */}
+    <GlobalPresence />
     <LazySection rootMargin="300px">
       <Statistics />
     </LazySection>
