@@ -26,11 +26,6 @@ const PremiumGlobe = dynamic(
   { ssr: false },
 );
 
-const ATCShader = dynamic(
-  () => import('@/components/ui/atc-shader'),
-  { ssr: false },
-);
-
 export default function GlobalPresence() {
   const navigate = useNavigation((s) => s.navigate);
   const { ref, isVisible } = useScrollReveal(0.05);
@@ -39,10 +34,6 @@ export default function GlobalPresence() {
     <section id="regions" className="relative w-full overflow-hidden" ref={ref}>
       {/* ── Globe Area ── */}
       <div className="relative w-full bg-black">
-        {/* ATC animated shader background */}
-        <div className="absolute inset-0 z-0 overflow-hidden">
-          <ATCShader />
-        </div>
         {/* Title */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
