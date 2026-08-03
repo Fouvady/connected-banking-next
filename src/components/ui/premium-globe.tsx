@@ -1345,9 +1345,6 @@ function Scene({ autoRotateSpeed }: { autoRotateSpeed: number }) {
         <AtmosphereMesh />
       </group>
 
-      {/* Space background — glowy bright stars only */}
-      <BrightStarField />
-
       {/* Background space elements */}
       <SunGlow />
       {SAT_CONFIGS.map((s, i) => (
