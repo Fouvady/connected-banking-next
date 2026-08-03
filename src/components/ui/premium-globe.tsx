@@ -1345,8 +1345,7 @@ function Scene({ autoRotateSpeed }: { autoRotateSpeed: number }) {
         <AtmosphereMesh />
       </group>
 
-      {/* Space background — dense starfield + bright stars */}
-      <DenseStarfield />
+      {/* Space background — glowy bright stars only */}
       <BrightStarField />
 
       {/* Background space elements */}
