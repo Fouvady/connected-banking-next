@@ -938,7 +938,7 @@ function PremiumGlobe({ className, autoRotateSpeed = 1.0 }: PremiumGlobeProps) {
     <div className={className} style={{ background: 'transparent' }}>
       <Canvas
         dpr={[1, 1]}
-        frameloop="demand"
+        frameloop="always"
         gl={{
           antialias: false,
           alpha: true,
