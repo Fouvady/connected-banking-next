@@ -16,7 +16,7 @@ if (typeof window !== "undefined") {
 }
 
 // ---------------------------------------------------------------------------
-// 1. THEME-ADAPTIVE INLINE STYLES (original color-mix token system)
+// 1. THEME-ADAPTIVE INLINE STYLES — exact original token system
 // ---------------------------------------------------------------------------
 const STYLES = `
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
@@ -134,7 +134,7 @@ const STYLES = `
 `;
 
 // ---------------------------------------------------------------------------
-// 2. MAGNETIC BUTTON PRIMITIVE (Zero Dependency)
+// 2. MAGNETIC BUTTON PRIMITIVE (Zero Dependency) — exact original
 // ---------------------------------------------------------------------------
 export type MagneticButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & 
   React.AnchorHTMLAttributes<HTMLAnchorElement> & {
@@ -181,11 +181,11 @@ const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
           });
         };
 
-        element.addEventListener("mousemove", handleMouseMove as EventListener);
+        element.addEventListener("mousemove", handleMouseMove as any);
         element.addEventListener("mouseleave", handleMouseLeave);
 
         return () => {
-          element.removeEventListener("mousemove", handleMouseMove as EventListener);
+          element.removeEventListener("mousemove", handleMouseMove as any);
           element.removeEventListener("mouseleave", handleMouseLeave);
         };
       }, element);
@@ -196,9 +196,9 @@ const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
     return (
       <Component
         ref={(node: HTMLElement) => {
-          (localRef as React.MutableRefObject<HTMLElement | null>).current = node;
+          (localRef as any).current = node;
           if (typeof forwardedRef === "function") forwardedRef(node);
-          else if (forwardedRef) (forwardedRef as React.MutableRefObject<HTMLElement | null>).current = node;
+          else if (forwardedRef) (forwardedRef as any).current = node;
         }}
         className={cn("cursor-pointer", className)}
         {...props}
@@ -211,7 +211,7 @@ const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
 MagneticButton.displayName = "MagneticButton";
 
 // ---------------------------------------------------------------------------
-// 3. MAIN COMPONENT
+// 3. MAIN COMPONENT — CBS branded
 // ---------------------------------------------------------------------------
 const socialLinks = [
   { icon: Twitter, href: "#", label: "Twitter" },
@@ -242,6 +242,7 @@ export function CinematicFooter() {
     if (typeof window === "undefined") return;
     if (!wrapperRef.current) return;
 
+    // React strict mode compatible GSAP context cleanup
     const ctx = gsap.context(() => {
       // Background Parallax
       gsap.fromTo(
@@ -303,12 +304,12 @@ export function CinematicFooter() {
       */}
       <div
         ref={wrapperRef}
-        className="relative h-screen w-full z-50"
+        className="relative h-screen w-full"
         style={{ clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)" }}
       >
         {/* The actual footer stays fixed to the viewport underneath everything */}
         <footer className="fixed bottom-0 left-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-background text-foreground cinematic-footer-wrapper">
-
+          
           {/* Ambient Light & Grid Background */}
           <div className="footer-aurora absolute left-1/2 top-1/2 h-[60vh] w-[80vw] -translate-x-1/2 -translate-y-1/2 animate-footer-breathe rounded-[50%] blur-[80px] pointer-events-none z-0" />
           <div className="footer-bg-grid absolute inset-0 z-0 pointer-events-none" />
