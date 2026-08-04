@@ -2,11 +2,12 @@
 
 import React, { Component, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin } from 'lucide-react';
+import { MapPin, ArrowRight } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { regions } from '@/lib/data';
 import { useNavigation } from '@/store/navigation';
 import { useScrollReveal } from '@/hooks/use-animations';
+import { BorderBeamPanel } from '@/components/ui/border-beam-panel';
 
 // ── Error Boundary to isolate Globe crashes ──
 class GlobeErrorBoundary extends Component<
@@ -209,31 +210,38 @@ export default function GlobalPresence() {
               }}
               whileHover={{ y: -6, transition: { duration: 0.25 } }}
               onClick={() => navigate(region.slug)}
-              className="group relative rounded-2xl p-5 sm:p-6 md:p-7 cursor-pointer overflow-hidden transition-all duration-500 glow-border glass hover:border-foreground/12"
+              className="cursor-pointer group"
             >
-              <div className="absolute inset-0 rounded-2xl transition-all duration-500 bg-gradient-to-br from-[#6EE7FF]/0 to-[#6EE7FF]/0 group-hover:from-[#6EE7FF]/4 group-hover:to-transparent" />
-
-              <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-3">
-                  <MapPin className="w-3.5 h-3.5 text-[#6EE7FF]/60 group-hover:text-[#6EE7FF] transition-colors duration-300" />
-                  <span className="text-[10px] sm:text-xs uppercase tracking-[0.12em] text-muted-foreground font-medium">
-                    {region.city}
-                  </span>
+              <BorderBeamPanel
+                beams={2}
+                thickness={1.5}
+                radius={16}
+                glow
+                className="p-5 sm:p-6 md:p-7"
+              >
+                <div className="relative z-10">
+                  <div className="flex items-center gap-2 mb-3">
+                    <MapPin className="w-3.5 h-3.5 text-[var(--cbs-accent,#6EE7FF)] opacity-70" />
+                    <span className="text-[10px] sm:text-xs uppercase tracking-[0.12em] text-[var(--cbs-muted,#7a8ea3)] font-medium">
+                      {region.city}
+                    </span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl md:text-[1.7rem] font-semibold text-[var(--cbs-fg,#f8fafc)] mb-2.5 leading-tight">
+                    {region.name}
+                  </h3>
+                  <p className="text-sm text-[var(--cbs-fg-secondary,#cbd5e1)] line-clamp-2 mb-4 leading-relaxed">
+                    {region.tagline}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <div className="flex gap-3 text-[10px] sm:text-xs text-[var(--cbs-muted,#7a8ea3)]">
+                      <span>{region.pastEvents === 1 ? '1 Event' : `${region.pastEvents} Events`}</span>
+                      <span className="opacity-40">·</span>
+                      <span>{region.totalDelegates.toLocaleString()} Delegates</span>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[var(--cbs-accent,#6EE7FF)] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  </div>
                 </div>
-                <h3 className="text-xl sm:text-2xl md:text-[1.7rem] font-semibold card-title mb-2.5 transition-colors duration-300 leading-tight">
-                  {region.name}
-                </h3>
-                <p className="card-description line-clamp-2 mb-3.5 leading-relaxed">
-                  {region.tagline}
-                </p>
-                <div className="flex gap-3 text-[10px] sm:text-xs text-muted-foreground/60">
-                  <span>{region.pastEvents === 1 ? '1 Event' : `${region.pastEvents} Events`}</span>
-                  <span className="text-muted-foreground/30">·</span>
-                  <span>
-                    {region.totalDelegates.toLocaleString()} Delegates
-                  </span>
-                </div>
-              </div>
+              </BorderBeamPanel>
             </motion.div>
           ))}
         </div>
