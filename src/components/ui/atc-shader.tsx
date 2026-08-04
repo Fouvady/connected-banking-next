@@ -93,10 +93,15 @@ export default function ATCShader() {
     const uRes = gl.getUniformLocation(prog, 'u_res');
     const uTime = gl.getUniformLocation(prog, 'u_time');
 
+    gl.clearColor(0, 0, 0, 0);
+
     const resize = () => {
+      const parent = canvas.parentElement;
       const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-      const w = Math.floor((canvas.clientWidth || window.innerWidth) * dpr);
-      const h = Math.floor((canvas.clientHeight || window.innerHeight) * dpr);
+      const pw = parent ? parent.clientWidth : window.innerWidth;
+      const ph = parent ? parent.clientHeight : window.innerHeight;
+      const w = Math.floor(pw * dpr);
+      const h = Math.floor(ph * dpr);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -105,8 +110,9 @@ export default function ATCShader() {
       gl.uniform2f(uRes, w, h);
     };
 
-    const onResize = () => resize();
-    window.addEventListener('resize', onResize, { passive: true });
+    const ro = new ResizeObserver(resize);
+    if (canvas.parentElement) ro.observe(canvas.parentElement);
+    window.addEventListener('resize', resize, { passive: true });
     resize();
 
     let raf = 0;
@@ -121,14 +127,15 @@ export default function ATCShader() {
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', onResize);
+      ro.disconnect();
+      window.removeEventListener('resize', resize);
     };
   }, []);
 
   return (
     <canvas
       ref={ref}
-      className="absolute inset-0 w-full h-full block"
+      className="block w-full h-full"
       style={{ background: 'transparent' }}
     />
   );
