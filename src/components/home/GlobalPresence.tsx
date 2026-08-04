@@ -1,7 +1,7 @@
 'use client';
 
-import React, { Component, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import React, { Component, type ReactNode, useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { MapPin } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { regions } from '@/lib/data';
@@ -16,7 +16,7 @@ class GlobeErrorBoundary extends Component<
   state = { hasError: false };
   static getDerivedStateFromError() { return { hasError: true }; }
   render() {
-    if (this.state.hasError) return null; // silently skip the globe
+    if (this.state.hasError) return null;
     return this.props.children;
   }
 }
@@ -31,60 +31,159 @@ const ATCShader = dynamic(
   { ssr: false },
 );
 
+// ── Animation variants ──
+const headingVariants = {
+  hidden: { opacity: 0, y: 30, filter: 'blur(8px)' },
+  visible: {
+    opacity: 1, y: 0, filter: 'blur(0px)',
+    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] },
+  },
+};
+
+const subtitleVariants = {
+  hidden: { opacity: 0, y: 20, filter: 'blur(6px)' },
+  visible: {
+    opacity: 1, y: 0, filter: 'blur(0px)',
+    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 },
+  },
+};
+
+const labelVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 },
+  },
+};
+
 export default function GlobalPresence() {
   const navigate = useNavigation((s) => s.navigate);
   const { ref, isVisible } = useScrollReveal(0.05);
+  const sectionRef = useRef<HTMLElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Scroll-driven globe transform
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const globeScale = useTransform(scrollYProgress, [0, 1], [1, 0.82]);
+  const globeY = useTransform(scrollYProgress, [0, 1], [0, 60]);
+  const globeRotate = useTransform(scrollYProgress, [0, 1], [0, -3]);
 
   return (
-    <section id="regions" className="relative w-full overflow-hidden" ref={ref}>
+    <section
+      id="regions"
+      className="relative w-full overflow-hidden"
+      ref={ref}
+    >
+      {/* Hidden anchor for scroll tracking */}
+      <div ref={sectionRef} className="absolute inset-0" aria-hidden="true" />
       {/* ── Globe Area ── */}
       <div className="relative w-full bg-black">
-        {/* ATC animated shader background */}
+        {/* ATC animated shader background — sparse, dim particles */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           <ATCShader />
         </div>
-        {/* Title */}
+
+        {/* Soft blue nebula glow behind globe */}
+        <div
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[40%] z-[1] pointer-events-none"
+          style={{
+            width: '700px',
+            height: '700px',
+            background: 'radial-gradient(circle, rgba(30,80,180,0.08) 0%, rgba(20,60,140,0.04) 40%, transparent 70%)',
+            filter: 'blur(80px)',
+          }}
+        />
+
+        {/* Faint aurora */}
+        <div
+          className="absolute left-1/2 top-[35%] -translate-x-1/2 z-[1] pointer-events-none"
+          style={{
+            width: '120%',
+            height: '300px',
+            background: 'linear-gradient(90deg, transparent 10%, rgba(40,120,220,0.025) 30%, rgba(60,180,255,0.04) 50%, rgba(40,100,200,0.025) 70%, transparent 90%)',
+            filter: 'blur(60px)',
+          }}
+        />
+
+        {/* Title — Glass panel with premium typography */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isVisible ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 1, ease: [0.25, 0.1, 0.25, 1] }}
-          className="relative z-20 pt-10 sm:pt-12 pb-2 text-center pointer-events-none"
+          initial="hidden"
+          animate={isVisible ? 'visible' : 'hidden'}
+          variants={labelVariants}
+          className="relative z-20 flex justify-center pt-12 sm:pt-16 md:pt-20 pointer-events-none"
         >
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={isVisible ? { opacity: 1 } : {}}
-            transition={{ duration: 0.8, delay: 0.15 }}
-            className="section-label mb-3"
+          <div
+            className="px-5 py-3 rounded-full pointer-events-auto"
+            style={{
+              background: 'rgba(255,255,255,0.04)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              border: '1px solid rgba(255,255,255,0.06)',
+            }}
           >
-            Where We Connect
-          </motion.p>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl illuminated-section-heading mb-4 leading-[1.05]">
-            Global Presence
-          </h2>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={isVisible ? { opacity: 1 } : {}}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="body-text-lg max-w-lg mx-auto px-4"
-          >
-            Across 8 strategic markets spanning Africa and the Middle East
-          </motion.p>
+            <span className="section-label">Where We Connect</span>
+          </div>
         </motion.div>
 
-        {/* ── Premium Globe ── */}
+        <motion.div
+          initial="hidden"
+          animate={isVisible ? 'visible' : 'hidden'}
+          variants={headingVariants}
+          className="relative z-20 pt-6 sm:pt-8 pb-3 text-center pointer-events-none"
+        >
+          <h2
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl illuminated-section-heading"
+            style={{
+              fontWeight: 800,
+              letterSpacing: '-0.05em',
+              lineHeight: 0.95,
+            }}
+          >
+            Global Presence
+          </h2>
+        </motion.div>
+
+        <motion.div
+          initial="hidden"
+          animate={isVisible ? 'visible' : 'hidden'}
+          variants={subtitleVariants}
+          className="relative z-20 pb-4 text-center pointer-events-none"
+        >
+          <p
+            className="max-w-[480px] mx-auto px-4"
+            style={{
+              fontSize: '16px',
+              lineHeight: 1.7,
+              opacity: 0.75,
+              color: 'rgba(255,255,255,0.80)',
+            }}
+          >
+            Across 8 strategic markets spanning Africa and the Middle East
+          </p>
+        </motion.div>
+
+        {/* ── Premium Globe with scroll transform ── */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={isVisible ? { opacity: 1 } : {}}
-          transition={{ duration: 1.4, delay: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
-          className="relative z-10 w-full h-[700px] sm:h-[820px] md:h-[960px] lg:h-[1060px]"
+          transition={{ duration: 1.6, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          style={{
+            scale: globeScale,
+            y: globeY,
+            rotateZ: globeRotate,
+          }}
+          className="relative z-10 w-full h-[650px] sm:h-[780px] md:h-[900px] lg:h-[1000px]"
         >
           <GlobeErrorBoundary>
-            <PremiumGlobe className="absolute inset-0" autoRotateSpeed={1.0} />
+            <PremiumGlobe className="absolute inset-0" autoRotateSpeed={0.5} />
           </GlobeErrorBoundary>
         </motion.div>
 
         {/* Clean buffer */}
-        <div className="h-24 sm:h-28 bg-black" />
+        <div className="h-20 sm:h-24 bg-black" />
       </div>
 
       {/* ── Region Cards ── */}
@@ -104,7 +203,6 @@ export default function GlobalPresence() {
               onClick={() => navigate(region.slug)}
               className="group relative rounded-2xl p-5 sm:p-6 md:p-7 cursor-pointer overflow-hidden transition-all duration-500 glow-border glass hover:border-foreground/12"
             >
-              {/* Hover glow */}
               <div className="absolute inset-0 rounded-2xl transition-all duration-500 bg-gradient-to-br from-[#6EE7FF]/0 to-[#6EE7FF]/0 group-hover:from-[#6EE7FF]/4 group-hover:to-transparent" />
 
               <div className="relative z-10">
@@ -132,6 +230,18 @@ export default function GlobalPresence() {
           ))}
         </div>
       </div>
+
+      {/* ── Film grain overlay ── */}
+      <div
+        className="fixed inset-0 z-50 pointer-events-none"
+        style={{
+          opacity: 0.02,
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E")`,
+          backgroundRepeat: 'repeat',
+          backgroundSize: '128px 128px',
+          mixBlendMode: 'overlay',
+        }}
+      />
     </section>
   );
 }

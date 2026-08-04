@@ -559,3 +559,39 @@ Stage Summary:
 - File modified: `/home/z/my-project/src/components/ui/premium-globe.tsx` only
 - Lint: clean, zero errors
 - All existing visual elements untouched (standing constraint from prior session)
+
+---
+Task ID: 16
+Agent: Main Agent
+Task: Premium $45k-level Global Presence section overhaul (22-point design critique)
+
+Work Log:
+- Reduced ATC shader particles by ~80%: smoothstep threshold raised to 0.16→0.38 (was 0.04→0.18)
+- Removed all Three.js space clutter: DenseStarfield (20k stars), NebulaBackground, BrightStarField (10 diffraction spike stars), OrbitRing circles, ShootingStars
+- Replaced with: sparse ATC shader background + CSS nebula glow + CSS aurora band
+- Typography overhaul: heading font-weight 800, letter-spacing -0.05em, line-height 0.95
+- Subtitle: 16px, opacity 0.75, max-width 480px, tighter leading
+- Glass UI pill for "Where We Connect" label: backdrop-blur 20px, rgba white 4%, 1px border rgba 6%
+- Heading animation: fade up + blur(8px) → blur(0px), 1.2s ease-out expo, subtitle 0.2s delay
+- Soft blue radial gradient glow behind Earth: 700px, 8% opacity, blur 80px
+- Faint aurora band: 120% width, 4% opacity blue-cyan gradient, blur 60px
+- Film grain overlay: 2% opacity SVG noise, mix-blend-mode overlay
+- Scroll transition: Earth scales 1→0.82, translates Y+60px, rotates -3° on scroll
+- Camera breathing: sin(t*0.15)*0.02 X, cos(t*0.12)*0.015 Y — almost imperceptible
+- Slower Earth rotation: 80s/revolution (was 55s), autoRotateSpeed 0.5
+- Mouse hover tilt reduced: pointer * 0.025 X, * -0.012 Z, lerp 0.008 (slower, more premium)
+- Improved lighting: added hemisphereLight (#4466aa/#000, 0.15), directional from upper-left, ambient 0.03
+- Atmosphere rim: softer Fresnel pow 5.0, 0.15 opacity, blue tint (0.40, 0.60, 0.90)
+- Cloud rotation: independent at 0.015 speed for cinematic feel
+- Better whitespace: increased top padding (pt-12/16/20), reduced globe height slightly, more breathing room
+- Removed SunGlow mesh (too much visual noise)
+- Connection arcs already existed (40+ routes with cyan traveling pulses) — kept as-is
+- Cleaned up ~300 lines of dead shader/component code
+
+Stage Summary:
+- Background: Deep black with ~80% fewer particles (deep space, not hyperdrive)
+- Typography: 800 weight, -0.05em tracking, glass pill label
+- Animations: Blur-in headings, scroll-driven globe transform, camera breathing
+- 3D Scene: No orbit rings, no bright stars, no nebula shader, no shooting stars
+- Lighting: Hemisphere + directional from upper-left, soft blue atmosphere
+- All changes compile clean, lint passes, no console errors
