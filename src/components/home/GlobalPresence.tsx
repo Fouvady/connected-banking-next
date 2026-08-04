@@ -1,7 +1,7 @@
 'use client';
 
-import React, { Component, type ReactNode, useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import React, { Component, type ReactNode } from 'react';
+import { motion } from 'framer-motion';
 import { MapPin } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { regions } from '@/lib/data';
@@ -59,16 +59,6 @@ const labelVariants = {
 export default function GlobalPresence() {
   const navigate = useNavigation((s) => s.navigate);
   const { ref, isVisible } = useScrollReveal(0.05);
-  const sectionRef = useRef<HTMLElement>(null);
-
-  // Scroll-driven globe transform
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-  const globeScale = useTransform(scrollYProgress, [0, 1], [1, 0.82]);
-  const globeY = useTransform(scrollYProgress, [0, 1], [0, 60]);
-  const globeRotate = useTransform(scrollYProgress, [0, 1], [0, -3]);
 
   return (
     <section
@@ -77,7 +67,6 @@ export default function GlobalPresence() {
       ref={ref}
     >
       {/* Hidden anchor for scroll tracking */}
-      <div ref={sectionRef} className="absolute inset-0" aria-hidden="true" />
 
       {/* ── Globe Area ── */}
       <div className="relative w-full bg-black">
@@ -194,11 +183,6 @@ export default function GlobalPresence() {
           initial={{ opacity: 0 }}
           animate={isVisible ? { opacity: 1 } : {}}
           transition={{ duration: 1.6, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          style={{
-            scale: globeScale,
-            y: globeY,
-            rotateZ: globeRotate,
-          }}
           className="relative z-10 w-full h-[650px] sm:h-[780px] md:h-[900px] lg:h-[1000px]"
         >
           <GlobeErrorBoundary>
