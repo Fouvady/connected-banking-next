@@ -39,9 +39,6 @@ void main(){
   }
 
   o = tanh4(0.2 * o);
-  float lum = dot(max(o.rgb, vec3(0.0)), vec3(0.299, 0.587, 0.114));
-  float mask = smoothstep(0.03, 0.12, lum);
-  o.rgb = vec3(mask * 0.12);
   o.a = 1.0;
   fragColor = o;
 }`;
