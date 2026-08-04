@@ -631,3 +631,33 @@ Work Log:
 Stage Summary:
 - Footer newsletter card and 4 event entries now have animated BorderBeamPanel borders consistent with the rest of the site
 - All card sections on the homepage now use the BorderBeamPanel effect: Region cards, Upcoming Event cards, Featured Speaker cards, Footer newsletter card, Footer event entries
+---
+Task ID: footer-cinematic
+Agent: Main Agent
+Task: Replace existing footer with CinematicFooter component (GSAP-powered curtain reveal, magnetic buttons, marquee, aurora glow)
+
+Work Log:
+- Installed gsap package (v3.15.0) for ScrollTrigger and magnetic button animations
+- Created `/home/z/my-project/src/components/ui/motion-footer.tsx` — full CinematicFooter component adapted for CBS banking theme
+  - Adapted theme tokens: cyan accent (#6EE7FF) instead of generic primary/secondary
+  - Giant background text: "CBS" instead of "SOBERS"
+  - Marquee: banking summit keywords (Digital Banking, Financial Inclusion, Fintech Innovation, Cross-Border Payments, Connected Leaders, Africa & MENA)
+  - Heading: "Join the Summit" with subtitle
+  - Primary CTAs: "Register Now" (navigates to register page) and "View Events" (navigates to events page)
+  - Navigation pills: all 7 navLinks from data layer (Home, Events, Regions, Speakers, Sponsors, Gallery, Contact)
+  - Bottom bar: copyright, "Crafted with ❤ for Financial Leaders" badge, social icons (Twitter, LinkedIn, Instagram, YouTube), scroll-to-top
+  - Aurora glow uses CBS cyan (#6EE7FF) radial gradient
+  - Grid background uses cyan-tinted lines
+  - Heartbeat animation on heart icon uses cyan glow instead of red/destructive
+  - Fixed z-index issue: added z-50 to wrapper div to prevent canvas overlap from globe section
+- Simplified `/home/z/my-project/src/components/layout/Footer.tsx` to re-export CinematicFooter
+- Fixed JSX syntax error (extra `}}` in dangerouslySetInnerHTML)
+- Verified: lint passes clean, no runtime errors in dev.log
+- Browser verified: all elements render correctly, navigation functional (hash changes to #register on click)
+
+Stage Summary:
+- CinematicFooter replaces old Footer with full-screen curtain reveal effect
+- GSAP ScrollTrigger drives parallax entrance of giant text and content
+- MagneticButton primitive provides 3D tilt + elastic snap on hover for all interactive pills
+- Footer maintains CBS dark theme consistency with cyan accent colors
+- All navigation links functional via useNavigation store
