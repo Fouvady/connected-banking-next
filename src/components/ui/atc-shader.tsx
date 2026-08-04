@@ -40,7 +40,7 @@ void main(){
 
   o = tanh4(0.2 * o);
   float lum = dot(max(o.rgb, vec3(0.0)), vec3(0.299, 0.587, 0.114));
-  o.a = smoothstep(0.02, 0.12, lum);
+  o.a = smoothstep(0.04, 0.18, lum);
   fragColor = o;
 }`;
 
@@ -128,8 +128,8 @@ export default function ATCShader() {
   return (
     <canvas
       ref={ref}
-      className="absolute inset-0 w-full block"
-      style={{ height: '100%', minHeight: '100vh', background: '#000' }}
+      className="absolute inset-0 w-full h-full block"
+      style={{ background: 'transparent' }}
     />
   );
 }
