@@ -197,7 +197,7 @@ export default function GlobalPresence() {
 
       {/* ── Region Cards ── */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-32">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 items-stretch">
           {regions.map((region, i) => (
             <motion.div
               key={region.id}
@@ -210,16 +210,16 @@ export default function GlobalPresence() {
               }}
               whileHover={{ y: -6, transition: { duration: 0.25 } }}
               onClick={() => navigate(region.slug)}
-              className="cursor-pointer group"
+              className="cursor-pointer group h-full"
             >
               <BorderBeamPanel
                 beams={2}
                 thickness={1.5}
                 radius={16}
                 glow
-                className="p-5 sm:p-6 md:p-7"
+                className="h-full flex flex-col p-5 sm:p-6 md:p-7"
               >
-                <div className="relative z-10">
+                <div className="relative z-10 flex flex-col flex-1">
                   <div className="flex items-center gap-2 mb-3">
                     <MapPin className="w-3.5 h-3.5 text-[var(--cbs-accent,#6EE7FF)] opacity-70" />
                     <span className="text-[10px] sm:text-xs uppercase tracking-[0.12em] text-[var(--cbs-muted,#7a8ea3)] font-medium">
@@ -229,10 +229,10 @@ export default function GlobalPresence() {
                   <h3 className="text-xl sm:text-2xl md:text-[1.7rem] font-semibold text-[var(--cbs-fg,#f8fafc)] mb-2.5 leading-tight">
                     {region.name}
                   </h3>
-                  <p className="text-sm text-[var(--cbs-fg-secondary,#cbd5e1)] line-clamp-2 mb-4 leading-relaxed">
+                  <p className="text-sm text-[var(--cbs-fg-secondary,#cbd5e1)] line-clamp-2 mb-auto leading-relaxed">
                     {region.tagline}
                   </p>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between mt-4">
                     <div className="flex gap-3 text-[10px] sm:text-xs text-[var(--cbs-muted,#7a8ea3)]">
                       <span>{region.pastEvents === 1 ? '1 Event' : `${region.pastEvents} Events`}</span>
                       <span className="opacity-40">·</span>

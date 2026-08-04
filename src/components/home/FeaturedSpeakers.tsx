@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { speakers } from '@/lib/data';
 import { useScrollReveal } from '@/hooks/use-animations';
 import { CometCard } from '@/components/ui/comet-card';
+import { BorderBeamPanel } from '@/components/ui/border-beam-panel';
 
 const featuredSpeakers = speakers.filter((s) => s.featured);
 
@@ -41,45 +42,53 @@ export default function FeaturedSpeakers() {
               transition={{ duration: 0.7, delay: i * 0.12 }}
             >
               <CometCard className="my-6 md:my-10">
-                <div
-                  className="group flex w-72 sm:w-80 cursor-pointer flex-col items-stretch rounded-[16px] border border-foreground/[0.06] bg-[#141414] p-2 sm:p-2.5 glow-border"
-                  style={{
-                    transformStyle: 'preserve-3d',
-                    '--glow-bg': '#141414',
-                  } as React.CSSProperties}
+                <BorderBeamPanel
+                  beams={2}
+                  thickness={1.5}
+                  radius={16}
+                  glow
+                  className="w-72 sm:w-80 p-0 overflow-hidden"
+                  colors={['#6EE7FF', '#ff6b5e']}
                 >
-                  {/* Photo */}
-                  <div className="mx-1.5 sm:mx-2 flex-1">
-                    <div className="relative mt-1 sm:mt-2 aspect-[3/4] w-full">
-                      <Image
-                        loading="lazy"
-                        className="absolute inset-0 h-full w-full rounded-[12px] bg-[#0a0a0a] object-cover grayscale group-hover:grayscale-0 transition-[filter] duration-700"
-                        alt={speaker.name}
-                        src={speaker.photo}
-                        fill
-                        unoptimized
-                        style={{
-                          boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
-                        }}
-                      />
+                  <div
+                    className="group flex cursor-pointer flex-col items-stretch"
+                    style={{
+                      transformStyle: 'preserve-3d',
+                    }}
+                  >
+                    {/* Photo */}
+                    <div className="mx-1.5 sm:mx-2 flex-1">
+                      <div className="relative mt-1 sm:mt-2 aspect-[3/4] w-full">
+                        <Image
+                          loading="lazy"
+                          className="absolute inset-0 h-full w-full rounded-[12px] bg-[#0a0a0a] object-cover grayscale group-hover:grayscale-0 transition-[filter] duration-700"
+                          alt={speaker.name}
+                          src={speaker.photo}
+                          fill
+                          unoptimized
+                          style={{
+                            boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                          }}
+                        />
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Info bar */}
-                  <div className="mt-2 sm:mt-2.5 flex flex-shrink-0 items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5">
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold card-title leading-tight">
-                        {speaker.name}
-                      </span>
-                      <span className="card-description mt-0.5 leading-tight">
-                        {speaker.title}
+                    {/* Info bar */}
+                    <div className="mt-2 sm:mt-2.5 flex flex-shrink-0 items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5">
+                      <div className="flex flex-col">
+                        <span className="text-sm font-semibold text-[var(--cbs-fg,#f8fafc)] leading-tight">
+                          {speaker.name}
+                        </span>
+                        <span className="text-[var(--cbs-fg-secondary,#cbd5e1)] mt-0.5 leading-tight">
+                          {speaker.title}
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-[var(--cbs-muted,#7a8ea3)] font-mono uppercase">
+                        {speaker.country}
                       </span>
                     </div>
-                    <span className="text-[11px] text-muted-foreground/50 font-mono uppercase">
-                      {speaker.country}
-                    </span>
                   </div>
-                </div>
+                </BorderBeamPanel>
               </CometCard>
             </motion.div>
           ))}
