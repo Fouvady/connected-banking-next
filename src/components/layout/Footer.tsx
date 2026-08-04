@@ -15,6 +15,7 @@ import {
 import { navLinks, events } from '@/lib/data';
 import { useNavigation } from '@/store/navigation';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { BorderBeamPanel } from '@/components/ui/border-beam-panel';
 import type { PageName } from '@/types';
 import { useScrollReveal } from '@/hooks/use-animations';
 
@@ -86,45 +87,54 @@ export default function Footer() {
           variants={fadeUp}
           className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12 pt-16 pb-8"
         >
-          <div className="glass rounded-2xl p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="text-center md:text-left">
-              <h3 className="text-xl md:text-2xl font-semibold illuminated-section-heading">
-                Stay Updated
-              </h3>
-              <p className="text-[#C6D0E0] text-sm mt-1 max-w-md">
-                Subscribe for exclusive speaker announcements, early-bird
-                offers, and summit updates.
-              </p>
-            </div>
-            <div className="flex w-full md:w-auto gap-3">
-              <div className="relative flex-1 md:w-72">
-                <Mail
-                  size={16}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500"
-                />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSubscribe()}
-                  placeholder="Enter your email"
-                  className="w-full pl-11 pr-4 py-3 bg-white/[0.04] border border-white/10 rounded-full text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#6EE7FF]/50 focus:ring-1 focus:ring-[#6EE7FF]/20 transition-all"
-                />
+          <BorderBeamPanel
+            beams={2}
+            thickness={1.5}
+            radius={16}
+            glow
+            className="p-0 overflow-hidden"
+            seed={42}
+          >
+            <div className="p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="text-center md:text-left">
+                <h3 className="text-xl md:text-2xl font-semibold illuminated-section-heading">
+                  Stay Updated
+                </h3>
+                <p className="text-[#C6D0E0] text-sm mt-1 max-w-md">
+                  Subscribe for exclusive speaker announcements, early-bird
+                  offers, and summit updates.
+                </p>
               </div>
-              <GradientButton
-                onClick={handleSubscribe}
-                className="px-6 py-3 text-sm font-medium flex items-center gap-2 shrink-0"
-              >
-                {subscribed ? (
-                  'Subscribed ✓'
-                ) : (
-                  <>
-                    Subscribe <Send size={14} />
-                  </>
-                )}
-              </GradientButton>
+              <div className="flex w-full md:w-auto gap-3">
+                <div className="relative flex-1 md:w-72">
+                  <Mail
+                    size={16}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500"
+                  />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSubscribe()}
+                    placeholder="Enter your email"
+                    className="w-full pl-11 pr-4 py-3 bg-white/[0.04] border border-white/10 rounded-full text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#6EE7FF]/50 focus:ring-1 focus:ring-[#6EE7FF]/20 transition-all"
+                  />
+                </div>
+                <GradientButton
+                  onClick={handleSubscribe}
+                  className="px-6 py-3 text-sm font-medium flex items-center gap-2 shrink-0"
+                >
+                  {subscribed ? (
+                    'Subscribed ✓'
+                  ) : (
+                      <>
+                        Subscribe <Send size={14} />
+                      </>
+                    )}
+                </GradientButton>
+              </div>
             </div>
-          </div>
+          </BorderBeamPanel>
         </motion.div>
 
         {/* ── Main Footer Grid ── */}
@@ -180,21 +190,31 @@ export default function Footer() {
               <h4 className="section-label mb-5">
                 Events
               </h4>
-              <ul className="space-y-3">
-                {upcomingEvents.map((event) => (
-                  <li key={event.id}>
+              <div className="space-y-2.5">
+                {upcomingEvents.map((event, i) => (
+                  <BorderBeamPanel
+                    key={event.id}
+                    beams={1}
+                    thickness={1}
+                    radius={10}
+                    glow
+                    className="p-0 overflow-hidden cursor-pointer group"
+                    seed={i * 11 + 7}
+                  >
                     <button
                       onClick={() => handleNav('events')}
-                      className="text-left text-sm text-neutral-400 hover:text-[#6EE7FF] transition-colors duration-200 line-clamp-2"
+                      className="w-full text-left px-3.5 py-2.5 flex flex-col gap-0.5 transition-colors"
                     >
-                      {event.title}
+                      <span className="text-sm text-neutral-400 group-hover:text-[#6EE7FF] transition-colors duration-200 line-clamp-2 leading-snug">
+                        {event.title}
+                      </span>
+                      <span className="text-xs text-neutral-600 group-hover:text-neutral-500 transition-colors">
+                        {event.city}, {event.country}
+                      </span>
                     </button>
-                    <span className="text-xs text-neutral-600 block mt-0.5">
-                      {event.city}, {event.country}
-                    </span>
-                  </li>
+                  </BorderBeamPanel>
                 ))}
-              </ul>
+              </div>
             </motion.div>
 
             {/* Contact */}

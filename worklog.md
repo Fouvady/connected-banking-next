@@ -614,3 +614,20 @@ Stage Summary:
 - Globe ~11% larger with adjusted camera framing
 - 5 depth layers added: stars, nebula, dust, aurora, glow
 - Browser-verified: no console errors, VLM confirms tiny dots (not blobs), clean white heading, visible atmosphere, no satellites
+---
+Task ID: 1
+Agent: Main
+Task: Apply BorderBeamPanel effect to Footer section
+
+Work Log:
+- Analyzed screenshot via VLM to identify the footer section as the target
+- Identified two card-like elements: the newsletter "Stay Updated" card and 4 event entries in the Events column
+- Replaced the `glass rounded-2xl` newsletter card wrapper with `BorderBeamPanel` (beams={2}, thickness={1.5}, radius={16}, glow)
+- Converted 4 plain-text event list entries into individual `BorderBeamPanel` mini-cards (beams={1}, thickness={1}, radius={10}, glow)
+- Added hover state: event card text turns cyan on hover via `group-hover:text-[#6EE7FF]`
+- Verified via browser: 13 total mk-beam-ring elements found, VLM confirmed both newsletter and event cards have the cyan beam border effect
+- Lint passed clean, no compilation errors
+
+Stage Summary:
+- Footer newsletter card and 4 event entries now have animated BorderBeamPanel borders consistent with the rest of the site
+- All card sections on the homepage now use the BorderBeamPanel effect: Region cards, Upcoming Event cards, Featured Speaker cards, Footer newsletter card, Footer event entries
