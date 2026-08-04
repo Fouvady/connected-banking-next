@@ -661,3 +661,34 @@ Stage Summary:
 - MagneticButton primitive provides 3D tilt + elastic snap on hover for all interactive pills
 - Footer maintains CBS dark theme consistency with cyan accent colors
 - All navigation links functional via useNavigation store
+---
+Task ID: footer-fix-tokens
+Agent: Main Agent
+Task: Fix footer glass pill effects by restoring original color-mix() token system
+
+Work Log:
+- Identified root cause: previous CBS-adapted footer replaced all `color-mix(in oklch, var(--foreground) ...)` tokens with hardcoded `rgba(110, 231, 255, ...)` values, which broke the glass morphism effect
+- Added missing CSS variables to globals.css:
+  - `:root` → `--secondary: #f0f0f0`, `--secondary-foreground: #1a1a1a`, `--destructive: #ef4444`
+  - `.dark` → `--secondary: #1a1a1a`, `--secondary-foreground: #F2F5F8`, `--destructive: #ef4444`
+  - `@theme inline` → `--color-secondary`, `--color-secondary-foreground`, `--color-destructive`
+- Rewrote motion-footer.tsx with EXACT original CSS token system:
+  - All glass pill variables use `color-mix(in oklch, var(--foreground) X%, transparent)`
+  - Aurora uses `color-mix(in oklch, var(--primary) 15%, transparent)` and `var(--secondary)`
+  - Grid uses `color-mix(in oklch, var(--foreground) 3%, transparent)`
+  - Giant text uses `color-mix(in oklch, var(--foreground) 5%/10%, transparent)`
+  - Heartbeat uses `color-mix(in oklch, var(--destructive) 50%/80%, transparent)`
+  - All Tailwind classes use theme tokens: `bg-background`, `text-foreground`, `text-muted-foreground`, `border-border`, `text-primary`, `text-secondary`, `text-destructive`
+- Verified computed styles:
+  - Glass pill bg: `oklch(0.969... / 0.03)` = 3% foreground (correct subtle white tint)
+  - Border: `oklch(0.969... / 0.08)` = 8% foreground (correct subtle border)
+  - Box shadow: dark shadow + 10% highlight (correct)
+  - Backdrop filter: `blur(16px)` (correct)
+  - All CSS vars resolve: --foreground=#f2f5f8, --secondary=#1a1a1a, --destructive=#ef4444, --background=#000
+- Lint passes clean, no runtime errors
+
+Stage Summary:
+- Footer now uses the exact original color-mix() token system for proper glass morphism
+- Glass pills show 3% foreground tint at rest, 8% on hover (subtle → visible transition)
+- Aurora, grid, and giant text all use proper theme-adaptive tokens
+- CBS branding preserved (CBS giant text, navigation links, CTAs)
