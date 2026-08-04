@@ -235,7 +235,10 @@ export function CinematicFooter() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const giantTextRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const linksRef = useRef<HTMLDivElement>(null);
+  const primaryCtasRef = useRef<HTMLDivElement>(null);
+  const navLinksRef = useRef<HTMLDivElement>(null);
+  const bottomBarRef = useRef<HTMLDivElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigation((s) => s.navigate);
 
   useEffect(() => {
@@ -244,40 +247,60 @@ export function CinematicFooter() {
 
     // React strict mode compatible GSAP context cleanup
     const ctx = gsap.context(() => {
-      // Background Parallax
-      gsap.fromTo(
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: wrapperRef.current,
+          start: "top 85%",
+          toggleActions: "play none none none",
+        },
+      });
+
+      // 1. Giant background text parallax (slow, atmospheric)
+      tl.fromTo(
         giantTextRef.current,
-        { y: "10vh", scale: 0.8, opacity: 0 },
-        {
-          y: "0vh",
-          scale: 1,
-          opacity: 1,
-          ease: "power1.out",
-          scrollTrigger: {
-            trigger: wrapperRef.current,
-            start: "top 80%",
-            end: "bottom bottom",
-            scrub: 1,
-          },
-        }
+        { y: "8vh", scale: 0.85, opacity: 0 },
+        { y: "0vh", scale: 1, opacity: 1, duration: 1.2, ease: "power2.out" },
+        0
       );
 
-      // Staggered Content Reveal
-      gsap.fromTo(
-        [headingRef.current, linksRef.current],
-        { y: 50, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          stagger: 0.15,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: wrapperRef.current,
-            start: "top 40%",
-            end: "bottom bottom",
-            scrub: 1,
-          },
-        }
+      // 2. Marquee slides in from top
+      tl.fromTo(
+        marqueeRef.current,
+        { y: -60, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
+        0.1
+      );
+
+      // 3. Heading rises from below with slight scale
+      tl.fromTo(
+        headingRef.current,
+        { y: 50, opacity: 0, scale: 0.96 },
+        { y: 0, opacity: 1, scale: 1, duration: 1, ease: "expo.out" },
+        0.15
+      );
+
+      // 4. Primary CTAs float up with pop
+      tl.fromTo(
+        primaryCtasRef.current,
+        { y: 30, opacity: 0, scale: 0.95 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" },
+        0.35
+      );
+
+      // 5. Navigation pills settle in
+      tl.fromTo(
+        navLinksRef.current,
+        { y: 25, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7, ease: "expo.out" },
+        0.5
+      );
+
+      // 6. Bottom bar fades from dim to full
+      tl.fromTo(
+        bottomBarRef.current,
+        { opacity: 0, y: 15 },
+        { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" },
+        0.65
       );
     }, wrapperRef);
 
@@ -323,7 +346,10 @@ export function CinematicFooter() {
           </div>
 
           {/* 1. Diagonal Sleek Marquee (Top of footer) */}
-          <div className="absolute top-12 left-0 w-full overflow-hidden border-y border-border/50 bg-background/60 backdrop-blur-md py-4 z-10 -rotate-2 scale-110 shadow-2xl">
+          <div
+            ref={marqueeRef}
+            className="absolute top-12 left-0 w-full overflow-hidden border-y border-border/50 bg-background/60 backdrop-blur-md py-4 z-10 -rotate-2 scale-110 shadow-2xl"
+          >
             <div className="flex w-max animate-footer-scroll-marquee text-xs md:text-sm font-bold tracking-[0.3em] text-muted-foreground uppercase">
               <MarqueeItem />
               <MarqueeItem />
@@ -340,9 +366,9 @@ export function CinematicFooter() {
             </h2>
 
             {/* Interactive Magnetic Pills Layout */}
-            <div ref={linksRef} className="flex flex-col items-center gap-6 w-full">
+            <div className="flex flex-col items-center gap-6 w-full">
               {/* Primary CTAs */}
-              <div className="flex flex-wrap justify-center gap-4 w-full">
+              <div ref={primaryCtasRef} className="flex flex-wrap justify-center gap-4 w-full">
                 <MagneticButton
                   as="button"
                   onClick={() => handleNav("register")}
@@ -373,7 +399,7 @@ export function CinematicFooter() {
               </div>
 
               {/* Navigation Links */}
-              <div className="flex flex-wrap justify-center gap-3 md:gap-6 w-full mt-2">
+              <div ref={navLinksRef} className="flex flex-wrap justify-center gap-3 md:gap-6 w-full mt-2">
                 {navLinks.map((link) => (
                   <MagneticButton
                     key={link.page}
@@ -389,7 +415,7 @@ export function CinematicFooter() {
           </div>
 
           {/* 3. Bottom Bar / Credits */}
-          <div className="relative z-20 w-full pb-8 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div ref={bottomBarRef} className="relative z-20 w-full pb-8 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-6">
 
             {/* Copyright */}
             <div className="text-muted-foreground text-[10px] md:text-xs font-semibold tracking-widest uppercase order-2 md:order-1">

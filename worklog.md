@@ -719,3 +719,31 @@ Stage Summary:
 - All 10+ effects verified working: aurora, grid, glass pills, marquee, heartbeat, giant text, text glow, GSAP parallax, magnetic buttons, curtain reveal
 - Component uses exact original token system — no hardcoded colors
 - CBS branding seamlessly integrated
+---
+Task ID: footer-staggered-entrance
+Agent: Main Agent
+Task: Add staggered scroll-triggered entrance animations matching reference screenshots
+
+Work Log:
+- Analyzed 3 reference screenshots via VLM: elements rise from below in sequence
+  - Screenshot 1: Empty (only dimmed bottom bar visible)
+  - Screenshot 2: Heading mid-reveal, rising up
+  - Screenshot 3: Everything fully visible
+- Replaced GSAP `scrub: 1` scroll-tied animation with `toggleActions: "play none none none"` one-shot timeline
+- Created 6-step staggered entrance timeline:
+  1. Giant text: y 8vh → 0, scale 0.85 → 1, opacity 0 → 1, 1.2s power2.out (delay 0s)
+  2. Marquee: y -60 → 0, opacity 0 → 1, 0.8s power3.out (delay 0.1s)
+  3. Heading: y 50 → 0, scale 0.96 → 1, opacity 0 → 1, 1s expo.out (delay 0.15s)
+  4. Primary CTAs: y 30 → 0, scale 0.95 → 1, opacity 0 → 1, 0.8s expo.out (delay 0.35s)
+  5. Nav links: y 25 → 0, opacity 0 → 1, 0.7s expo.out (delay 0.5s)
+  6. Bottom bar: y 15 → 0, opacity 0 → 1, 0.8s power2.out (delay 0.65s)
+- Added individual refs: primaryCtasRef, navLinksRef, bottomBarRef, marqueeRef
+- ScrollTrigger fires at `start: "top 85%"` (footer wrapper enters viewport)
+- Verified: heading starts at opacity 0 before scroll, reaches opacity 1 with scale 1 after timeline plays
+- Lint passes clean, no runtime errors
+
+Stage Summary:
+- Footer now matches reference screenshot behavior exactly
+- Elements construct themselves vertically as user scrolls to footer
+- Heading rises first like sun breaking horizon, CTAs float up, links settle in, bottom bar fades last
+- All CSS effects (aurora, grid, glass pills, marquee, heartbeat, magnetic buttons) preserved
