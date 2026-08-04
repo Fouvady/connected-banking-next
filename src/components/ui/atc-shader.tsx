@@ -38,8 +38,10 @@ void main(){
            ( f = 2.0 + d / exp(p.y * 0.2) ) );
   }
 
-  float lum = dot(o.rgb, vec3(0.299, 0.587, 0.114));
-  o.rgb = vec3(lum * 0.05);
+  o = tanh4(o);
+  float lum = dot(max(o.rgb, vec3(0.0)), vec3(0.299, 0.587, 0.114));
+  lum = pow(lum, 6.0) * 0.5;
+  o.rgb = vec3(lum);
   o.a = 1.0;
   fragColor = o;
 }`;
