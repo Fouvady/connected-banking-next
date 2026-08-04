@@ -50,9 +50,9 @@ export default PremiumGlobe;
 
 // ── Constants ──────────────────────────────────────────────────
 
-const R = 2.3;              // Globe radius (scaled up ~15%)
+const R = 2.55;              // Globe radius (scaled up ~25% for more presence)
 const CLOUD_R = R * 1.012;   // Cloud layer — very close to surface
-const ATMO_RIM = R * 1.015; // Thin atmosphere rim
+const ATMO_RIM = R * 1.018; // Atmosphere rim — slightly larger for more visible rim
 const CYAN = '#6EE7FF';
 const WARM = '#FFD28A';
 
@@ -232,9 +232,9 @@ const earthFragmentShader = /* glsl */ `
     float litDiffuse = wrapDiffuse / (wrapDiffuse + 0.04);
     vec3 litDay = dayColor * (0.08 + 0.92 * litDiffuse);
 
-    // Subtle specular — tight ocean glint (not metallic)
+    // Specular — ocean glint (tight, realistic sun reflection on water)
     vec3 H = normalize(L + V);
-    float spec = pow(max(dot(N, H), 0.0), 150.0) * 0.10 * dayFactor;
+    float spec = pow(max(dot(N, H), 0.0), 200.0) * 0.18 * dayFactor * oceanFactor;
 
     // ── Night side: dark blue ambient showing terrain detail ──
     vec3 nightAmbient = dayColor * vec3(0.015, 0.020, 0.038);
@@ -332,23 +332,23 @@ const atmoFragmentShader = /* glsl */ `
     vec3 V = normalize(vViewDir);
     vec3 L = normalize(uSunDir);
 
-    // Ultra-tight Fresnel — soft blue rim
+    // Fresnel — visible blue atmospheric rim
     float rim = 1.0 - max(dot(V, N), 0.0);
-    float intensity = pow(rim, 5.0);
+    float intensity = pow(rim, 3.5);
 
-    // Sun-direction bias
+    // Sun-direction bias — sun side brighter
     float sunFacing = max(dot(N, L), 0.0);
-    intensity *= 0.55 + 0.45 * sunFacing;
+    intensity *= 0.5 + 0.5 * sunFacing;
 
     // Very subtle shimmer
-    float shimmer = 1.0 + sin(uTime * 0.25) * 0.012;
+    float shimmer = 1.0 + sin(uTime * 0.25) * 0.015;
     intensity *= shimmer;
 
-    // Soft blue atmospheric rim
-    vec3 rimColor = vec3(0.40, 0.60, 0.90);
-    vec3 col = mix(rimColor, vec3(0.82, 0.88, 0.95), pow(rim, 7.0) * 0.35);
+    // Soft blue atmospheric rim — more visible, realistic
+    vec3 rimColor = vec3(0.35, 0.55, 0.95);
+    vec3 col = mix(rimColor, vec3(0.85, 0.90, 0.97), pow(rim, 6.0) * 0.3);
 
-    gl_FragColor = vec4(col, intensity * 0.15);
+    gl_FragColor = vec4(col, intensity * 0.22);
   }
 `;
 
@@ -869,58 +869,20 @@ function NetworkLayer() {
 function CameraRig() {
   useFrame(({ camera, pointer, clock }: RootState) => {
     const t = clock.getElapsedTime();
-    // Subtle breathing motion — almost imperceptible
-    const breathX = Math.sin(t * 0.15) * 0.02;
-    const breathY = Math.cos(t * 0.12) * 0.015;
-    // Mouse-reactive parallax
-    const targetX = pointer.x * 0.06 + breathX;
-    const targetY = 0.1 + pointer.y * 0.015 + breathY;
-    camera.position.x += (targetX - camera.position.x) * 0.01;
-    camera.position.y += (targetY - camera.position.y) * 0.01;
+    // Cinematic breathing — very slow, organic drift
+    const breathX = Math.sin(t * 0.12) * 0.025 + Math.sin(t * 0.07) * 0.01;
+    const breathY = Math.cos(t * 0.09) * 0.018 + Math.cos(t * 0.06) * 0.008;
+    // Mouse-reactive parallax — 0.5° movement, premium feel
+    const targetX = pointer.x * 0.05 + breathX;
+    const targetY = 0.1 + pointer.y * 0.012 + breathY;
+    camera.position.x += (targetX - camera.position.x) * 0.008;
+    camera.position.y += (targetY - camera.position.y) * 0.008;
     camera.lookAt(0, 0, 0);
   });
   return null;
 }
 
-// ── ORBITAL SATELLITES ──────────────────────────────────────
-
-const SAT_CONFIGS = [
-  { radius: 3.2, speed: 0.25, inclination: 0.45, phase: 0 },
-  { radius: 3.6, speed: 0.18, inclination: -0.35, phase: 2.1 },
-  { radius: 4.0, speed: 0.12, inclination: 0.7, phase: 4.5 },
-] as const;
-
-function Satellite({ radius, speed, inclination, phase }: {
-  radius: number; speed: number; inclination: number; phase: number;
-}) {
-  const ref = useRef<THREE.Group>(null);
-  const cosI = Math.cos(inclination);
-  const sinI = Math.sin(inclination);
-
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime() * speed + phase;
-    if (ref.current) ref.current.position.set(
-      Math.cos(t) * radius,
-      Math.sin(t) * radius * sinI,
-      Math.sin(t) * radius * cosI,
-    );
-  });
-
-  return (
-    <group ref={ref}>
-      <mesh>
-        <sphereGeometry args={[0.016, 8, 8]} />
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[0.045, 8, 8]} />
-        <meshBasicMaterial color={CYAN} transparent opacity={0.12} depthWrite={false} blending={THREE.AdditiveBlending} />
-      </mesh>
-    </group>
-  );
-}
-
-// OrbitRing removed — replaced by invisible satellite tracks for cleaner look
+// Satellites removed — cleaner cinematic look without floating objects
 
 // ── DISTANT SUN GLOW ──────────────────────────────────────────
 
@@ -974,16 +936,23 @@ function Scene({ autoRotateSpeed }: { autoRotateSpeed: number }) {
 
   return (
     <>
-      {/* Lighting — upper-left sun, hemisphere for blue shadows */}
+      {/* Lighting — upper-left sun, hemisphere for blue shadows, ambient fill */}
       <hemisphereLight
-        args={["#4466aa", "#000000", 0.15]}
+        args={["#3a5588", "#000005", 0.2]}
       />
       <directionalLight
-        position={[-7.5, 4.0, -3.0]}
-        intensity={2.0}
+        position={[-8.0, 4.5, -4.0]}
+        intensity={2.2}
         color="#F5F8FF"
       />
-      <ambientLight intensity={0.03} color="#1a2233" />
+      <ambientLight intensity={0.04} color="#1a2233" />
+
+      {/* Soft fill from camera-right for shadow side visibility */}
+      <directionalLight
+        position={[5.0, -1.0, 6.0]}
+        intensity={0.12}
+        color="#2244aa"
+      />
 
       <group ref={groupRef} rotation={[0.08, -0.4, 0]}>
         <EarthMesh />
@@ -992,11 +961,6 @@ function Scene({ autoRotateSpeed }: { autoRotateSpeed: number }) {
         <NetworkLayer />
         <AtmosphereMesh />
       </group>
-
-      {/* Minimal satellites — no visible orbit rings */}
-      {SAT_CONFIGS.map((s, i) => (
-        <Satellite key={i} radius={s.radius} speed={s.speed} inclination={s.inclination} phase={s.phase} />
-      ))}
 
       <CameraRig />
     </>
@@ -1019,7 +983,7 @@ function PremiumGlobe({ className, autoRotateSpeed = 1.0 }: PremiumGlobeProps) {
           toneMappingExposure: 1.15,
         }}
         style={{ background: 'transparent' }}
-        camera={{ position: [0, 0.1, 9.0], fov: 46, near: 0.1, far: 200 }}
+        camera={{ position: [0, 0.1, 8.5], fov: 42, near: 0.1, far: 200 }}
       >
         <Scene autoRotateSpeed={autoRotateSpeed} />
       </Canvas>

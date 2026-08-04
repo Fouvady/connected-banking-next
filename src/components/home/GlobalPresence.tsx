@@ -26,8 +26,8 @@ const PremiumGlobe = dynamic(
   { ssr: false },
 );
 
-const ATCShader = dynamic(
-  () => import('@/components/ui/atc-shader'),
+const CinematicStars = dynamic(
+  () => import('@/components/ui/cinematic-stars'),
   { ssr: false },
 );
 
@@ -60,7 +60,6 @@ export default function GlobalPresence() {
   const navigate = useNavigation((s) => s.navigate);
   const { ref, isVisible } = useScrollReveal(0.05);
   const sectionRef = useRef<HTMLElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   // Scroll-driven globe transform
   const { scrollYProgress } = useScroll({
@@ -79,36 +78,67 @@ export default function GlobalPresence() {
     >
       {/* Hidden anchor for scroll tracking */}
       <div ref={sectionRef} className="absolute inset-0" aria-hidden="true" />
+
       {/* ── Globe Area ── */}
       <div className="relative w-full bg-black">
-        {/* ATC animated shader background — sparse, dim particles */}
+
+        {/* ══════════════════════════════════════════════════════════════
+            DEPTH LAYERS (back → front):
+            1. Cinematic starfield (3 parallax layers)
+            2. Faint blue nebula (3% opacity, huge blur)
+            3. Volumetric dust (subtle warm particles)
+            4. Faint aurora streak
+            5. Blue radial glow behind globe
+            6. Earth + atmosphere (R3F Canvas)
+            7. HTML text + UI
+            ══════════════════════════════════════════════════════════════ */}
+
+        {/* LAYER 1: Cinematic starfield — tiny dots, no blobs */}
         <div className="absolute inset-0 z-0 overflow-hidden">
-          <ATCShader />
+          <CinematicStars />
         </div>
 
-        {/* Soft blue nebula glow behind globe */}
+        {/* LAYER 2: Faint blue nebula — 3% opacity, massive, barely visible */}
         <div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[40%] z-[1] pointer-events-none"
+          className="absolute inset-0 z-[1] pointer-events-none"
           style={{
-            width: '700px',
-            height: '700px',
-            background: 'radial-gradient(circle, rgba(30,80,180,0.08) 0%, rgba(20,60,140,0.04) 40%, transparent 70%)',
-            filter: 'blur(80px)',
+            background: 'radial-gradient(ellipse 80% 60% at 55% 45%, rgba(25, 60, 140, 0.03) 0%, transparent 70%)',
           }}
         />
 
-        {/* Faint aurora */}
+        {/* LAYER 3: Volumetric dust — very subtle warm/cool particles */}
+        <div
+          className="absolute inset-0 z-[1] pointer-events-none"
+          style={{
+            background: 'radial-gradient(ellipse 120% 80% at 30% 60%, rgba(40, 30, 80, 0.015) 0%, transparent 50%), radial-gradient(ellipse 100% 70% at 75% 35%, rgba(20, 50, 100, 0.012) 0%, transparent 55%)',
+          }}
+        />
+
+        {/* LAYER 4: Faint aurora behind earth */}
         <div
           className="absolute left-1/2 top-[35%] -translate-x-1/2 z-[1] pointer-events-none"
           style={{
             width: '120%',
-            height: '300px',
-            background: 'linear-gradient(90deg, transparent 10%, rgba(40,120,220,0.025) 30%, rgba(60,180,255,0.04) 50%, rgba(40,100,200,0.025) 70%, transparent 90%)',
-            filter: 'blur(60px)',
+            height: '280px',
+            background: 'linear-gradient(90deg, transparent 10%, rgba(35, 100, 200, 0.018) 30%, rgba(50, 160, 230, 0.028) 50%, rgba(35, 80, 180, 0.018) 70%, transparent 90%)',
+            filter: 'blur(50px)',
           }}
         />
 
-        {/* Title — Glass panel with premium typography */}
+        {/* LAYER 5: Blue radial glow behind globe (earth shadow light) */}
+        <div
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[40%] z-[2] pointer-events-none"
+          style={{
+            width: '800px',
+            height: '800px',
+            background: 'radial-gradient(circle, rgba(25, 70, 170, 0.06) 0%, rgba(15, 50, 130, 0.03) 35%, transparent 65%)',
+            filter: 'blur(100px)',
+          }}
+        />
+
+        {/* ═══ HTML LAYER: Title ═══ */}
+
+        {/* Label pill — glass morphism */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
@@ -128,6 +158,7 @@ export default function GlobalPresence() {
           </div>
         </motion.div>
 
+        {/* Heading — clean white, tiny cyan glow */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
@@ -135,7 +166,7 @@ export default function GlobalPresence() {
           className="relative z-20 pt-6 sm:pt-8 pb-3 text-center pointer-events-none"
         >
           <h2
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl illuminated-section-heading"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl premium-section-heading"
             style={{
               fontWeight: 800,
               letterSpacing: '-0.05em',
@@ -146,26 +177,19 @@ export default function GlobalPresence() {
           </h2>
         </motion.div>
 
+        {/* Subtitle — editorial typography */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
           variants={subtitleVariants}
           className="relative z-20 pb-4 text-center pointer-events-none"
         >
-          <p
-            className="max-w-[480px] mx-auto px-4"
-            style={{
-              fontSize: '16px',
-              lineHeight: 1.7,
-              opacity: 0.75,
-              color: 'rgba(255,255,255,0.80)',
-            }}
-          >
+          <p className="subtitle-editorial max-w-[420px] mx-auto px-4">
             Across 8 strategic markets spanning Africa and the Middle East
           </p>
         </motion.div>
 
-        {/* ── Premium Globe with scroll transform ── */}
+        {/* ═══ R3F LAYER: Globe ═══ */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={isVisible ? { opacity: 1 } : {}}
@@ -231,7 +255,7 @@ export default function GlobalPresence() {
         </div>
       </div>
 
-      {/* ── Film grain overlay ── */}
+      {/* ── Film grain overlay — 2% opacity, barely visible ── */}
       <div
         className="fixed inset-0 z-50 pointer-events-none"
         style={{

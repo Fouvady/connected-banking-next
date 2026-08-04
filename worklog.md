@@ -595,3 +595,22 @@ Stage Summary:
 - 3D Scene: No orbit rings, no bright stars, no nebula shader, no shooting stars
 - Lighting: Hemisphere + directional from upper-left, soft blue atmosphere
 - All changes compile clean, lint passes, no console errors
+---
+Task ID: 1
+Agent: Main Agent
+Task: Replace ATC shader with cinematic starfield and implement premium improvements
+
+Work Log:
+- Created /home/z/my-project/src/components/ui/cinematic-stars.tsx — Canvas 2D starfield with 3 parallax layers (far: 180 tiny dim dots, mid: 60 moderate, near: 20 brighter), 7 soft galaxy points, mouse-reactive parallax
+- Updated /home/z/my-project/src/components/home/GlobalPresence.tsx — Replaced ATCShader with CinematicStars, added 5 depth layers (stars → nebula → dust → aurora → glow), switched heading class from illuminated-section-heading to premium-section-heading, added subtitle-editorial class
+- Added CSS classes in globals.css: .premium-section-heading (white text, minimal cyan shadow) and .subtitle-editorial (16px, 500 weight, 1.7 line-height, 80% opacity white)
+- Upgraded premium-globe.tsx: Increased R from 2.3 to 2.55 (~11% larger), ATMO_RIM from 1.015 to 1.018, atmosphere shader power from 5.0 to 3.5 with opacity 0.22 (was 0.15), removed 3 satellite objects, improved ocean specular (pow 200, ocean-only), enhanced camera breathing with dual sine waves, added soft blue fill light, adjusted camera FOV from 46 to 42 and distance from 9.0 to 8.5
+
+Stage Summary:
+- ATC shader (synthetic glowing blobs) completely replaced with cinematic Canvas 2D starfield
+- Title glow reduced from heavy blue bloom to minimal cyan shadow
+- Satellites removed for cleaner look
+- Atmosphere rim significantly more visible (power 3.5 vs 5.0, opacity 0.22 vs 0.15)
+- Globe ~11% larger with adjusted camera framing
+- 5 depth layers added: stars, nebula, dust, aurora, glow
+- Browser-verified: no console errors, VLM confirms tiny dots (not blobs), clean white heading, visible atmosphere, no satellites

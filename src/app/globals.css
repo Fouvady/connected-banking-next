@@ -175,6 +175,27 @@ h1, h2, h3, h4, h5, h6,
   animation: onloadopacity 0.8s ease-out forwards;
 }
 
+/* ── Premium section heading — clean white, editorial, no heavy glow ── */
+.premium-section-heading {
+  font-family: var(--font-display, 'Sora', system-ui, sans-serif);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow:
+    0 0 3px rgba(110, 231, 255, 0.12),
+    0 0 8px rgba(110, 231, 255, 0.05);
+}
+
+/* ── Editorial subtitle — clean, readable, understated ── */
+.subtitle-editorial {
+  font-family: var(--font-inter, 'Inter', system-ui, sans-serif);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.80);
+}
+
 /* ── Hero subtitle — soft gradient text with glow ── */
 .illuminated-hero-subtitle {
   font-family: var(--font-inter, "Inter", system-ui, sans-serif);
