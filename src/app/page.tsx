@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { MagicBlendCursor } from '@/components/ui/magic-blend-cursor';
 import { LazySection } from '@/components/ui/lazy-section';
 
 // Homepage sections — above-fold loads immediately
@@ -190,6 +191,7 @@ export default function HomePage() {
       {showLoader && <LoadingScreen onComplete={handleLoadComplete} />}
       {!showLoader && (
         <>
+          <MagicBlendCursor theme="Original Invert" size={90} opacity={1} hoverScale={1.6} />
           <Navbar />
           <PageContent />
           <Footer />

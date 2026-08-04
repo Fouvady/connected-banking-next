@@ -15,6 +15,7 @@ import {
 import { navLinks, events } from '@/lib/data';
 import { useNavigation } from '@/store/navigation';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { CBSLogo } from '@/components/ui/CBSLogo';
 import type { PageName } from '@/types';
 import { useScrollReveal } from '@/hooks/use-animations';
 
@@ -133,9 +134,7 @@ export default function Footer() {
             {/* Brand Column */}
             <motion.div variants={fadeUp} className="sm:col-span-2 lg:col-span-1">
               <button onClick={() => handleNav('home')} className="group">
-                <span className="text-2xl font-bold tracking-[0.25em] text-white group-hover:text-[#6EE7FF] transition-colors">
-                  CBS
-                </span>
+                <CBSLogo size="lg" variant="light" />
               </button>
               <p className="mt-4 text-sm text-[#C6D0E0] leading-relaxed max-w-xs">
                 Connecting Financial Leaders Across Africa and the Middle East

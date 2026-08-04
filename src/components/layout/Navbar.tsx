@@ -6,6 +6,7 @@ import { Menu, X } from 'lucide-react';
 import { navLinks } from '@/lib/data';
 import { useNavigation } from '@/store/navigation';
 import { GradientButton } from '@/components/ui/gradient-button';
+import { CBSLogo } from '@/components/ui/CBSLogo';
 import type { PageName } from '@/types';
 
 /** Section IDs that the scroll-spy observer watches */
@@ -151,14 +152,9 @@ export default function Navbar() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }
             }}
-            className="flex flex-col gap-0.5 group"
+            className="group"
           >
-            <span className="text-xl font-bold tracking-[0.25em] text-foreground nav-logo-typography transition-colors group-hover:text-blue-400">
-              CBS
-            </span>
-            <span className="hidden sm:block text-[9px] font-medium tracking-[0.3em] uppercase text-muted-foreground nav-logo-subtitle">
-              Connected Banking Summit
-            </span>
+            <CBSLogo size="md" variant="light" />
           </button>
 
           {/* ── Desktop Links ── */}

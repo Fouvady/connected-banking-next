@@ -747,3 +747,36 @@ Stage Summary:
 - Elements construct themselves vertically as user scrolls to footer
 - Heading rises first like sun breaking horizon, CTAs float up, links settle in, bottom bar fades last
 - All CSS effects (aurora, grid, glass pills, marquee, heartbeat, magnetic buttons) preserved
+
+---
+Task ID: 5
+Agent: Main Agent
+Task: Replace CBS text branding with professional SVG logo + add Magic Blend Cursor effect
+
+Work Log:
+- Read MagicBlendCursor source from framerusercontent.com (original Framer component)
+- Built /src/components/ui/CBSLogo.tsx — geometric SVG logo with:
+  - Hexagonal outer container with accent border
+  - 3 interconnected nodes (triangle topology) representing connectivity
+  - Animated signal rings and data flow dots
+  - 4 sizes (sm/md/lg/xl), light/dark variants, animated toggle
+  - Companion wordmark with CBS + subtitle
+- Built /src/components/ui/magic-blend-cursor.tsx — adapted from Framer source:
+  - 7 preset themes (Original Invert, Monochrome, Cyber Blue, Neon Pink, Sunset, Forest, Ocean)
+  - Framer Motion spring physics for buttery trailing movement
+  - Smart hover detection (links, buttons, role=button/link, cursor:pointer)
+  - React Portal rendering to document.body (z-index 999999)
+  - Auto-hides native cursor, auto-disabled on touch devices
+  - Theme-specific glow shadows (Cyber Blue, Neon Pink, Original Invert)
+- Replaced plain "CBS" text in Navbar with <CBSLogo size="md" variant="light" />
+- Replaced plain "CBS" text in Footer with <CBSLogo size="lg" variant="light" />
+- Added <MagicBlendCursor theme="Original Invert" size={90} /> to page.tsx
+- All lint errors resolved (strict react-hooks/set-state-in-effect rule)
+
+Stage Summary:
+- Professional geometric logo with animated interconnected nodes now in navbar + footer
+- Magic Blend Cursor active site-wide with mix-blend-mode: difference inversion effect
+- Verified: SVG logo present in both navbar and footer (interactive snapshot + VLM)
+- Verified: Cursor element live in DOM (90px, difference blend, z-index 999999)
+- Verified: Native cursor hidden via injected style tag
+- Zero runtime errors, clean compile
