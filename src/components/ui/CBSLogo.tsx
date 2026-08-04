@@ -15,19 +15,18 @@ interface CBSLogoProps {
 }
 
 const sizeMap: Record<CBSLogoSize, { mark: number; gap: string; text: string; sub: string }> = {
-  sm:  { mark: 28, gap: 'gap-1.5', text: 'text-sm',   sub: 'text-[7px]' },
-  md:  { mark: 36, gap: 'gap-2',   text: 'text-lg',   sub: 'text-[8px]' },
-  lg:  { mark: 48, gap: 'gap-2.5', text: 'text-xl',   sub: 'text-[9px]' },
-  xl:  { mark: 64, gap: 'gap-3',   text: 'text-2xl',  sub: 'text-[10px]' },
+  sm:  { mark: 32, gap: 'gap-1.5', text: 'text-sm',   sub: 'text-[7px]' },
+  md:  { mark: 40, gap: 'gap-2',   text: 'text-lg',   sub: 'text-[8px]' },
+  lg:  { mark: 52, gap: 'gap-2.5', text: 'text-xl',   sub: 'text-[9px]' },
+  xl:  { mark: 68, gap: 'gap-3',   text: 'text-2xl',  sub: 'text-[10px]' },
 };
 
 /**
- * Professional CBS Logo — Geometric interconnected nodes mark + wordmark
+ * Professional CB Logo — Faceted chrome-metal monogram.
  *
- * The mark features three interconnected circuit nodes arranged in a
- * triangular topology, representing "Connected Banking." Each node
- * emits a subtle signal ring. The inner geometry uses clean lines and
- * precise 45° angles for a fintech-engineering aesthetic.
+ * Deconstructed "CB" built from angular geometric segments
+ * separated by 45° diagonal cuts, with liquid-chrome blue gradients
+ * simulating 3D depth and specular highlights.
  */
 export function CBSLogo({
   size = 'md',
@@ -38,128 +37,189 @@ export function CBSLogo({
   animated = true,
 }: CBSLogoProps) {
   const s = sizeMap[size];
-  const isLight = variant === 'light';
-  const strokeColor = isLight ? 'rgba(242, 245, 248, 0.9)' : 'rgba(26, 26, 26, 0.9)';
-  const accentColor = '#6EE7FF';
-  const accentColorDim = 'rgba(110, 231, 255, 0.3)';
-  const fillColor = isLight ? 'rgba(242, 245, 248, 0.06)' : 'rgba(26, 26, 26, 0.06)';
-  const textColor = isLight ? 'text-white' : 'text-[#1a1a1a]';
-  const subColor = isLight ? 'text-white/50' : 'text-black/50';
+  const textColor = variant === 'light' ? 'text-white' : 'text-[#1a1a1a]';
+  const subColor = variant === 'light' ? 'text-white/50' : 'text-black/50';
 
   const LogoMark = () => (
     <svg
       width={s.mark}
       height={s.mark}
-      viewBox="0 0 100 100"
+      viewBox="0 0 200 200"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={cn(
         'shrink-0',
         animated && 'transition-transform duration-300 group-hover:scale-105'
       )}
-      aria-label="CBS Logo"
+      aria-label="CB Logo"
     >
-      {/* Background hex container */}
+      <defs>
+        {/* Chrome gradient — top-right light source */}
+        <linearGradient id="cb-chrome-1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#a8edff" />
+          <stop offset="25%" stopColor="#3b82f6" />
+          <stop offset="60%" stopColor="#1e3a8a" />
+          <stop offset="100%" stopColor="#0c1a3a" />
+        </linearGradient>
+
+        {/* Highlight facet — bright specular */}
+        <linearGradient id="cb-chrome-2" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#e0f7ff" />
+          <stop offset="30%" stopColor="#6ee7ff" />
+          <stop offset="70%" stopColor="#1d4ed8" />
+          <stop offset="100%" stopColor="#1e3a8a" />
+        </linearGradient>
+
+        {/* Shadow facet — deep navy */}
+        <linearGradient id="cb-chrome-3" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#020617" />
+          <stop offset="40%" stopColor="#0f172a" />
+          <stop offset="80%" stopColor="#1e40af" />
+          <stop offset="100%" stopColor="#3b82f6" />
+        </linearGradient>
+
+        {/* Mid-tone facet */}
+        <linearGradient id="cb-chrome-4" x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stopColor="#38bdf8" />
+          <stop offset="35%" stopColor="#2563eb" />
+          <stop offset="70%" stopColor="#1e3a8a" />
+          <stop offset="100%" stopColor="#0f172a" />
+        </linearGradient>
+
+        {/* Accent facet — bright cyan edge */}
+        <linearGradient id="cb-chrome-5" x1="0%" y1="0%" x2="100%" y2="50%">
+          <stop offset="0%" stopColor="#6ee7ff" />
+          <stop offset="50%" stopColor="#0ea5e9" />
+          <stop offset="100%" stopColor="#1e3a8a" />
+        </linearGradient>
+
+        {/* Glow filter */}
+        <filter id="cb-glow">
+          <feGaussianBlur stdDeviation="3" result="blur" />
+          <feComposite in="SourceGraphic" in2="blur" operator="over" />
+        </filter>
+      </defs>
+
+      {/* ════════ LETTER C — Left side ════════ */}
+
+      {/* C — Top facet (top-right diagonal cut) */}
       <path
-        d="M50 5 L90 27.5 L90 72.5 L50 95 L10 72.5 L10 27.5 Z"
-        fill={fillColor}
-        stroke={accentColorDim}
-        strokeWidth="0.8"
+        d="M 20 35
+           L 85 35
+           L 85 70
+           L 100 85
+           L 100 35
+           L 110 25
+           L 20 25 Z"
+        fill="url(#cb-chrome-2)"
+        filter="url(#cb-glow)"
       />
 
-      {/* Inner hex (smaller, rotated 30°) for depth */}
+      {/* C — Middle facet (horizontal bar) */}
       <path
-        d="M50 18 L75 34 L75 66 L50 82 L25 66 L25 34 Z"
-        fill="none"
-        stroke={strokeColor}
-        strokeWidth="0.5"
-        opacity="0.15"
+        d="M 20 90
+           L 78 90
+           L 93 105
+           L 78 120
+           L 20 120 Z"
+        fill="url(#cb-chrome-1)"
       />
 
-      {/* Connection lines — 3 edges of the triangle */}
-      <line x1="50" y1="30" x2="27" y2="65" stroke={accentColor} strokeWidth="1.2" opacity="0.6" />
-      <line x1="50" y1="30" x2="73" y2="65" stroke={accentColor} strokeWidth="1.2" opacity="0.6" />
-      <line x1="27" y1="65" x2="73" y2="65" stroke={accentColor} strokeWidth="1.2" opacity="0.4" />
+      {/* C — Bottom facet (bottom-right diagonal cut) */}
+      <path
+        d="M 20 145
+           L 85 145
+           L 85 165
+           L 100 175
+           L 100 145
+           L 110 155
+           L 110 175
+           L 85 190
+           L 20 190
+           L 20 180
+           L 85 180
+           L 85 155
+           L 20 155 Z"
+        fill="url(#cb-chrome-3)"
+      />
 
-      {/* Signal/data flow dots along edges */}
-      <circle cx="38.5" cy="47.5" r="1.2" fill={accentColor} opacity="0.7">
-        {animated && (
-          <animate
-            attributeName="opacity"
-            values="0.3;1;0.3"
-            dur="2.5s"
-            repeatCount="indefinite"
-          />
-        )}
-      </circle>
-      <circle cx="61.5" cy="47.5" r="1.2" fill={accentColor} opacity="0.7">
-        {animated && (
-          <animate
-            attributeName="opacity"
-            values="0.3;1;0.3"
-            dur="2.5s"
-            begin="0.8s"
-            repeatCount="indefinite"
-          />
-        )}
-      </circle>
-      <circle cx="50" cy="65" r="1.2" fill={accentColor} opacity="0.5">
-        {animated && (
-          <animate
-            attributeName="opacity"
-            values="0.3;0.8;0.3"
-            dur="2.5s"
-            begin="1.6s"
-            repeatCount="indefinite"
-          />
-        )}
-      </circle>
+      {/* C — Left vertical bar */}
+      <path
+        d="M 20 25
+           L 35 10
+           L 35 175
+           L 20 190 Z"
+        fill="url(#cb-chrome-5)"
+      />
 
-      {/* Node 1 — Top (C) */}
-      <circle cx="50" cy="30" r="8" fill={fillColor} stroke={accentColor} strokeWidth="1.5" />
-      <circle cx="50" cy="30" r="3.5" fill={accentColor} opacity="0.9">
-        {animated && (
-          <animate
-            attributeName="r"
-            values="3.5;4.2;3.5"
-            dur="3s"
-            repeatCount="indefinite"
-          />
-        )}
-      </circle>
-      {/* Signal ring */}
-      <circle cx="50" cy="30" r="12" fill="none" stroke={accentColor} strokeWidth="0.5" opacity="0.3">
-        {animated && (
-          <animate
-            attributeName="r"
-            values="10;14;10"
-            dur="3s"
-            repeatCount="indefinite"
-          />
-        )}
-        {animated && (
-          <animate
-            attributeName="opacity"
-            values="0.4;0;0.4"
-            dur="3s"
-            repeatCount="indefinite"
-          />
-        )}
-      </circle>
+      {/* ════════ LETTER B — Right side ════════ */}
 
-      {/* Node 2 — Bottom-left (B) */}
-      <circle cx="27" cy="65" r="8" fill={fillColor} stroke={strokeColor} strokeWidth="1.2" />
-      <circle cx="27" cy="65" r="3" fill={strokeColor} opacity="0.8" />
+      {/* B — Left vertical bar facet */}
+      <path
+        d="M 120 10
+           L 135 10
+           L 135 190
+           L 120 190 Z"
+        fill="url(#cb-chrome-5)"
+      />
 
-      {/* Node 3 — Bottom-right (S) */}
-      <circle cx="73" cy="65" r="8" fill={fillColor} stroke={strokeColor} strokeWidth="1.2" />
-      <circle cx="73" cy="65" r="3" fill={strokeColor} opacity="0.8" />
+      {/* B — Top bowl, upper facet (diagonal cut) */}
+      <path
+        d="M 135 10
+           L 175 10
+           L 180 25
+           L 180 70
+           L 165 85
+           L 150 120
+           L 135 120
+           L 150 85
+           L 165 70
+           L 165 25
+           L 135 25 Z"
+        fill="url(#cb-chrome-2)"
+      />
 
-      {/* Corner accent ticks — precision marks */}
-      <line x1="15" y1="22" x2="22" y2="15" stroke={accentColor} strokeWidth="0.6" opacity="0.3" />
-      <line x1="85" y1="22" x2="78" y2="15" stroke={accentColor} strokeWidth="0.6" opacity="0.3" />
-      <line x1="15" y1="78" x2="22" y2="85" stroke={accentColor} strokeWidth="0.6" opacity="0.3" />
-      <line x1="85" y1="78" x2="78" y2="85" stroke={accentColor} strokeWidth="0.6" opacity="0.3" />
+      {/* B — Top bowl, lower facet (diagonal cut) */}
+      <path
+        d="M 135 120
+           L 150 120
+           L 150 85
+           L 165 70
+           L 180 75
+           L 180 110
+           L 175 125
+           L 155 145
+           L 135 145 Z"
+        fill="url(#cb-chrome-1)"
+      />
+
+      {/* B — Bottom bowl, upper facet (diagonal cut) */}
+      <path
+        d="M 135 145
+           L 155 145
+           L 175 165
+           L 180 170
+           L 180 175
+           L 165 190
+           L 135 190 Z"
+        fill="url(#cb-chrome-4)"
+      />
+
+      {/* B — Bottom bowl, lower accent facet */}
+      <path
+        d="M 155 145
+           L 175 125
+           L 180 130
+           L 180 170
+           L 175 165 Z"
+        fill="url(#cb-chrome-3)"
+      />
+
+      {/* Specular highlight line on C — top edge */}
+      <line x1="22" y1="26" x2="108" y2="26" stroke="rgba(110,231,255,0.6)" strokeWidth="0.8" />
+
+      {/* Specular highlight line on B — top edge */}
+      <line x1="122" y1="11" x2="176" y2="11" stroke="rgba(110,231,255,0.6)" strokeWidth="0.8" />
     </svg>
   );
 
