@@ -37,7 +37,7 @@ const headingVariants = {
   hidden: { opacity: 0, y: 30, filter: 'blur(8px)' },
   visible: {
     opacity: 1, y: 0, filter: 'blur(0px)',
-    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 1.5 },
   },
 };
 
@@ -45,15 +45,15 @@ const subtitleVariants = {
   hidden: { opacity: 0, y: 20, filter: 'blur(6px)' },
   visible: {
     opacity: 1, y: 0, filter: 'blur(0px)',
-    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 },
+    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 1.8 },
   },
 };
 
 const labelVariants = {
-  hidden: { opacity: 0 },
+  hidden: { opacity: 0, y: 12, filter: 'blur(4px)' },
   visible: {
-    opacity: 1,
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 },
+    opacity: 1, y: 0, filter: 'blur(0px)',
+    transition: { duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 1.2 },
   },
 };
 
@@ -104,17 +104,6 @@ export default function GlobalPresence() {
           }}
         />
 
-        {/* LAYER 4: Faint aurora behind earth */}
-        <div
-          className="absolute left-1/2 top-[35%] -translate-x-1/2 z-[1] pointer-events-none"
-          style={{
-            width: '120%',
-            height: '280px',
-            background: 'linear-gradient(90deg, transparent 10%, rgba(35, 100, 200, 0.018) 30%, rgba(50, 160, 230, 0.028) 50%, rgba(35, 80, 180, 0.018) 70%, transparent 90%)',
-            filter: 'blur(50px)',
-          }}
-        />
-
         {/* LAYER 5: Blue radial glow behind globe (earth shadow light) */}
         <div
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[40%] z-[2] pointer-events-none"
@@ -141,10 +130,10 @@ export default function GlobalPresence() {
               background: 'rgba(255,255,255,0.04)',
               backdropFilter: 'blur(20px)',
               WebkitBackdropFilter: 'blur(20px)',
-              border: '1px solid rgba(255,255,255,0.06)',
+              border: '0.5px solid rgba(255,255,255,0.05)',
             }}
           >
-            <span className="section-label">Where We Connect</span>
+            <span className="section-label" style={{ letterSpacing: '0.28em' }}>Where We Connect</span>
           </div>
         </motion.div>
 
@@ -174,7 +163,7 @@ export default function GlobalPresence() {
           variants={subtitleVariants}
           className="relative z-20 pb-4 text-center pointer-events-none"
         >
-          <p className="subtitle-editorial max-w-[420px] mx-auto px-4">
+          <p className="subtitle-editorial max-w-[420px] mx-auto px-4" style={{ color: 'rgba(255, 255, 255, 0.88)' }}>
             Across 8 strategic markets spanning Africa and the Middle East
           </p>
         </motion.div>
@@ -183,7 +172,7 @@ export default function GlobalPresence() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={isVisible ? { opacity: 1 } : {}}
-          transition={{ duration: 1.6, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 2.5, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="relative z-10 w-full h-[650px] sm:h-[780px] md:h-[900px] lg:h-[1000px]"
         >
           <GlobeErrorBoundary>
@@ -249,7 +238,7 @@ export default function GlobalPresence() {
 
       {/* ── Film grain overlay — 2% opacity, barely visible ── */}
       <div
-        className="fixed inset-0 z-50 pointer-events-none"
+        className="absolute inset-0 z-50 pointer-events-none"
         style={{
           opacity: 0.02,
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E")`,

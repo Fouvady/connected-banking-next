@@ -780,3 +780,33 @@ Stage Summary:
 - Verified: Cursor element live in DOM (90px, difference blend, z-index 999999)
 - Verified: Native cursor hidden via injected style tag
 - Zero runtime errors, clean compile
+---
+Task ID: 1
+Agent: Main
+Task: Cinematic globe realism upgrade — 14 improvements
+
+Work Log:
+- Rewrote premium-globe.tsx with 14 cinematic improvements
+- Fixed sun direction (was camera-tracking, now fixed at upper-left for visible terminator)
+- PBR ocean: Fresnel reflection, depth variation (shallow/deep), dual specular (warm sun + cool sky)
+- Enhanced atmosphere: Fresnel power 2.8 (was 3.5), intensity 0.35 (was 0.22), sun-side bias
+- Boosted cloud visibility: alpha 0.35 (was 0.28)
+- Reduced connections from 49 to 8 premium CBS-focused routes
+- Added pulse ring to node points (expanding ring every 3.5s)
+- Slowed camera drift (0.08/0.05/0.06/0.04 rad/s frequencies)
+- Apple-like cursor rotation (pointer.x * 0.03 offset)
+- Slowed Earth rotation (160s per revolution, was 80s)
+- Boosted city light intensity (6.0/5.2/3.2 from 4.5/3.85/2.4)
+- Enhanced night visibility zones (wider nightVis, stronger termVis)
+- Increased DPR to [1, 1.5] for sharper rendering
+- Removed SunGlow mesh and camera-tracking sun logic
+- Updated GlobalPresence.tsx: staged entrance, removed aurora, typography
+- Staged entrance: globe(0.3s) → badge(1.2s) → heading(1.5s) → subtitle(1.8s)
+- Badge: 0.5px border (was 1px), 0.28em letter-spacing (was 0.2em)
+- Subtitle: 0.88 opacity (was 0.80)
+- Film grain: section-scoped (was fixed to viewport)
+
+Stage Summary:
+- VLM verified: clear day/night terminator, blue atmospheric rim, node points visible
+- VLM rated cinematic quality 8/10
+- All 14 requested improvements implemented
