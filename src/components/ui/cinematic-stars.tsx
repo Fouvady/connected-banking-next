@@ -3,80 +3,71 @@
 import { useEffect, useRef, useCallback } from 'react';
 
 /* ═══════════════════════════════════════════════════════════════════
-   CinematicStars — Premium deep-space background.
-   
-   3 parallax layers of TINY star dots (no bloom, no glow blobs).
-   5-10 brighter "galaxy" points with subtle soft glow.
-   Mouse-reactive parallax for depth.
+   CinematicStars — Ultra-refined deep-space background.
+
+   3 parallax layers of extremely subtle tiny star dots.
+   NO glow blobs. NO galaxy points. NO bright streaks.
+   Varied blue-white color temperature.
+   Mouse-reactive parallax for depth — barely perceptible.
    ═══════════════════════════════════════════════════════════════════ */
 
 interface Star {
-  x: number;  // 0-1 normalized
-  y: number;  // 0-1 normalized
+  x: number;
+  y: number;
   size: number;
   brightness: number;
   twinkleSpeed: number;
   twinklePhase: number;
+  // Color temperature: 0 = cool blue, 1 = warm white
+  temperature: number;
 }
 
 interface StarLayer {
   stars: Star[];
-  parallaxFactor: number;  // 0 = static, 1 = moves with mouse
+  parallaxFactor: number;
   baseAlpha: number;
 }
 
-// Generate stars for a layer
-function generateStars(count: number, minSize: number, maxSize: number, maxBright: number): Star[] {
+function generateStars(
+  count: number,
+  minSize: number,
+  maxSize: number,
+  maxBright: number,
+): Star[] {
   const stars: Star[] = [];
   for (let i = 0; i < count; i++) {
     stars.push({
       x: Math.random(),
       y: Math.random(),
       size: minSize + Math.random() * (maxSize - minSize),
-      brightness: 0.3 + Math.random() * maxBright,
-      twinkleSpeed: 0.3 + Math.random() * 1.5,
+      brightness: 0.15 + Math.random() * maxBright,
+      twinkleSpeed: 0.2 + Math.random() * 0.8,
       twinklePhase: Math.random() * Math.PI * 2,
+      temperature: Math.random(),
     });
   }
   return stars;
 }
 
-// Generate a few bright galaxy points
-function generateGalaxies(count: number): Star[] {
-  const galaxies: Star[] = [];
-  for (let i = 0; i < count; i++) {
-    galaxies.push({
-      x: Math.random(),
-      y: Math.random(),
-      size: 1.5 + Math.random() * 2.0,
-      brightness: 0.6 + Math.random() * 0.4,
-      twinkleSpeed: 0.1 + Math.random() * 0.3,
-      twinklePhase: Math.random() * Math.PI * 2,
-    });
-  }
-  return galaxies;
-}
-
-// 3 depth layers: far (dim, many, slow parallax), mid, near (brighter, fewer, faster parallax)
+// 3 depth layers — extremely sparse, cinematic
+// Far: many tiny dim dots, Mid: moderate, Near: fewer brighter
 const LAYERS: StarLayer[] = [
   {
-    stars: generateStars(180, 0.3, 0.6, 0.3),   // Far: many tiny dim dots
-    parallaxFactor: 0.008,
-    baseAlpha: 0.35,
+    stars: generateStars(55, 0.25, 0.5, 0.22),
+    parallaxFactor: 0.004,
+    baseAlpha: 0.30,
   },
   {
-    stars: generateStars(60, 0.4, 0.9, 0.5),    // Mid: moderate
-    parallaxFactor: 0.02,
-    baseAlpha: 0.5,
+    stars: generateStars(18, 0.35, 0.7, 0.35),
+    parallaxFactor: 0.012,
+    baseAlpha: 0.40,
   },
   {
-    stars: generateStars(20, 0.6, 1.2, 0.7),    // Near: fewer, brighter
-    parallaxFactor: 0.04,
-    baseAlpha: 0.65,
+    stars: generateStars(6, 0.5, 0.9, 0.50),
+    parallaxFactor: 0.025,
+    baseAlpha: 0.50,
   },
 ];
-
-const GALAXIES = generateGalaxies(7);
 
 export default function CinematicStars() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -84,7 +75,6 @@ export default function CinematicStars() {
   const smoothMouse = useRef({ x: 0, y: 0 });
   const sizeRef = useRef({ w: 0, h: 0 });
 
-  // Track mouse position
   const handleMouseMove = useCallback((e: MouseEvent) => {
     mouseRef.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
     mouseRef.current.y = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -131,61 +121,39 @@ export default function CinematicStars() {
 
       const t = (performance.now() - t0) / 1000;
 
-      // Smooth mouse interpolation
-      smoothMouse.current.x += (mouseRef.current.x - smoothMouse.current.x) * 0.03;
-      smoothMouse.current.y += (mouseRef.current.y - smoothMouse.current.y) * 0.03;
+      // Smooth mouse interpolation — very slow, cinematic
+      smoothMouse.current.x += (mouseRef.current.x - smoothMouse.current.x) * 0.015;
+      smoothMouse.current.y += (mouseRef.current.y - smoothMouse.current.y) * 0.015;
 
       ctx.clearRect(0, 0, w, h);
 
-      // ── Draw 3 star layers with parallax ──
       for (const layer of LAYERS) {
         const offsetX = smoothMouse.current.x * layer.parallaxFactor * w;
         const offsetY = smoothMouse.current.y * layer.parallaxFactor * h;
 
         for (const star of layer.stars) {
-          // Twinkle
-          const twinkle = 0.6 + 0.4 * Math.sin(t * star.twinkleSpeed + star.twinklePhase);
+          // Very subtle twinkle — slow, barely perceptible
+          const twinkle = 0.7 + 0.3 * Math.sin(t * star.twinkleSpeed + star.twinklePhase);
           const alpha = star.brightness * layer.baseAlpha * twinkle;
 
           // Position with parallax offset (wrap around)
-          let sx = ((star.x * w + offsetX) % w + w) % w;
-          let sy = ((star.y * h + offsetY) % h + h) % h;
+          const sx = ((star.x * w + offsetX) % w + w) % w;
+          const sy = ((star.y * h + offsetY) % h + h) % h;
 
-          const radius = star.size * (w / 1920); // Scale with screen
-          const r = Math.max(0.3, radius);
+          const radius = star.size * (w / 1920);
+          const r = Math.max(0.2, radius);
+
+          // Color temperature variation: cool blue → warm white
+          const temp = star.temperature;
+          const cr = Math.round(195 + temp * 45);
+          const cg = Math.round(210 + temp * 35);
+          const cb = Math.round(245 - temp * 15);
 
           ctx.beginPath();
           ctx.arc(sx, sy, r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(220, 230, 255, ${alpha})`;
+          ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha})`;
           ctx.fill();
         }
-      }
-
-      // ── Draw galaxy points with soft glow ──
-      for (const g of GALAXIES) {
-        const twinkle = 0.7 + 0.3 * Math.sin(t * g.twinkleSpeed + g.twinklePhase);
-        const alpha = g.brightness * twinkle;
-        const sx = g.x * w;
-        const sy = g.y * h;
-        const glowR = g.size * (w / 1920) * 4;
-
-        // Soft radial glow (gradient)
-        const grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, Math.max(1, glowR));
-        grad.addColorStop(0, `rgba(200, 215, 255, ${alpha * 0.9})`);
-        grad.addColorStop(0.15, `rgba(180, 200, 255, ${alpha * 0.4})`);
-        grad.addColorStop(0.5, `rgba(160, 185, 240, ${alpha * 0.08})`);
-        grad.addColorStop(1, 'rgba(160, 185, 240, 0)');
-
-        ctx.beginPath();
-        ctx.arc(sx, sy, Math.max(1, glowR), 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        // Bright core dot
-        ctx.beginPath();
-        ctx.arc(sx, sy, Math.max(0.5, g.size * 0.3 * (w / 1920)), 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(240, 245, 255, ${alpha * 0.95})`;
-        ctx.fill();
       }
 
       raf = requestAnimationFrame(draw);

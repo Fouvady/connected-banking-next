@@ -32,28 +32,46 @@ const CinematicStars = dynamic(
   { ssr: false },
 );
 
-// ── Animation variants ──
-const headingVariants = {
-  hidden: { opacity: 0, y: 30, filter: 'blur(8px)' },
+// ── Animation variants — cinematic reveal sequence ──
+// Stars → Globe → Eyebrow → Heading → Subtitle → Markers
+
+const starsVariants = {
+  hidden: { opacity: 0 },
   visible: {
-    opacity: 1, y: 0, filter: 'blur(0px)',
-    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 1.5 },
+    opacity: 1,
+    transition: { duration: 3.0, delay: 0, ease: [0.16, 1, 0.3, 1] },
   },
 };
 
-const subtitleVariants = {
-  hidden: { opacity: 0, y: 20, filter: 'blur(6px)' },
+const globeVariants = {
+  hidden: { opacity: 0 },
   visible: {
-    opacity: 1, y: 0, filter: 'blur(0px)',
-    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 1.8 },
+    opacity: 1,
+    transition: { duration: 3.0, delay: 0.5, ease: [0.16, 1, 0.3, 1] },
   },
 };
 
 const labelVariants = {
-  hidden: { opacity: 0, y: 12, filter: 'blur(4px)' },
+  hidden: { opacity: 0, y: 10, filter: 'blur(4px)' },
   visible: {
     opacity: 1, y: 0, filter: 'blur(0px)',
-    transition: { duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 1.2 },
+    transition: { duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 2.0 },
+  },
+};
+
+const headingVariants = {
+  hidden: { opacity: 0, y: 16, filter: 'blur(6px)' },
+  visible: {
+    opacity: 1, y: 0, filter: 'blur(0px)',
+    transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 2.3 },
+  },
+};
+
+const subtitleVariants = {
+  hidden: { opacity: 0, y: 10, filter: 'blur(4px)' },
+  visible: {
+    opacity: 1, y: 0, filter: 'blur(0px)',
+    transition: { duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 2.6 },
   },
 };
 
@@ -67,57 +85,41 @@ export default function GlobalPresence() {
       className="relative w-full overflow-hidden"
       ref={ref}
     >
-      {/* Hidden anchor for scroll tracking */}
-
       {/* ── Globe Area ── */}
       <div className="relative w-full bg-black">
 
         {/* ══════════════════════════════════════════════════════════════
             DEPTH LAYERS (back → front):
-            1. Cinematic starfield (3 parallax layers)
-            2. Faint blue nebula (3% opacity, huge blur)
-            3. Volumetric dust (subtle warm particles)
-            4. Faint aurora streak
-            5. Blue radial glow behind globe
-            6. Earth + atmosphere (R3F Canvas)
-            7. HTML text + UI
+            1. Cinematic starfield (3 parallax layers, extremely sparse)
+            2. Faint deep-space nebula (2-3% opacity)
+            3. Earth + atmosphere + clouds (R3F Canvas)
+            4. HTML text + UI
             ══════════════════════════════════════════════════════════════ */}
 
-        {/* LAYER 1: Cinematic starfield — tiny dots, no blobs */}
-        <div className="absolute inset-0 z-0 overflow-hidden">
+        {/* LAYER 1: Cinematic starfield — fade in first */}
+        <motion.div
+          initial="hidden"
+          animate={isVisible ? 'visible' : 'hidden'}
+          variants={starsVariants}
+          className="absolute inset-0 z-0 overflow-hidden"
+        >
           <CinematicStars />
-        </div>
+        </motion.div>
 
-        {/* LAYER 2: Faint blue nebula — 3% opacity, massive, barely visible */}
-        <div
+        {/* LAYER 2: Faint deep-space nebula — barely perceptible, 2-3% */}
+        <motion.div
+          initial="hidden"
+          animate={isVisible ? 'visible' : 'hidden'}
+          variants={starsVariants}
           className="absolute inset-0 z-[1] pointer-events-none"
           style={{
-            background: 'radial-gradient(ellipse 80% 60% at 55% 45%, rgba(25, 60, 140, 0.03) 0%, transparent 70%)',
-          }}
-        />
-
-        {/* LAYER 3: Volumetric dust — very subtle warm/cool particles */}
-        <div
-          className="absolute inset-0 z-[1] pointer-events-none"
-          style={{
-            background: 'radial-gradient(ellipse 120% 80% at 30% 60%, rgba(40, 30, 80, 0.015) 0%, transparent 50%), radial-gradient(ellipse 100% 70% at 75% 35%, rgba(20, 50, 100, 0.012) 0%, transparent 55%)',
-          }}
-        />
-
-        {/* LAYER 5: Blue radial glow behind globe (earth shadow light) */}
-        <div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[40%] z-[2] pointer-events-none"
-          style={{
-            width: '800px',
-            height: '800px',
-            background: 'radial-gradient(circle, rgba(25, 70, 170, 0.06) 0%, rgba(15, 50, 130, 0.03) 35%, transparent 65%)',
-            filter: 'blur(100px)',
+            background: 'radial-gradient(ellipse 80% 60% at 55% 45%, rgba(20, 50, 120, 0.025) 0%, transparent 70%)',
           }}
         />
 
         {/* ═══ HTML LAYER: Title ═══ */}
 
-        {/* Label pill — glass morphism */}
+        {/* Label pill — glass morphism, tiny and elegant */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
@@ -127,17 +129,17 @@ export default function GlobalPresence() {
           <div
             className="px-5 py-3 rounded-full pointer-events-auto"
             style={{
-              background: 'rgba(255,255,255,0.04)',
+              background: 'rgba(255,255,255,0.03)',
               backdropFilter: 'blur(20px)',
               WebkitBackdropFilter: 'blur(20px)',
-              border: '0.5px solid rgba(255,255,255,0.05)',
+              border: '0.5px solid rgba(255,255,255,0.04)',
             }}
           >
             <span className="section-label" style={{ letterSpacing: '0.28em' }}>Where We Connect</span>
           </div>
         </motion.div>
 
-        {/* Heading — clean white, tiny cyan glow */}
+        {/* Heading — clean white, no neon glow */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
@@ -156,23 +158,23 @@ export default function GlobalPresence() {
           </h2>
         </motion.div>
 
-        {/* Subtitle — editorial typography */}
+        {/* Subtitle — cool white/gray, ~75% opacity */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
           variants={subtitleVariants}
           className="relative z-20 pb-4 text-center pointer-events-none"
         >
-          <p className="subtitle-editorial max-w-[420px] mx-auto px-4" style={{ color: 'rgba(255, 255, 255, 0.88)' }}>
+          <p className="subtitle-editorial max-w-[420px] mx-auto px-4" style={{ color: 'rgba(255, 255, 255, 0.72)' }}>
             Across 8 strategic markets spanning Africa and the Middle East
           </p>
         </motion.div>
 
-        {/* ═══ R3F LAYER: Globe ═══ */}
+        {/* ═══ R3F LAYER: Globe — cinematic fade-in ═══ */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={isVisible ? { opacity: 1 } : {}}
-          transition={{ duration: 2.5, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          initial="hidden"
+          animate={isVisible ? 'visible' : 'hidden'}
+          variants={globeVariants}
           className="relative z-10 w-full h-[650px] sm:h-[780px] md:h-[900px] lg:h-[1000px]"
         >
           <GlobeErrorBoundary>
@@ -236,11 +238,11 @@ export default function GlobalPresence() {
         </div>
       </div>
 
-      {/* ── Film grain overlay — 2% opacity, barely visible ── */}
+      {/* ── Film grain overlay — 1.5% opacity, barely visible ── */}
       <div
         className="absolute inset-0 z-50 pointer-events-none"
         style={{
-          opacity: 0.02,
+          opacity: 0.015,
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E")`,
           backgroundRepeat: 'repeat',
           backgroundSize: '128px 128px',

@@ -810,3 +810,36 @@ Stage Summary:
 - VLM verified: clear day/night terminator, blue atmospheric rim, node points visible
 - VLM rated cinematic quality 8/10
 - All 14 requested improvements implemented
+---
+Task ID: 1
+Agent: Main Agent
+Task: Refine Global Presence section into ultra-premium cinematic experience
+
+Work Log:
+- Read and analyzed existing GlobalPresence.tsx, premium-globe.tsx, cinematic-stars.tsx
+- Identified canvas height bug (inline position:relative overriding absolute inset-0)
+- Rewrote cinematic-stars.tsx: reduced from 260 stars to 79, removed galaxy glow points, added blue-white temperature variation, slower parallax
+- Rewrote premium-globe.tsx with all shader refinements:
+  - Earth: 8K texture, refined ocean PBR (deeper navy, subtle Fresnel), natural biome grading, reduced specular intensity
+  - Clouds: lower alpha (0.22), softer edges (smoothstep 0.08-0.85), independent rotation
+  - Atmosphere: thinner (pow 3.8, alpha 0.22), pure blue Fresnel, no warm tint
+  - City Lights: warm amber (3.2, 2.5, 1.2), lower visibility on terminator, better atmospheric haze
+  - Nodes: smaller (0.014 radius), slower pulse cycle (5s), reduced glow (0.03-0.04)
+  - Arcs: thinner tube (0.0008), lower base opacity (0.07), slower pulse speed (0.025)
+  - Camera: reduced drift amplitude (0.008/0.005), subtler cursor response (0.025/0.008)
+  - Cursor: ±1.1° max rotation (down from ±1.7°)
+  - Added HoverTracker for VisionOS-style glass tooltips on location markers
+  - Fixed canvas height bug with nested div structure
+- Rewrote GlobalPresence.tsx:
+  - Removed volumetric dust and blue radial glow background layers
+  - Reduced nebula to 2.5% opacity
+  - Cinematic scroll entrance: stars(0s) → globe(0.5s) → eyebrow(2.0s) → heading(2.3s) → subtitle(2.6s)
+  - Reduced film grain to 1.5%
+  - Subtitle opacity reduced to 72%
+  - Label pill glass effect made more subtle
+
+Stage Summary:
+- 3 files rewritten: cinematic-stars.tsx, premium-globe.tsx, GlobalPresence.tsx
+- Zero lint errors, clean dev server compilation
+- Browser-verified: globe renders at full 1000px height, heading/tooltip/cards all present
+- VLM analysis confirms: realistic 3D Earth, black background, premium cinematic aesthetic
