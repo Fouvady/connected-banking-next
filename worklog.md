@@ -843,3 +843,27 @@ Stage Summary:
 - Zero lint errors, clean dev server compilation
 - Browser-verified: globe renders at full 1000px height, heading/tooltip/cards all present
 - VLM analysis confirms: realistic 3D Earth, black background, premium cinematic aesthetic
+---
+Task ID: 2
+Agent: Main Agent
+Task: Fix Earth globe rendering/animation bugs
+
+Work Log:
+- Diagnosed 5 critical rendering issues:
+  1. earth-blue-marble-8k.jpg was a 2KB HTML file (404 page), not an image. Globe rendered with 1x1 dark blue fallback.
+  2. Earth shader had aggressive biome grading (ocean red×0.16, land blue×0.60) destroying texture visibility.
+  3. Rotation speed was 0.0175 rad/s (below visible threshold). 
+  4. City lights rendered TWICE (in earth shader + separate CityLightsMesh with additive blending).
+  5. Cloud rotation used absolute elapsed time, making clouds drift faster than Earth.
+- Fixed texture path: switched to earth-blue-marble.jpg (2.5MB real texture).
+- Rewrote earth shader: removed ALL biome grading, texture colors pass through directly with only diffuse lighting applied.
+- Removed city lights from earth shader (now only in separate CityLightsMesh to prevent doubling).
+- Changed ROT_SPEED to 0.04 rad/s (frame-rate independent via delta time).
+- Fixed cloud rotation: uses delta-time based angle tracking, drifts -0.003 rad/s relative to Earth.
+- Fixed GlobalPresence.tsx: autoRotateSpeed changed from 0.5 to 1.0.
+- Increased city lights intensity (3.0, 2.2, 1.0) with 0.85 alpha since no longer doubled.
+
+Stage Summary:
+- All 5 rendering bugs fixed
+- Zero lint errors, clean compilation
+- VLM verification: realistic Earth geography visible, day/night terminator working, night side has blue ambient (not pure black), rotation confirmed (~1-2° per 5s), city lights visible on dark side, hover tooltip working

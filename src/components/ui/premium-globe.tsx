@@ -1,19 +1,16 @@
 'use client';
 
 /* ═══════════════════════════════════════════════════════════════════
-   PremiumGlobe — Ultra-premium cinematic 3D Earth.
+   PremiumGlobe — Corrected cinematic 3D Earth.
 
-   Refined for NASA-level photorealism:
-   - PBR ocean with subtle Fresnel reflection, depth variation
-   - Natural biome-aware land grading (no oversaturation)
-   - Soft day/night terminator with atmospheric twilight
-   - Separate cloud layer (independent rotation, photographic)
-   - Thin Fresnel atmosphere (no neon halo)
-   - Warm amber city lights with atmospheric haze
-   - Premium location markers (tiny, soft pulse)
-   - Elegant connection arcs (thin, subtle traveling pulse)
-   - Apple-style cursor interaction (1-2° max)
-   - Cinematic camera drift (barely perceptible)
+   Rendering fixes applied:
+   - Uses the REAL Blue Marble texture (not broken 8K stub)
+   - Earth shader: preserves texture colors, proper day/night blend
+   - City lights: separate mesh ONLY (not doubled in earth shader)
+   - Rotation: 0.04 rad/s, frame-rate independent via delta time
+   - Coordinate spaces: world-space normals vs world-space sun (correct)
+   - Clouds: independent rotation, slightly slower than Earth
+   - Night side: deep blue ambient preserves sphere shape
    ═══════════════════════════════════════════════════════════════════ */
 
 import { useRef, useMemo, useState, useEffect, useCallback } from 'react';
@@ -51,7 +48,6 @@ function useSafeTexture(url: string, fbColor: [number, number, number] = [128, 1
 interface PremiumGlobeProps {
   className?: string;
   autoRotateSpeed?: number;
-  onNodeHover?: (info: { index: number; screenX: number; screenY: number; name: string } | null) => void;
 }
 
 export { PremiumGlobe };
@@ -64,11 +60,14 @@ const CLOUD_R = R * 1.012;
 const ATMO_RIM = R * 1.018;
 const CYAN = '#6EE7FF';
 
-// FIXED sun direction — upper-left, slightly toward camera.
+// FIXED sun direction — stable in WORLD SPACE.
+// The Earth group rotates through this fixed light.
+// This creates a naturally moving terminator.
 const SUN_DIR = new THREE.Vector3(-0.7, 0.35, 0.6).normalize();
 
-// One full revolution in ~180 seconds (very slow, cinematic)
-const ROT_SPEED = (2 * Math.PI) / 180;
+// 0.04 rad/s ≈ one full revolution every 157 seconds.
+// Clearly perceptible, slow, cinematic.
+const ROT_SPEED = 0.04;
 
 // City data for tooltips
 const CITY_DATA = [
@@ -107,8 +106,22 @@ function createArcCurve(
 }
 
 // ══════════════════════════════════════════════════════════════
-// EARTH PBR SHADER
-// Natural biome grading, realistic ocean, soft terminator.
+// EARTH SHADER — Correct lighting pipeline
+//
+// DESIGN PRINCIPLES:
+// 1. The Blue Marble texture IS the correct appearance.
+//    We do NOT replace or heavily grade its colors.
+// 2. Day side: texture × diffuse lighting. Clear, readable.
+// 3. Night side: texture × deep blue ambient (shape visible)
+//    + city lights added by SEPARATE mesh (not here).
+// 4. Terminator: warm orange scattering for atmospheric realism.
+// 5. Specular: only on ocean, subtle.
+//
+// COORDINATE SPACES:
+// - vNormalW = world-space normal (rotates with Earth group)
+// - uSunDir = world-space sun direction (FIXED)
+// - cameraPosition = world-space camera (FIXED)
+// → dot(N, L) correctly produces a moving terminator.
 // ══════════════════════════════════════════════════════════════
 
 const earthVertexShader = /* glsl */ `
@@ -127,9 +140,7 @@ const earthVertexShader = /* glsl */ `
 
 const earthFragmentShader = /* glsl */ `
   uniform sampler2D uDayMap;
-  uniform sampler2D uNightMap;
   uniform vec3 uSunDir;
-  uniform float uTime;
 
   varying vec2 vUv;
   varying vec3 vNormalW;
@@ -142,112 +153,69 @@ const earthFragmentShader = /* glsl */ `
 
     float NdotL = dot(N, L);
 
-    // ── Soft curved terminator with gradual twilight ──
-    float dayFactor = smoothstep(-0.15, 0.25, NdotL);
+    // ── Sample the REAL Earth texture ──
+    vec3 texColor = texture2D(uDayMap, vUv).rgb;
 
-    // Sample textures
-    vec3 dayColor = texture2D(uDayMap, vUv).rgb;
-    vec3 nightColor = texture2D(uNightMap, vUv).rgb;
+    // ── DAY/NIGHT FACTOR ──
+    // smoothstep creates a natural DUSK → NIGHT → DAY transition.
+    // Full night below NdotL = -0.15, full day above NdotL = 0.30.
+    float dayFactor = smoothstep(-0.15, 0.30, NdotL);
 
-    // ── ICE/SNOW PRESERVATION ──
-    float lum = dot(dayColor, vec3(0.299, 0.587, 0.114));
-    float cMax = max(max(dayColor.r, dayColor.g), dayColor.b);
-    float cMin = min(min(dayColor.r, dayColor.g), dayColor.b);
-    float chanRange = cMax - cMin;
-    float chanNorm = chanRange / (cMax + 0.001);
-    float iceMask = smoothstep(0.62, 0.80, lum) * smoothstep(0.0, 0.10, chanNorm);
+    // ════════════════════════════════
+    // DAY SIDE — clear, readable lighting
+    // ════════════════════════════════
+    // Wrap diffuse: soft illumination that wraps slightly around the sphere
+    float NdotL_wrap = (NdotL + 0.25) / 1.25;
+    float diffuse = clamp(NdotL_wrap, 0.0, 1.0);
+    // Soft rolloff (Oren-Nayar-like) for natural falloff
+    diffuse = diffuse / (diffuse + 0.06);
 
-    // ══════════════════════════════════════════
-    // OCEAN MATERIAL — realistic, not glossy
-    // ══════════════════════════════════════════
-    float oceanFactor = smoothstep(-0.02, 0.10, dayColor.b - max(dayColor.r * 1.2, dayColor.g * 1.1));
-    float oceanDepth = smoothstep(0.0, 0.30, dayColor.b - max(dayColor.r * 1.1, dayColor.g));
+    // Ambient floor prevents completely black shadows
+    vec3 dayLit = texColor * (0.08 + 0.92 * diffuse);
 
-    // Deep ocean: rich dark navy (not flat blue)
-    vec3 deepOcean = dayColor * vec3(0.16, 0.24, 0.55) + vec3(0.001, 0.003, 0.022);
-    // Shallow ocean: slightly lighter, subtle teal hint
-    vec3 shallowOcean = dayColor * vec3(0.22, 0.34, 0.62) + vec3(0.003, 0.008, 0.018);
+    // ════════════════════════════════
+    // OCEAN SPECULAR — subtle, day side only
+    // ════════════════════════════════
+    // Detect ocean: blue channel dominates
+    float oceanMask = smoothstep(0.0, 0.10, texColor.b - max(texColor.r * 1.1, texColor.g));
 
-    vec3 oceanColor = mix(shallowOcean, deepOcean, oceanDepth);
-
-    // Ocean Fresnel — very subtle, realistic water edge reflection
-    float oceanFresnel = pow(1.0 - max(dot(N, V), 0.0), 5.5);
-    oceanColor += vec3(0.015, 0.028, 0.055) * oceanFresnel * dayFactor;
-
-    // ══════════════════════════════════════════
-    // LAND COLOR — natural, restrained biome grading
-    // ══════════════════════════════════════════
-
-    float aridW = smoothstep(0.28, 0.50, lum)
-              * smoothstep(-0.05, 0.04, dayColor.r - dayColor.g);
-
-    float vegIntensity = smoothstep(0.03, 0.12, dayColor.g - dayColor.r);
-    float darkVeg = smoothstep(0.22, 0.06, lum) * vegIntensity;
-    float lightVeg = smoothstep(0.10, 0.28, lum) * vegIntensity * (1.0 - darkVeg);
-
-    // Keep land close to natural — minimal manipulation
-    vec3 landBase = dayColor * vec3(1.04, 0.98, 0.60);
-    landBase += vec3(0.006, 0.002, -0.003);
-
-    vec3 desertGrade = landBase * vec3(1.06, 0.98, 0.80);
-    desertGrade += vec3(0.015, 0.006, -0.005);
-
-    vec3 tropicalGrade = landBase * vec3(0.82, 1.00, 0.55);
-    tropicalGrade = mix(tropicalGrade, vec3(0.22, 0.28, 0.12), 0.14);
-
-    vec3 temperateGrade = landBase * vec3(1.00, 1.01, 0.60);
-    temperateGrade = mix(temperateGrade, vec3(0.34, 0.36, 0.19), 0.08);
-
-    vec3 landColor = mix(landBase, desertGrade, aridW);
-    landColor = mix(landColor, tropicalGrade, darkVeg);
-    landColor = mix(landColor, temperateGrade, lightVeg);
-
-    // Safety: prevent neon green, keep natural
-    float greenExcess = max(0.0, landColor.g - landColor.r * 1.10);
-    landColor.g -= greenExcess * 0.50;
-    landColor.r += greenExcess * 0.10;
-
-    // Blend ocean/land, restore ice
-    vec3 gradedColor = mix(landColor, oceanColor, oceanFactor);
-    dayColor = mix(gradedColor, dayColor, iceMask);
-
-    // ── Diffuse lighting — gentle rolloff, realistic ambient ──
-    float wrapDiffuse = max((NdotL + 0.15) / 1.15, 0.0);
-    float litDiffuse = wrapDiffuse / (wrapDiffuse + 0.05);
-    vec3 litDay = dayColor * (0.06 + 0.94 * litDiffuse);
-
-    // ── SPECULAR — ocean realism, very restrained ──
     vec3 H = normalize(L + V);
-    // Tight sun glint — warm white, very focused
-    float spec = pow(max(dot(N, H), 0.0), 320.0) * 0.14 * dayFactor * oceanFactor;
-    // Broad ocean surface haze — cool blue sky reflection
-    float spec2 = pow(max(dot(N, H), 0.0), 20.0) * 0.025 * dayFactor * oceanFactor;
+    // Tight sun glint on water surface
+    float specTight = pow(max(dot(N, H), 0.0), 200.0) * 0.12 * oceanMask * dayFactor;
+    // Broad subtle sky reflection
+    float specBroad = pow(max(dot(N, H), 0.0), 16.0) * 0.02 * oceanMask * dayFactor;
 
-    // ── Night side: deep blue ambient + warm amber city lights ──
-    vec3 nightAmbient = dayColor * vec3(0.012, 0.016, 0.032);
-    // Warm amber/golden city lights — more realistic
-    vec3 cityGlow = nightColor * vec3(2.8, 2.2, 1.1);
-    vec3 nightResult = nightAmbient + cityGlow;
+    dayLit += vec3(1.0, 0.97, 0.90) * specTight;
+    dayLit += vec3(0.45, 0.55, 0.75) * specBroad;
 
-    // Blend day and night
-    vec3 color = mix(nightResult, litDay, dayFactor);
+    // ════════════════════════════════
+    // NIGHT SIDE — sphere shape always visible
+    // ════════════════════════════════
+    // Deep blue ambient: retains shape, never pure black
+    vec3 nightAmbient = texColor * vec3(0.025, 0.030, 0.058);
 
-    // ── Atmospheric scattering at terminator — warm orange/amber ──
-    float scatterGlow = exp(-pow(NdotL / 0.28, 2.0));
-    float terrainBright = dot(dayColor, vec3(0.299, 0.587, 0.114));
-    scatterGlow *= 0.20 + terrainBright * 0.40;
-    color += vec3(0.35, 0.12, 0.02) * scatterGlow * 0.28;
+    // City lights are handled by a SEPARATE additive mesh.
+    // Do NOT blend them here to avoid doubling.
 
-    // Add specular highlights
-    color += vec3(1.0, 0.96, 0.88) * spec;
-    color += vec3(0.50, 0.60, 0.80) * spec2;
+    vec3 nightSide = nightAmbient;
+
+    // ════════════════════════════════
+    // BLEND DAY ↔ NIGHT
+    // ════════════════════════════════
+    vec3 color = mix(nightSide, dayLit, dayFactor);
+
+    // ════════════════════════════════
+    // TERMINATOR SCATTERING — warm orange/amber twilight
+    // ════════════════════════════════
+    float scatter = exp(-pow(NdotL / 0.28, 2.0));
+    color += vec3(0.28, 0.10, 0.02) * scatter * 0.22;
 
     gl_FragColor = vec4(color, 1.0);
   }
 `;
 
 // ══════════════════════════════════════════════════════════════
-// CLOUD SHADER — photographic, extremely subtle
+// CLOUD SHADER — translucent, independently rotating
 // ══════════════════════════════════════════════════════════════
 
 const cloudVertexShader = /* glsl */ `
@@ -272,28 +240,31 @@ const cloudFragmentShader = /* glsl */ `
     vec3 N = normalize(vNormalW);
     vec3 L = normalize(uSunDir);
     float NdotL = dot(N, L);
-    float light = smoothstep(-0.12, 0.40, NdotL);
 
+    // Lighting: smooth transition
+    float light = smoothstep(-0.15, 0.40, NdotL);
+
+    // Cloud texture → alpha (soft edges)
     float cloudAlpha = texture2D(uCloudMap, vUv).r;
-    // Softer edge — photographic feel
-    cloudAlpha = smoothstep(0.08, 0.85, cloudAlpha);
+    cloudAlpha = smoothstep(0.06, 0.82, cloudAlpha);
 
+    // Brightness: lit by sun on day side
     float brightness = 0.03 + 0.97 * light;
     vec3 cloudColor = vec3(brightness);
 
-    // Very subtle warm terminator scattering on clouds
-    float cloudScatter = exp(-pow(NdotL / 0.25, 2.0)) * 0.30;
+    // Warm terminator scattering
+    float cloudScatter = exp(-pow(NdotL / 0.26, 2.0)) * 0.28;
     cloudColor += vec3(0.28, 0.10, 0.02) * cloudScatter;
 
-    // Cool tint on deep night side
-    cloudColor += vec3(0.004, 0.008, 0.016) * (1.0 - light);
+    // Cool tint on night side
+    cloudColor += vec3(0.004, 0.008, 0.018) * (1.0 - light);
 
-    gl_FragColor = vec4(cloudColor, cloudAlpha * 0.22);
+    gl_FragColor = vec4(cloudColor, cloudAlpha * 0.25);
   }
 `;
 
 // ══════════════════════════════════════════════════════════════
-// ATMOSPHERE SHADER — thin Fresnel rim, physically convincing
+// ATMOSPHERE — thin Fresnel rim, physically convincing
 // ══════════════════════════════════════════════════════════════
 
 const atmoVertexShader = /* glsl */ `
@@ -319,17 +290,17 @@ const atmoFragmentShader = /* glsl */ `
     vec3 V = normalize(vViewDir);
     vec3 L = normalize(uSunDir);
 
-    // Fresnel — thin blue atmospheric rim (NASA satellite photo feel)
+    // Fresnel — thin blue atmospheric rim
     float rim = 1.0 - max(dot(V, N), 0.0);
     float intensity = pow(rim, 3.8);
 
-    // Sun-direction bias — sun side slightly brighter
+    // Sun-side bias: brighter where sun hits
     float sunFacing = max(dot(N, L), 0.0);
     intensity *= 0.40 + 0.60 * sunFacing;
 
-    // Pure blue atmospheric rim — no warm tint, no purple
+    // Pure blue rim — thin, realistic
     vec3 rimColor = vec3(0.30, 0.50, 0.92);
-    // Slightly brighter white at extreme edges
+    // Slightly brighter white at extreme limb edge
     vec3 col = mix(rimColor, vec3(0.82, 0.88, 0.96), pow(rim, 6.0) * 0.30);
 
     gl_FragColor = vec4(col, intensity * 0.22);
@@ -337,7 +308,7 @@ const atmoFragmentShader = /* glsl */ `
 `;
 
 // ══════════════════════════════════════════════════════════════
-// CITY LIGHTS SHADER — warm amber, atmospheric haze, night-only
+// CITY LIGHTS SHADER — warm amber, night-side ONLY
 // ══════════════════════════════════════════════════════════════
 
 const cityLightsVertShader = /* glsl */ `
@@ -363,22 +334,22 @@ const cityLightsFragShader = /* glsl */ `
     vec3 L = normalize(uSunDir);
     float NdotL = dot(N, L);
 
-    vec3 nightColor = texture2D(uNightMap, vUv).rgb;
+    vec3 nightTex = texture2D(uNightMap, vUv).rgb;
 
-    float luminance = dot(nightColor, vec3(0.299, 0.587, 0.114));
-    float cityMask = smoothstep(0.030, 0.16, luminance);
+    // Detect populated areas (city lights in the texture)
+    float luminance = dot(nightTex, vec3(0.299, 0.587, 0.114));
+    float cityMask = smoothstep(0.030, 0.18, luminance);
 
-    // Warm amber/golden — like real city lights from orbit
-    vec3 cityGlow = nightColor * vec3(3.2, 2.5, 1.2);
+    // Warm amber/golden color
+    vec3 cityGlow = nightTex * vec3(3.0, 2.2, 1.0);
 
-    // Night side: full strength
-    float nightVis = 1.0 - smoothstep(-0.35, 0.08, NdotL);
-    // Terminator zone: warm glow (atmospheric haze)
-    float termVis = exp(-pow(NdotL / 0.28, 2.0)) * 0.50;
-    // Day side: invisible
-    float dayVis = smoothstep(0.08, 0.40, NdotL) * 0.015;
+    // Visibility: ONLY on the night side, smooth transition
+    // Matches earth shader's dayFactor range
+    float nightVis = 1.0 - smoothstep(-0.15, 0.30, NdotL);
+    // Subtle warm glow in terminator zone
+    float termGlow = exp(-pow(NdotL / 0.26, 2.0)) * 0.25;
 
-    float visibility = clamp(nightVis + termVis + dayVis, 0.0, 1.0);
+    float visibility = clamp(nightVis + termGlow, 0.0, 1.0);
 
     gl_FragColor = vec4(cityGlow * cityMask * visibility, cityMask * visibility * 0.85);
   }
@@ -407,10 +378,8 @@ const arcFragmentShader = /* glsl */ `
   varying float vLineDistance;
 
   void main() {
-    // Base line: extremely subtle
-    float baseLine = 0.07;
+    float baseLine = 0.08;
 
-    // Traveling pulse — slow, restrained
     float pulse = 0.0;
     if (uHasPulse > 0.5) {
       float pulsePos = fract(uTime * 0.025 + uOffset);
@@ -431,38 +400,29 @@ const arcFragmentShader = /* glsl */ `
 // ══════════════════════════════════════════════════════════════
 
 function EarthMesh() {
-  const dayMap = useSafeTexture('/textures/earth-blue-marble-8k.jpg', [30, 60, 120]);
-  const nightMap = useSafeTexture('/textures/earth-night-nasa.png', [0, 0, 0]);
+  // Use the REAL Blue Marble texture (2.5MB), not the broken 8K stub.
+  const dayMap = useSafeTexture('/textures/earth-blue-marble.jpg', [30, 60, 120]);
 
   const { gl } = useThree();
   const maxAniso = gl.capabilities.getMaxAnisotropy();
-  [dayMap, nightMap].forEach(t => {
-    t.anisotropy = maxAniso;
-    t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.magFilter = THREE.LinearFilter;
-    t.generateMipmaps = true;
-  });
-
-  const matRef = useRef<THREE.ShaderMaterial>(null);
+  // eslint-disable-next-line react-hooks/immutability -- Three.js Texture properties are mutable
+  dayMap.anisotropy = maxAniso;
+  // eslint-disable-next-line react-hooks/immutability
+  dayMap.minFilter = THREE.LinearMipmapLinearFilter;
+  // eslint-disable-next-line react-hooks/immutability
+  dayMap.magFilter = THREE.LinearFilter;
+  // eslint-disable-next-line react-hooks/immutability
+  dayMap.generateMipmaps = true;
 
   const uniforms = useMemo(() => ({
-    uDayMap:   { value: dayMap },
-    uNightMap: { value: nightMap },
-    uSunDir:   { value: SUN_DIR.clone() },
-    uTime:     { value: 0 },
-  }), [dayMap, nightMap]);
-
-  useFrame(({ clock }) => {
-    if (matRef.current) {
-      matRef.current.uniforms.uTime.value = clock.getElapsedTime();
-    }
-  });
+    uDayMap: { value: dayMap },
+    uSunDir: { value: SUN_DIR.clone() },
+  }), [dayMap]);
 
   return (
     <mesh>
       <sphereGeometry args={[R, 128, 128]} />
       <shaderMaterial
-        ref={matRef}
         vertexShader={earthVertexShader}
         fragmentShader={earthFragmentShader}
         uniforms={uniforms}
@@ -477,18 +437,22 @@ function CloudMesh() {
   // eslint-disable-next-line react-hooks/immutability
   cloudMap.anisotropy = gl.capabilities.getMaxAnisotropy();
 
-  const matRef = useRef<THREE.ShaderMaterial>(null);
-
   const uniforms = useMemo(() => ({
     uCloudMap: { value: cloudMap },
     uSunDir:   { value: SUN_DIR.clone() },
   }), [cloudMap]);
 
+  // Track cloud angle independently — drifts slightly slower than Earth
+  const cloudAngle = useRef(0);
   const meshRef = useRef<THREE.Mesh>(null);
 
-  useFrame(({ clock }) => {
+  useFrame((_, delta) => {
     if (meshRef.current) {
-      meshRef.current.rotation.y = clock.getElapsedTime() * 0.010;
+      // Clouds drift -0.003 rad/s relative to Earth surface.
+      // Since the group already rotates Earth at ROT_SPEED,
+      // the cloud's own rotation is RELATIVE to the group.
+      cloudAngle.current -= 0.003 * delta;
+      meshRef.current.rotation.y = cloudAngle.current;
     }
   });
 
@@ -496,7 +460,6 @@ function CloudMesh() {
     <mesh ref={meshRef}>
       <sphereGeometry args={[CLOUD_R, 64, 64]} />
       <shaderMaterial
-        ref={matRef}
         vertexShader={cloudVertexShader}
         fragmentShader={cloudFragmentShader}
         uniforms={uniforms}
@@ -513,8 +476,6 @@ function CityLightsMesh() {
   // eslint-disable-next-line react-hooks/immutability
   nightMap.anisotropy = gl.capabilities.getMaxAnisotropy();
 
-  const matRef = useRef<THREE.ShaderMaterial>(null);
-
   const uniforms = useMemo(() => ({
     uNightMap: { value: nightMap },
     uSunDir:   { value: SUN_DIR.clone() },
@@ -524,7 +485,6 @@ function CityLightsMesh() {
     <mesh>
       <sphereGeometry args={[R * 1.002, 128, 128]} />
       <shaderMaterial
-        ref={matRef}
         vertexShader={cityLightsVertShader}
         fragmentShader={cityLightsFragShader}
         uniforms={uniforms}
@@ -614,12 +574,10 @@ function NodePoint({
 
   return (
     <group position={pos}>
-      {/* Core dot — tiny, cyan-white */}
       <mesh ref={coreRef}>
         <sphereGeometry args={[0.014, 8, 8]} />
         <meshBasicMaterial color="#EEF6FF" transparent opacity={0.85} />
       </mesh>
-      {/* Expanding pulse ring */}
       <mesh ref={ringRef} quaternion={ringQuat}>
         <ringGeometry args={[0.016, 0.022, 24]} />
         <meshBasicMaterial
@@ -631,7 +589,6 @@ function NodePoint({
           side={THREE.DoubleSide}
         />
       </mesh>
-      {/* Minimal glow halo */}
       <mesh ref={glowRef}>
         <sphereGeometry args={[0.014, 8, 8]} />
         <meshBasicMaterial
@@ -706,7 +663,7 @@ function PulseArc({
   );
 }
 
-// ── Network layer: strategic CBS connections ──
+// ── Network layer: strategic connections ──
 
 function NetworkLayer() {
   const cities = useMemo(() => [
@@ -766,7 +723,7 @@ function NetworkLayer() {
   );
 }
 
-// ── Hover tracker: projects node positions to screen, detects proximity ──
+// ── Hover tracker: projects node positions to screen for tooltips ──
 
 const _v3A = new THREE.Vector3();
 const _v3B = new THREE.Vector3();
@@ -813,7 +770,6 @@ function HoverTracker({
   useFrame(() => {
     if (!groupRef.current) return;
 
-    // Smooth mouse interpolation
     smoothMouse.current.x += (mouseNDC.current.x - smoothMouse.current.x) * 0.08;
     smoothMouse.current.y += (mouseNDC.current.y - smoothMouse.current.y) * 0.08;
 
@@ -821,18 +777,14 @@ function HoverTracker({
     let closestDist = Infinity;
 
     for (let i = 0; i < nodeWorldPositions.length; i++) {
-      // Get world position of node (apply group rotation)
-      const localPos = nodeWorldPositions[i];
-      _v3A.copy(localPos).applyMatrix4(groupRef.current.matrixWorld);
+      _v3A.copy(nodeWorldPositions[i]).applyMatrix4(groupRef.current.matrixWorld);
 
-      // Check if node is facing camera (front side of globe)
       const nodeNormal = _v3A.clone().normalize();
       const viewDir = camera.position.clone().normalize();
       const facing = nodeNormal.dot(viewDir);
 
-      if (facing < 0.15) continue; // Node is on back side or edge
+      if (facing < 0.15) continue;
 
-      // Project to screen NDC
       _v3A.project(camera);
 
       const dx = _v3A.x - smoothMouse.current.x;
@@ -849,9 +801,7 @@ function HoverTracker({
       hoveredRef.current = closestIdx;
 
       if (closestIdx !== null) {
-        // Convert NDC to screen pixels
-        const localPos = nodeWorldPositions[closestIdx];
-        _v3B.copy(localPos).applyMatrix4(groupRef.current.matrixWorld);
+        _v3B.copy(nodeWorldPositions[closestIdx]).applyMatrix4(groupRef.current.matrixWorld);
         _v3B.project(camera);
 
         const rect = gl.domElement.getBoundingClientRect();
@@ -874,7 +824,7 @@ function HoverTracker({
   return null;
 }
 
-// ── Camera rig: extremely slow cinematic drift + Apple-style cursor rotation ──
+// ── Camera rig: extremely slow cinematic drift + cursor parallax ──
 
 function CameraRig() {
   useFrame(({ camera, pointer, clock }: RootState) => {
@@ -903,31 +853,35 @@ function Scene({
   groupRef: React.RefObject<THREE.Group | null>;
   onNodeHover: (info: { index: number; screenX: number; screenY: number; name: string; label: string } | null) => void;
 }) {
+  // Accumulated rotation angle — NEVER reset, only incremented.
   const angle = useRef(-0.4);
 
   useFrame(({ pointer }, delta) => {
     if (!groupRef.current) return;
 
-    // Continuous smooth rotation
+    // ═══ PRIMARY ROTATION ═══
+    // Frame-rate independent: angle += speed × delta
+    // This ensures consistent rotation regardless of FPS.
     angle.current += ROT_SPEED * autoRotateSpeed * delta;
 
-    // Apple-like cursor interaction: ±1.1° rotation max
+    // Cursor adds a SMALL secondary offset (±1.1° max).
+    // This does NOT replace or reset the primary rotation.
     const cursorOffset = pointer.x * 0.02;
     groupRef.current.rotation.y = angle.current + cursorOffset;
 
-    // Subtle tilt from mouse
+    // Subtle tilt from mouse — secondary, does not affect Y rotation
     const targetTiltX = pointer.y * 0.015;
     const targetTiltZ = pointer.x * -0.005;
     groupRef.current.rotation.x += (targetTiltX - groupRef.current.rotation.x) * 0.004;
     groupRef.current.rotation.z += (targetTiltZ - groupRef.current.rotation.z) * 0.004;
 
-    // Floating motion — barely perceptible
+    // Barely perceptible floating motion
     groupRef.current.position.y = Math.sin(angle.current * 1.5) * 0.006;
   });
 
   return (
     <>
-      {/* Lighting — physically believable sun direction */}
+      {/* Lighting — matches fixed sun direction in WORLD SPACE */}
       <hemisphereLight args={['#1e3350', '#000004', 0.10]} />
       <directionalLight
         position={[SUN_DIR.x * 12, SUN_DIR.y * 12, SUN_DIR.z * 12]}
@@ -935,14 +889,13 @@ function Scene({
         color="#F0F4FA"
       />
       <ambientLight intensity={0.02} color="#141c28" />
-
-      {/* Very subtle fill from camera-right for shadow side dimensionality */}
       <directionalLight
         position={[5.0, -1.0, 6.0]}
         intensity={0.05}
         color="#142244"
       />
 
+      {/* Earth group — rotates as a whole */}
       <group ref={groupRef} rotation={[0.08, -0.4, 0]}>
         <EarthMesh />
         <CityLightsMesh />
@@ -961,15 +914,18 @@ function Scene({
 
 function PremiumGlobe({ className, autoRotateSpeed = 1.0, onNodeHover }: PremiumGlobeProps) {
   const groupRef = useRef<THREE.Group>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const [hoverInfo, setHoverInfo] = useState<{ index: number; screenX: number; screenY: number; name: string; label: string } | null>(null);
-  const stableOnHover = useCallback((info: { index: number; screenX: number; screenY: number; name: string; label: string } | null) => {
-    setHoverInfo(info);
-    onNodeHover?.(info);
-  }, [onNodeHover]);
+
+  const stableOnHover = useCallback(
+    (info: { index: number; screenX: number; screenY: number; name: string; label: string } | null) => {
+      setHoverInfo(info);
+      onNodeHover?.(info);
+    },
+    [onNodeHover],
+  );
 
   return (
-    <div ref={containerRef} className={className} style={{ background: 'transparent' }}>
+    <div className={className} style={{ background: 'transparent' }}>
       <div style={{ position: 'relative', width: '100%', height: '100%' }}>
         <Canvas
           dpr={[1, 1.5]}

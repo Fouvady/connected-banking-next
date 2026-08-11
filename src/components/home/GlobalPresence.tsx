@@ -178,7 +178,7 @@ export default function GlobalPresence() {
           className="relative z-10 w-full h-[650px] sm:h-[780px] md:h-[900px] lg:h-[1000px]"
         >
           <GlobeErrorBoundary>
-            <PremiumGlobe className="absolute inset-0" autoRotateSpeed={0.5} />
+            <PremiumGlobe className="absolute inset-0" autoRotateSpeed={1.0} />
           </GlobeErrorBoundary>
         </motion.div>
 
