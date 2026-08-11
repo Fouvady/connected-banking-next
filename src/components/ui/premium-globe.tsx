@@ -836,8 +836,11 @@ function Scene({
   useFrame(({ pointer }, delta) => {
     if (!groupRef.current) return;
 
+    // Clamp delta to prevent huge jumps when resuming from paused frameloop
+    const dt = Math.min(delta, 1 / 30);
+
     // ═══ PRIMARY ROTATION ═══
-    angle.current += ROT_SPEED * autoRotateSpeed * delta;
+    angle.current += ROT_SPEED * autoRotateSpeed * dt;
 
     const cursorOffset = pointer.x * 0.02;
     groupRef.current.rotation.y = angle.current + cursorOffset;
@@ -850,6 +853,9 @@ function Scene({
 
     // Floating motion
     groupRef.current.position.y = Math.sin(angle.current * 1.5) * 0.006;
+
+    // Force matrix update so object-space sun dir stays in sync
+    groupRef.current.updateMatrixWorld(true);
   });
 
   return (
@@ -887,9 +893,20 @@ function useCanvasVisibility(containerRef: React.RefObject<HTMLDivElement | null
     const el = containerRef.current;
     if (!el) return;
 
+    // Hysteresis: require more visibility to show, less to hide.
+    // Prevents rapid toggling at the scroll boundary.
+    let isRunning = true;
     const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
-      { threshold: 0.05 },
+      ([entry]) => {
+        if (entry.isIntersecting && !isRunning) {
+          isRunning = true;
+          setVisible(true);
+        } else if (!entry.isIntersecting && isRunning && entry.intersectionRatio < 0.02) {
+          isRunning = false;
+          setVisible(false);
+        }
+      },
+      { threshold: [0, 0.05, 0.1] },
     );
     observer.observe(el);
     return () => observer.disconnect();
