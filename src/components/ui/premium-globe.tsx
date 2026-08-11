@@ -884,44 +884,13 @@ function Scene({
   );
 }
 
-// ── Intersection Observer hook — pauses canvas when off-screen ──
 
-function useCanvasVisibility(containerRef: React.RefObject<HTMLDivElement | null>) {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    // Hysteresis: require more visibility to show, less to hide.
-    // Prevents rapid toggling at the scroll boundary.
-    let isRunning = true;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !isRunning) {
-          isRunning = true;
-          setVisible(true);
-        } else if (!entry.isIntersecting && isRunning && entry.intersectionRatio < 0.02) {
-          isRunning = false;
-          setVisible(false);
-        }
-      },
-      { threshold: [0, 0.05, 0.1] },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [containerRef]);
-
-  return visible;
-}
 
 // ── Main Export ────────────────────────────────────────────────
 
 function PremiumGlobe({ className, autoRotateSpeed = 1.0, onNodeHover }: PremiumGlobeProps) {
   const groupRef = useRef<THREE.Group>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const [hoverInfo, setHoverInfo] = useState<{ index: number; screenX: number; screenY: number; name: string; label: string } | null>(null);
-  const isVisible = useCanvasVisibility(containerRef);
 
   const stableOnHover = useCallback(
     (info: { index: number; screenX: number; screenY: number; name: string; label: string } | null) => {
@@ -932,11 +901,11 @@ function PremiumGlobe({ className, autoRotateSpeed = 1.0, onNodeHover }: Premium
   );
 
   return (
-    <div ref={containerRef} className={className} style={{ background: 'transparent' }}>
+    <div className={className} style={{ background: 'transparent' }}>
       <div style={{ position: 'relative', width: '100%', height: '100%' }}>
         <Canvas
           dpr={[1, 1.5]}
-          frameloop={isVisible ? 'always' : 'never'}
+          frameloop="always"
           gl={{
             antialias: false,
             alpha: true,
