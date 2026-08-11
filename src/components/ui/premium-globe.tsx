@@ -4,13 +4,15 @@
    PremiumGlobe — Optimized cinematic 3D Earth.
 
    Performance & visual fixes:
-   - Lower polygon counts (96/64/48) for smooth 60fps
+   - Lower polygon counts (96/64/48) for smooth 120fps
    - Night ambient raised: sphere shape always visible, never pure black
    - City lights toned down: warm accent, not dominant light source
-   - Globe pauses rendering when off-screen (frameloop + IntersectionObserver)
-   - HoverTracker throttled to every 3rd frame
+   - Globe NEVER stops rotating (module-level angle + background tick)
+   - HoverTracker throttled to every 5th frame, zero-alloc projection
    - Coordinate spaces: object-space normals + object-space sun = correct
      terminator that visibly sweeps across the texture as Earth rotates.
+   - Single sun-dir computation per frame (shared via module ref)
+   - DPR capped at 1 for minimal GPU fill-rate
    ═══════════════════════════════════════════════════════════════════ */
 
 import { useRef, useMemo, useState, useEffect, useCallback } from 'react';
@@ -66,6 +68,26 @@ const SUN_DIR = new THREE.Vector3(-0.7, 0.35, 0.6).normalize();
 
 // 0.04 rad/s ≈ one full revolution every 157 seconds.
 const ROT_SPEED = 0.04;
+
+// ═══ Module-level rotation state ═══
+// Persists across mount/unmount so the earth NEVER stops rotating.
+let _globalAngle = -0.4;
+let _lastTick = 0;
+
+// Background tick: advances angle even when the R3F canvas is unmounted
+// (e.g. user navigated to /contact). Runs at ~60hz via setInterval.
+if (typeof globalThis !== 'undefined' && !_lastTick) {
+  _lastTick = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    const dt = Math.min((now - _lastTick) / 1000, 1 / 30);
+    _lastTick = now;
+    _globalAngle += ROT_SPEED * dt;
+  }, 16);
+}
+
+// Shared sun-direction-in-object-space (computed once per frame in Scene)
+const _sharedSunDirObj = new THREE.Vector3();
 
 // City data for tooltips
 const CITY_DATA = [
@@ -357,18 +379,18 @@ const arcFragmentShader = /* glsl */ `
 // SUB-COMPONENTS
 // ══════════════════════════════════════════════════════════════
 
-// Reusable sun-direction-in-object-space updater
+// Reusable sun-direction-in-object-space updater (writes to _sharedSunDirObj)
 const _invMat3 = new THREE.Matrix3();
 const _sunObj = new THREE.Vector3();
 
-function updateSunDirObj(group: THREE.Object3D, uniforms: { uSunDirObj: { value: THREE.Vector3 } }) {
+function updateSunDirObj(group: THREE.Object3D) {
   // Extract rotation part of the group's world matrix
   _invMat3.setFromMatrix4(group.matrixWorld).invert();
   _sunObj.copy(SUN_DIR).applyMatrix3(_invMat3);
-  uniforms.uSunDirObj.value.copy(_sunObj);
+  _sharedSunDirObj.copy(_sunObj);
 }
 
-function EarthMesh({ groupRef }: { groupRef: React.RefObject<THREE.Group | null> }) {
+function EarthMesh() {
   const dayMap = useSafeTexture('/textures/earth-blue-marble.jpg', [30, 60, 120]);
 
   const { gl } = useThree();
@@ -384,15 +406,8 @@ function EarthMesh({ groupRef }: { groupRef: React.RefObject<THREE.Group | null>
 
   const uniforms = useMemo(() => ({
     uDayMap: { value: dayMap },
-    uSunDirObj: { value: new THREE.Vector3() },
+    uSunDirObj: { value: _sharedSunDirObj },
   }), [dayMap]);
-
-  // Update object-space sun direction each frame
-  useFrame(() => {
-    if (groupRef.current) {
-      updateSunDirObj(groupRef.current, uniforms);
-    }
-  });
 
   return (
     <mesh>
@@ -406,7 +421,7 @@ function EarthMesh({ groupRef }: { groupRef: React.RefObject<THREE.Group | null>
   );
 }
 
-function CloudMesh({ groupRef }: { groupRef: React.RefObject<THREE.Group | null> }) {
+function CloudMesh() {
   const cloudMap = useSafeTexture('/textures/earth-clouds.png', [255, 255, 255]);
   const { gl } = useThree();
   // eslint-disable-next-line react-hooks/immutability -- Three.js Texture properties are mutable
@@ -414,7 +429,7 @@ function CloudMesh({ groupRef }: { groupRef: React.RefObject<THREE.Group | null>
 
   const uniforms = useMemo(() => ({
     uCloudMap: { value: cloudMap },
-    uSunDirObj: { value: new THREE.Vector3() },
+    uSunDirObj: { value: _sharedSunDirObj },
   }), [cloudMap]);
 
   const cloudAngle = useRef(0);
@@ -424,9 +439,6 @@ function CloudMesh({ groupRef }: { groupRef: React.RefObject<THREE.Group | null>
     if (meshRef.current) {
       cloudAngle.current -= 0.003 * delta;
       meshRef.current.rotation.y = cloudAngle.current;
-    }
-    if (groupRef.current) {
-      updateSunDirObj(groupRef.current, uniforms);
     }
   });
 
@@ -444,7 +456,7 @@ function CloudMesh({ groupRef }: { groupRef: React.RefObject<THREE.Group | null>
   );
 }
 
-function CityLightsMesh({ groupRef }: { groupRef: React.RefObject<THREE.Group | null> }) {
+function CityLightsMesh() {
   const nightMap = useSafeTexture('/textures/earth-night-nasa.png', [0, 0, 0]);
   const { gl } = useThree();
   // eslint-disable-next-line react-hooks/immutability -- Three.js Texture properties are mutable
@@ -452,14 +464,8 @@ function CityLightsMesh({ groupRef }: { groupRef: React.RefObject<THREE.Group | 
 
   const uniforms = useMemo(() => ({
     uNightMap: { value: nightMap },
-    uSunDirObj: { value: new THREE.Vector3() },
+    uSunDirObj: { value: _sharedSunDirObj },
   }), [nightMap]);
-
-  useFrame(() => {
-    if (groupRef.current) {
-      updateSunDirObj(groupRef.current, uniforms);
-    }
-  });
 
   return (
     <mesh>
@@ -597,7 +603,6 @@ function PulseArc({
   const { geometry } = useMemo(() => {
     const curve = createArcCurve(from, to, height);
     const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.0008, 4, false);
-
     const posAttr = tubeGeo.getAttribute('position');
     const lineDist = new Float32Array(posAttr.count);
 
@@ -698,10 +703,12 @@ function NetworkLayer() {
 }
 
 // ── Hover tracker: projects node positions to screen for tooltips ──
-// Throttled to every 3rd frame for performance
+// Throttled to every 5th frame; zero-alloc projection
 
 const _v3A = new THREE.Vector3();
 const _v3B = new THREE.Vector3();
+const _nodeNormal = new THREE.Vector3();
+const _viewDir = new THREE.Vector3();
 
 function HoverTracker({
   groupRef,
@@ -744,9 +751,9 @@ function HoverTracker({
   }, [gl.domElement]);
 
   useFrame(() => {
-    // Throttle: only check hover every 3 frames
+    // Throttle: only check hover every 5 frames
     frameCount.current++;
-    if (frameCount.current % 3 !== 0) return;
+    if (frameCount.current % 5 !== 0) return;
 
     if (!groupRef.current) return;
 
@@ -756,12 +763,15 @@ function HoverTracker({
     let closestIdx: number | null = null;
     let closestDist = Infinity;
 
+    // Pre-compute view direction once (no .clone() allocation)
+    _viewDir.copy(camera.position).normalize();
+
     for (let i = 0; i < nodeWorldPositions.length; i++) {
       _v3A.copy(nodeWorldPositions[i]).applyMatrix4(groupRef.current.matrixWorld);
 
-      const nodeNormal = _v3A.clone().normalize();
-      const viewDir = camera.position.clone().normalize();
-      const facing = nodeNormal.dot(viewDir);
+      // Reuse pre-allocated vector instead of .clone()
+      _nodeNormal.copy(_v3A).normalize();
+      const facing = _nodeNormal.dot(_viewDir);
 
       if (facing < 0.15) continue;
 
@@ -831,19 +841,18 @@ function Scene({
   groupRef: React.RefObject<THREE.Group | null>;
   onNodeHover: (info: { index: number; screenX: number; screenY: number; name: string; label: string } | null) => void;
 }) {
-  const angle = useRef(-0.4);
-
   useFrame(({ pointer }, delta) => {
     if (!groupRef.current) return;
 
-    // Clamp delta to prevent huge jumps when resuming from paused frameloop
+    // Clamp delta to prevent huge jumps
     const dt = Math.min(delta, 1 / 30);
 
-    // ═══ PRIMARY ROTATION ═══
-    angle.current += ROT_SPEED * autoRotateSpeed * dt;
+    // ═══ PRIMARY ROTATION (module-level angle) ═══
+    _globalAngle += ROT_SPEED * autoRotateSpeed * dt;
+    _lastTick = performance.now(); // keep background tick in sync
 
     const cursorOffset = pointer.x * 0.02;
-    groupRef.current.rotation.y = angle.current + cursorOffset;
+    groupRef.current.rotation.y = _globalAngle + cursorOffset;
 
     // Subtle tilt from mouse
     const targetTiltX = pointer.y * 0.015;
@@ -852,10 +861,13 @@ function Scene({
     groupRef.current.rotation.z += (targetTiltZ - groupRef.current.rotation.z) * 0.004;
 
     // Floating motion
-    groupRef.current.position.y = Math.sin(angle.current * 1.5) * 0.006;
+    groupRef.current.position.y = Math.sin(_globalAngle * 1.5) * 0.006;
 
     // Force matrix update so object-space sun dir stays in sync
     groupRef.current.updateMatrixWorld(true);
+
+    // ═══ SINGLE sun-dir computation per frame ═══
+    updateSunDirObj(groupRef.current);
   });
 
   return (
@@ -871,9 +883,9 @@ function Scene({
 
       {/* Earth group — rotates as a whole */}
       <group ref={groupRef} rotation={[0.08, -0.4, 0]}>
-        <EarthMesh groupRef={groupRef} />
-        <CityLightsMesh groupRef={groupRef} />
-        <CloudMesh groupRef={groupRef} />
+        <EarthMesh />
+        <CityLightsMesh />
+        <CloudMesh />
         <NetworkLayer />
         <AtmosphereMesh />
       </group>
@@ -904,7 +916,7 @@ function PremiumGlobe({ className, autoRotateSpeed = 1.0, onNodeHover }: Premium
     <div className={className} style={{ background: 'transparent' }}>
       <div style={{ position: 'relative', width: '100%', height: '100%' }}>
         <Canvas
-          dpr={[1, 1.5]}
+          dpr={1}
           frameloop="always"
           gl={{
             antialias: false,

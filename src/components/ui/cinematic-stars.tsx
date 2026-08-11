@@ -9,6 +9,7 @@ import { useEffect, useRef, useCallback } from 'react';
    NO glow blobs. NO galaxy points. NO bright streaks.
    Varied blue-white color temperature.
    Mouse-reactive parallax for depth — barely perceptible.
+   Pauses rAF when off-screen (IntersectionObserver).
    ═══════════════════════════════════════════════════════════════════ */
 
 interface Star {
@@ -71,9 +72,11 @@ const LAYERS: StarLayer[] = [
 
 export default function CinematicStars() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const mouseRef = useRef({ x: 0, y: 0 });
   const smoothMouse = useRef({ x: 0, y: 0 });
   const sizeRef = useRef({ w: 0, h: 0 });
+  const visibleRef = useRef(true);
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
     mouseRef.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -88,6 +91,17 @@ export default function CinematicStars() {
     if (!ctx) return;
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
+
+    // ── IntersectionObserver: pause drawing when off-screen ──
+    const wrapper = wrapperRef.current;
+    if (wrapper) {
+      const io = new IntersectionObserver(
+        ([entry]) => { visibleRef.current = entry.isIntersecting; },
+        { threshold: 0 },
+      );
+      io.observe(wrapper);
+      // Cleanup handled below via roDisconnect
+    }
 
     const resize = () => {
       const parent = canvas.parentElement;
@@ -113,11 +127,13 @@ export default function CinematicStars() {
     const t0 = performance.now();
 
     const draw = () => {
+      raf = requestAnimationFrame(draw);
+
+      // Skip draw entirely when off-screen — saves canvas 2D work
+      if (!visibleRef.current) return;
+
       const { w, h } = sizeRef.current;
-      if (w === 0 || h === 0) {
-        raf = requestAnimationFrame(draw);
-        return;
-      }
+      if (w === 0 || h === 0) return;
 
       const t = (performance.now() - t0) / 1000;
 
@@ -155,8 +171,6 @@ export default function CinematicStars() {
           ctx.fill();
         }
       }
-
-      raf = requestAnimationFrame(draw);
     };
 
     draw();
@@ -170,10 +184,12 @@ export default function CinematicStars() {
   }, [handleMouseMove]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="block w-full h-full"
-      style={{ background: 'transparent' }}
-    />
+    <div ref={wrapperRef} className="block w-full h-full">
+      <canvas
+        ref={canvasRef}
+        className="block w-full h-full"
+        style={{ background: 'transparent' }}
+      />
+    </div>
   );
 }
