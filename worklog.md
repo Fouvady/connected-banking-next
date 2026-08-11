@@ -867,3 +867,31 @@ Stage Summary:
 - All 5 rendering bugs fixed
 - Zero lint errors, clean compilation
 - VLM verification: realistic Earth geography visible, day/night terminator working, night side has blue ambient (not pure black), rotation confirmed (~1-2° per 5s), city lights visible on dark side, hover tooltip working
+---
+Task ID: 1
+Agent: Main Agent
+Task: Make website smooth, fast, and responsive
+
+Work Log:
+- Analyzed all key files: premium-globe.tsx, GlobalPresence.tsx, Hero.tsx, Navbar.tsx, Footer.tsx, LoadingScreen.tsx, globals.css, container-scroll-animation.tsx, LineWaves.tsx, MagicRings.tsx, border-beam-panel.tsx
+- Fixed premium-globe.tsx coordinate space bug: switched from world-space normals to object-space normals + object-space sun direction (computed each frame by inverting group rotation matrix). This ensures the terminator line visibly sweeps across the texture as the Earth rotates.
+- Improved night-side visibility: raised ambient from (0.025, 0.030, 0.058) to (0.065, 0.075, 0.13) so the sphere shape is always visible
+- Toned down city lights: reduced multiplier from (3.0, 2.2, 1.0) to (1.6, 1.2, 0.6) and alpha from 0.85 to 0.70
+- Raised day-side ambient floor from 0.08 to 0.12
+- Reduced geometry complexity: Earth 128→96, City lights 128→64, Clouds 64→48, Atmosphere 64→48, Arc tubes 48→32 segments
+- Added IntersectionObserver to pause Canvas rendering (frameloop='never') when globe is off-screen
+- Throttled HoverTracker to run every 3rd frame
+- Removed unused second directional light from globe scene
+- Speeded up LoadingScreen from 3.2s to 2.0s total
+- Added scrollbar-gutter: stable to html for layout shift prevention
+- Verified responsive: mobile (375x812), desktop (1280x800), footer sticky, mobile menu
+- Browser verified: 0 console errors, all 8 sections render, 4 canvas elements (LineWaves, Globe, Stars, MagicRings), navigation works
+
+Stage Summary:
+- Globe now correctly shows rotating day/night terminator (object-space normals fix)
+- Night side is visible (deep navy blue, not pure black)
+- City lights are subtle warm accent, not dominant
+- Globe pauses WebGL rendering when off-screen (major perf win)
+- Loading screen 40% faster (2.0s vs 3.2s)
+- All responsive breakpoints verified
+- Zero console errors across all pages

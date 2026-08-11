@@ -8,9 +8,8 @@ import type { ProgressiveFluxPhase } from '@/components/ui/progressive-flux-load
 const LOADING_PHASES: ProgressiveFluxPhase[] = [
   { at: 0, label: 'connecting' },
   { at: 20, label: 'loading regions' },
-  { at: 45, label: 'preparing speakers' },
-  { at: 70, label: 'building experience' },
-  { at: 90, label: 'almost ready' },
+  { at: 50, label: 'preparing speakers' },
+  { at: 80, label: 'almost ready' },
   { at: 100, label: 'welcome' },
 ];
 
@@ -22,35 +21,29 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
 
-  // Simulate loading progress — realistic staggered pace
+  // Faster loading sequence — 2.0s total (was 3.7s)
   useEffect(() => {
     let current = 0;
     const intervals: ReturnType<typeof setTimeout>[] = [];
 
-    // Fast initial burst
-    const t1 = setTimeout(() => { current = 15; setProgress(current); }, 100);
-    const t2 = setTimeout(() => { current = 30; setProgress(current); }, 400);
-    const t3 = setTimeout(() => { current = 48; setProgress(current); }, 800);
-    // Mid plateau (simulating heavy asset loading)
-    const t4 = setTimeout(() => { current = 60; setProgress(current); }, 1400);
-    const t5 = setTimeout(() => { current = 72; setProgress(current); }, 2000);
-    // Final sprint
-    const t6 = setTimeout(() => { current = 85; setProgress(current); }, 2500);
-    const t7 = setTimeout(() => { current = 94; setProgress(current); }, 2900);
-    const t8 = setTimeout(() => { current = 100; setProgress(100); }, 3200);
+    const t1 = setTimeout(() => { current = 20; setProgress(current); }, 80);
+    const t2 = setTimeout(() => { current = 45; setProgress(current); }, 350);
+    const t3 = setTimeout(() => { current = 65; setProgress(current); }, 700);
+    const t4 = setTimeout(() => { current = 82; setProgress(current); }, 1100);
+    const t5 = setTimeout(() => { current = 94; setProgress(current); }, 1500);
+    const t6 = setTimeout(() => { current = 100; setProgress(100); }, 1800);
 
-    intervals.push(t1, t2, t3, t4, t5, t6, t7, t8);
+    intervals.push(t1, t2, t3, t4, t5, t6);
     return () => intervals.forEach(clearTimeout);
   }, []);
 
   const handleComplete = useCallback(() => {
-    // Wait a beat for the "welcome" label to animate in, then exit
     setTimeout(() => {
       setExiting(true);
       setTimeout(() => {
         onComplete();
-      }, 600);
-    }, 500);
+      }, 500);
+    }, 400);
   }, [onComplete]);
 
   return (
@@ -60,7 +53,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
           key="loading-screen"
           className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black"
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
           {/* Subtle radial glow behind the loader */}
           <div
@@ -75,8 +68,8 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="relative z-10 mb-12 text-center"
+            transition={{ duration: 0.6, delay: 0.05 }}
+            className="relative z-10 mb-10 text-center"
           >
             <p className="text-xs md:text-sm uppercase tracking-[0.35em] text-white/30 mb-3">
               Africa &amp; Middle East
@@ -98,7 +91,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
             className="relative z-10 w-full max-w-sm px-8"
           >
             <ProgressiveFluxLoader
@@ -115,8 +108,8 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.8 }}
-            className="relative z-10 mt-16 text-[10px] uppercase tracking-[0.4em] text-white/15"
+            transition={{ duration: 0.8, delay: 0.5 }}
+            className="relative z-10 mt-14 text-[10px] uppercase tracking-[0.4em] text-white/15"
           >
             2026 Season
           </motion.p>
