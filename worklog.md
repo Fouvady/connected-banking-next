@@ -909,3 +909,28 @@ Stage Summary:
 - GlobalPresence.tsx: Removed film grain overlay (1.5% opacity + SVG filter + mix-blend-mode:overlay was causing expensive full-section compositing every frame)
 - cinematic-stars.tsx: Added IntersectionObserver to pause canvas 2D rAF loop when section is off-screen
 - globals.css: GPU layer promotion via `will-change` on .glass-navbar (backdrop-filter), .testimonial-border, .glow-border (animated conic-gradient), .animate-marquee (transform); Reduced navbar backdrop-filter transition from 600ms to 200ms; Added `backface-visibility: hidden` to navbar
+---
+Task ID: 1
+Agent: Main Orchestrator
+Task: Global Presence — Final Cinematic Refinement & Technical Correction
+
+Work Log:
+- Analyzed existing premium-globe.tsx (989 lines), GlobalPresence.tsx, cinematic-stars.tsx, page.tsx, data.ts
+- Identified 30 refinement points from the user specification
+- Rewrote premium-globe.tsx with comprehensive shader and architecture refinements
+- Updated GlobalPresence.tsx with subtle typography improvement and scroll entrance preservation
+- Verified cinematic-stars.tsx already has correct multi-depth parallax
+- ESLint passes clean
+- Dev server compiles successfully
+
+Stage Summary:
+- Earth shader: wider terminator (smoothstep -0.18 to 0.35), warm twilight band, deep blue twilight, dual atmospheric scatter
+- City lights: 20% intensity reduction, dual-layer mask (sharp + soft) for atmospheric diffusion, smoother night-side transition
+- Clouds: independent rotation at ~0.90x Earth speed, wrap lighting, warm day / blue night, terminator scatter
+- Atmosphere: sun-side Fresnel enhancement, night-side suppression, thinner profile (pow 4.0)
+- Arc pulses: staggered (3 of 7 active), slower speed (0.018), subtle head + trail effect
+- Markers: delayed fade-in (3.0-4.5s after mount), reduced size/brightness, slower pulse
+- Tooltip: 3-line layout (city, date, event name), refined glass morphism
+- Cursor tilt: refined to ~1.3° X / ~0.6° Z, slower lerp (0.003)
+- Camera drift: further reduced for more monumental feel
+- Single animation loop maintained, module-level rotation state preserved

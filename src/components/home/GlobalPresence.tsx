@@ -33,7 +33,12 @@ const CinematicStars = dynamic(
 );
 
 // ── Animation variants — cinematic reveal sequence ──
-// Stars → Globe → Eyebrow → Heading → Subtitle → Markers
+// 1. Stars fade in (0s)
+// 2. Earth gradually becomes visible (0.5s)
+// 3. Eyebrow label (2.0s)
+// 4. Heading (2.3s)
+// 5. Subtitle (2.6s)
+// 6. Location markers — handled inside Three.js (3.0-4.5s)
 
 const starsVariants = {
   hidden: { opacity: 0 },
@@ -91,8 +96,8 @@ export default function GlobalPresence() {
         {/* ══════════════════════════════════════════════════════════════
             DEPTH LAYERS (back → front):
             1. Cinematic starfield (3 parallax layers, extremely sparse)
-            2. Faint deep-space nebula (2-3% opacity)
-            3. Earth + atmosphere + clouds (R3F Canvas)
+            2. Faint deep-space atmosphere (barely perceptible)
+            3. Earth + atmosphere + clouds + markers (R3F Canvas)
             4. HTML text + UI
             ══════════════════════════════════════════════════════════════ */}
 
@@ -106,14 +111,14 @@ export default function GlobalPresence() {
           <CinematicStars />
         </motion.div>
 
-        {/* LAYER 2: Faint deep-space nebula — barely perceptible, 2-3% */}
+        {/* LAYER 2: Faint deep-space atmosphere — 2-3% opacity, barely perceptible */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
           variants={starsVariants}
           className="absolute inset-0 z-[1] pointer-events-none"
           style={{
-            background: 'radial-gradient(ellipse 80% 60% at 55% 45%, rgba(20, 50, 120, 0.025) 0%, transparent 70%)',
+            background: 'radial-gradient(ellipse 80% 60% at 55% 45%, rgba(18, 45, 110, 0.022) 0%, transparent 70%)',
           }}
         />
 
@@ -139,7 +144,7 @@ export default function GlobalPresence() {
           </div>
         </motion.div>
 
-        {/* Heading — clean white, no neon glow */}
+        {/* Heading — clean white, bold, no glow */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
@@ -158,14 +163,14 @@ export default function GlobalPresence() {
           </h2>
         </motion.div>
 
-        {/* Subtitle — cool white/gray, ~75% opacity */}
+        {/* Subtitle — slightly improved readability (78% vs 72%) */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
           variants={subtitleVariants}
           className="relative z-20 pb-4 text-center pointer-events-none"
         >
-          <p className="subtitle-editorial max-w-[420px] mx-auto px-4" style={{ color: 'rgba(255, 255, 255, 0.72)' }}>
+          <p className="subtitle-editorial max-w-[420px] mx-auto px-4" style={{ color: 'rgba(255, 255, 255, 0.78)' }}>
             Across 8 strategic markets spanning Africa and the Middle East
           </p>
         </motion.div>
@@ -237,9 +242,6 @@ export default function GlobalPresence() {
           ))}
         </div>
       </div>
-
-      {/* ── Film grain overlay removed (1.5% opacity + mix-blend-mode: overlay
-          caused a full-section expensive composite every frame; visually imperceptible) ── */}
     </section>
   );
 }
