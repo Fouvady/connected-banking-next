@@ -23,7 +23,6 @@
 import { useRef, useMemo, useState, useEffect, useCallback } from 'react';
 import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useMarketInteraction, REGION_TO_GLOBE_MARKER, GLOBE_MARKER_TO_REGION } from '@/store/market-interaction';
 
 // ── Safe Texture Loader (never throws) ─────────────────────────
 function makeFallbackTex(r: number, g: number, b: number): THREE.DataTexture {
@@ -613,48 +612,33 @@ function NodePoint({
     );
   }, [pos]);
 
-  // Precompute which region this globe marker represents (for bidirectional hover)
-  const correspondingRegion = useMemo(() => {
-    for (const [regionIdx, markerIdx] of Object.entries(REGION_TO_GLOBE_MARKER)) {
-      if (markerIdx === index) return Number(regionIdx);
-    }
-    return null;
-  }, [index]);
-
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     const phase = index * 2.1;
 
-    // Check if this marker's corresponding region card is being hovered
-    const { hoveredRegionIndex, hoverSource } = useMarketInteraction.getState();
-    const isHighlighted = hoveredRegionIndex !== null &&
-      hoverSource === 'card' &&
-      correspondingRegion === hoveredRegionIndex;
-    const hBoost = isHighlighted ? 2.2 : 1.0;
-
-    // Subtle pulse — very restrained, brighter when highlighted
-    const pulse = (0.88 + Math.sin(t * 0.8 + phase) * 0.12) * hBoost;
+    // Subtle pulse — very restrained
+    const pulse = 0.88 + Math.sin(t * 0.8 + phase) * 0.12;
     if (coreRef.current) {
       coreRef.current.scale.setScalar(pulse);
       (coreRef.current.material as THREE.MeshBasicMaterial).opacity =
-        Math.min(1.0, (0.75 + Math.sin(t * 0.8 + phase) * 0.12) * hBoost);
+        0.75 + Math.sin(t * 0.8 + phase) * 0.12;
     }
 
-    // Expanding ring — brighter when highlighted
+    // Expanding ring — very subtle, slow
     if (ringRef.current) {
       const cycle = ((t * 0.7 + phase * 0.5) % 6.0) / 6.0;
       const ringScale = 1.0 + cycle * 3.0;
       ringRef.current.scale.setScalar(ringScale);
       (ringRef.current.material as THREE.MeshBasicMaterial).opacity =
-        (0.12 * (1.0 - cycle) * (1.0 - cycle)) * hBoost;
+        0.12 * (1.0 - cycle) * (1.0 - cycle);
     }
 
-    // Soft glow halo — more visible when highlighted
+    // Soft glow halo
     if (glowRef.current) {
-      const s = pulse * (isHighlighted ? 3.0 : 2.0);
+      const s = pulse * 2.0;
       glowRef.current.scale.setScalar(s);
       (glowRef.current.material as THREE.MeshBasicMaterial).opacity =
-        (isHighlighted ? 0.08 : 0.025) + Math.sin(t * 0.8 + phase) * 0.012;
+        0.025 + Math.sin(t * 0.8 + phase) * 0.012;
     }
   });
 
@@ -919,15 +903,6 @@ function HoverTracker({
       hoveredRef.current = closestIdx;
 
       if (closestIdx !== null) {
-        // Bidirectional: notify cards if this marker maps to a region
-        const { hoverSource } = useMarketInteraction.getState();
-        if (hoverSource !== 'card') {
-          const regionIdx = GLOBE_MARKER_TO_REGION[closestIdx];
-          if (regionIdx !== undefined) {
-            useMarketInteraction.getState().setHoveredRegion(regionIdx, 'globe');
-          }
-        }
-
         _v3B.copy(nodeWorldPositions[closestIdx]).applyMatrix4(groupRef.current.matrixWorld);
         _v3B.project(camera);
 
@@ -945,11 +920,6 @@ function HoverTracker({
           label: CITY_DATA[closestIdx].label,
         });
       } else {
-        // Bidirectional: clear only if we were the source
-        const { hoverSource } = useMarketInteraction.getState();
-        if (hoverSource === 'globe') {
-          useMarketInteraction.getState().setHoveredRegion(null);
-        }
         onHover(null);
       }
     }
