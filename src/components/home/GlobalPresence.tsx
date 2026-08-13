@@ -1,13 +1,13 @@
 'use client';
 
-import React, { Component, type ReactNode } from 'react';
+import React, { Component, type ReactNode, useState, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, ArrowRight } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { regions } from '@/lib/data';
 import { useNavigation } from '@/store/navigation';
 import { useScrollReveal } from '@/hooks/use-animations';
-import { BorderBeamPanel } from '@/components/ui/border-beam-panel';
+import { MarketCard } from '@/components/ui/market-card';
+import { useMarketInteraction } from '@/store/market-interaction';
 
 // ── Error Boundary to isolate Globe crashes ──
 class GlobeErrorBoundary extends Component<
@@ -33,13 +33,6 @@ const CinematicStars = dynamic(
 );
 
 // ── Animation variants — cinematic reveal sequence ──
-// 1. Stars fade in (0s)
-// 2. Earth gradually becomes visible (0.5s)
-// 3. Eyebrow label (2.0s)
-// 4. Heading (2.3s)
-// 5. Subtitle (2.6s)
-// 6. Location markers — handled inside Three.js (3.0-4.5s)
-
 const starsVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -80,9 +73,63 @@ const subtitleVariants = {
   },
 };
 
+// Market index section — wave entrance
+const marketContainerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.035, delayChildren: 0.2 },
+  },
+};
+
+const marketItemVariants = {
+  hidden: { opacity: 0, y: 24, filter: 'blur(3px)' },
+  visible: {
+    opacity: 1, y: 0, filter: 'blur(0px)',
+    transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
+  },
+};
+
+const marketHeaderVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: {
+    opacity: 1, y: 0,
+    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.05 },
+  },
+};
+
+// Split regions into 2 rows of 4 for the flex expansion layout
+const ROW_1 = regions.slice(0, 4);
+const ROW_2 = regions.slice(4, 8);
+
 export default function GlobalPresence() {
   const navigate = useNavigation((s) => s.navigate);
   const { ref, isVisible } = useScrollReveal(0.05);
+  const [localHover, setLocalHover] = useState<number | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Shared state for globe ↔ card interaction
+  const { hoveredRegionIndex, hoverSource, setHoveredRegion } = useMarketInteraction();
+
+  // The effective hover index: local hover (from this section) takes priority,
+  // unless the globe is being hovered (then globe wins)
+  const effectiveHover =
+    hoverSource === 'globe' ? hoveredRegionIndex :
+    localHover;
+
+  const handleCardHoverStart = useCallback((index: number) => {
+    setLocalHover(index);
+    setHoveredRegion(index, 'card');
+  }, [setHoveredRegion]);
+
+  const handleCardHoverEnd = useCallback(() => {
+    setLocalHover(null);
+    setHoveredRegion(null, 'card');
+  }, [setHoveredRegion]);
+
+  const handleCardClick = useCallback((slug: string) => {
+    navigate(slug);
+  }, [navigate]);
 
   return (
     <section
@@ -90,18 +137,10 @@ export default function GlobalPresence() {
       className="relative w-full overflow-hidden"
       ref={ref}
     >
-      {/* ── Globe Area ── */}
+      {/* ══ GLOBE AREA ══ */}
       <div className="relative w-full bg-black">
 
-        {/* ══════════════════════════════════════════════════════════════
-            DEPTH LAYERS (back → front):
-            1. Cinematic starfield (3 parallax layers, extremely sparse)
-            2. Faint deep-space atmosphere (barely perceptible)
-            3. Earth + atmosphere + clouds + markers (R3F Canvas)
-            4. HTML text + UI
-            ══════════════════════════════════════════════════════════════ */}
-
-        {/* LAYER 1: Cinematic starfield — fade in first */}
+        {/* LAYER 1: Cinematic starfield */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
@@ -111,7 +150,7 @@ export default function GlobalPresence() {
           <CinematicStars />
         </motion.div>
 
-        {/* LAYER 2: Faint deep-space atmosphere — 2-3% opacity, barely perceptible */}
+        {/* LAYER 2: Faint deep-space atmosphere */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
@@ -122,9 +161,7 @@ export default function GlobalPresence() {
           }}
         />
 
-        {/* ═══ HTML LAYER: Title ═══ */}
-
-        {/* Label pill — glass morphism, tiny and elegant */}
+        {/* HTML: Eyebrow */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
@@ -144,7 +181,7 @@ export default function GlobalPresence() {
           </div>
         </motion.div>
 
-        {/* Heading — clean white, bold, no glow */}
+        {/* HTML: Heading */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
@@ -163,7 +200,7 @@ export default function GlobalPresence() {
           </h2>
         </motion.div>
 
-        {/* Subtitle — slightly improved readability (78% vs 72%) */}
+        {/* HTML: Subtitle */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
@@ -175,7 +212,7 @@ export default function GlobalPresence() {
           </p>
         </motion.div>
 
-        {/* ═══ R3F LAYER: Globe — cinematic fade-in ═══ */}
+        {/* R3F: Globe */}
         <motion.div
           initial="hidden"
           animate={isVisible ? 'visible' : 'hidden'}
@@ -187,60 +224,122 @@ export default function GlobalPresence() {
           </GlobeErrorBoundary>
         </motion.div>
 
-        {/* Clean buffer */}
+        {/* Clean buffer to black */}
         <div className="h-20 sm:h-24 bg-black" />
       </div>
 
-      {/* ── Region Cards ── */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-32">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 items-stretch">
-          {regions.map((region, i) => (
-            <motion.div
-              key={region.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={isVisible ? { opacity: 1, y: 0 } : {}}
-              transition={{
-                duration: 0.7,
-                delay: 0.3 + i * 0.08,
-                ease: [0.25, 0.1, 0.25, 1],
-              }}
-              whileHover={{ y: -6, transition: { duration: 0.25 } }}
-              onClick={() => navigate(region.slug)}
-              className="cursor-pointer group h-full"
-            >
-              <BorderBeamPanel
-                beams={2}
-                thickness={1.5}
-                radius={16}
-                glow
-                className="h-full flex flex-col p-5 sm:p-6 md:p-7"
-              >
-                <div className="relative z-10 flex flex-col flex-1">
-                  <div className="flex items-center gap-2 mb-3">
-                    <MapPin className="w-3.5 h-3.5 text-[var(--cbs-accent,#6EE7FF)] opacity-70" />
-                    <span className="text-[10px] sm:text-xs uppercase tracking-[0.12em] text-[var(--cbs-muted,#7a8ea3)] font-medium">
-                      {region.city}
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl md:text-[1.7rem] font-semibold text-[var(--cbs-fg,#f8fafc)] mb-2.5 leading-tight">
-                    {region.name}
-                  </h3>
-                  <p className="text-sm text-[var(--cbs-fg-secondary,#cbd5e1)] line-clamp-2 mb-auto leading-relaxed">
-                    {region.tagline}
-                  </p>
-                  <div className="flex items-center justify-between mt-4">
-                    <div className="flex gap-3 text-[10px] sm:text-xs text-[var(--cbs-muted,#7a8ea3)]">
-                      <span>{region.pastEvents === 1 ? '1 Event' : `${region.pastEvents} Events`}</span>
-                      <span className="opacity-40">·</span>
-                      <span>{region.totalDelegates.toLocaleString()} Delegates</span>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-[var(--cbs-accent,#6EE7FF)] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
+      {/* ════════════════════════════════════════════════════════════
+          MARKET INDEX — Interactive global index, not a card grid
+
+          Design: matte dark surfaces, per-destination accents,
+          hover expansion, globe bidirectional interaction,
+          wave entrance, intelligent traveling border.
+      ════════════════════════════════════════════════════════════ */}
+      <div
+        ref={containerRef}
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-36"
+        onMouseLeave={handleCardHoverEnd}
+      >
+        {/* Section header — editorial introduction */}
+        <motion.div
+          initial="hidden"
+          animate={isVisible ? 'visible' : 'hidden'}
+          variants={marketHeaderVariants}
+          className="mb-10 sm:mb-14"
+        >
+          <div
+            className="uppercase font-medium mb-3"
+            style={{
+              fontSize: '10px',
+              letterSpacing: '0.25em',
+              color: 'rgba(255,255,255,0.30)',
+            }}
+          >
+            Where We Operate
+          </div>
+          <h2
+            className="text-2xl sm:text-3xl lg:text-[2.1rem] font-bold leading-tight"
+            style={{
+              color: 'rgba(255,255,255,0.92)',
+              letterSpacing: '-0.03em',
+            }}
+          >
+            Eight markets.{' '}
+            <span style={{ color: 'rgba(255,255,255,0.45)' }}>
+              One connected network.
+            </span>
+          </h2>
+        </motion.div>
+
+        {/* Market rows — grid on mobile, flex expansion on desktop */}
+        <motion.div
+          initial="hidden"
+          animate={isVisible ? 'visible' : 'hidden'}
+          variants={marketContainerVariants}
+          className="flex flex-col gap-3 lg:gap-4"
+        >
+          {/* Row 1: Egypt, Kenya, Ethiopia, Ghana */}
+          <motion.div className="grid grid-cols-2 lg:flex gap-3 lg:gap-4 w-full" variants={marketItemVariants}>
+            {ROW_1.map((region, i) => {
+              const globalIndex = i;
+              const isHovered = effectiveHover === globalIndex;
+              const isDimmed = effectiveHover !== null && !isHovered;
+              return (
+                <div
+                  key={region.id}
+                  className="min-w-0"
+                  style={{
+                    flex: isHovered ? 2.6 : 1,
+                    opacity: isDimmed ? 0.35 : 1,
+                    transition: 'flex 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease',
+                    pointerEvents: isDimmed ? 'none' : 'auto',
+                  }}
+                >
+                  <MarketCard
+                    region={region}
+                    index={globalIndex}
+                    isHovered={isHovered}
+                    isDimmed={isDimmed}
+                    onHoverStart={() => handleCardHoverStart(globalIndex)}
+                    onHoverEnd={handleCardHoverEnd}
+                    onClick={() => handleCardClick(region.slug)}
+                  />
                 </div>
-              </BorderBeamPanel>
-            </motion.div>
-          ))}
-        </div>
+              );
+            })}
+          </motion.div>
+
+          {/* Row 2: South Africa, Oman, Saudi Arabia, Turkey */}
+          <motion.div className="grid grid-cols-2 lg:flex gap-3 lg:gap-4 w-full" variants={marketItemVariants}>
+            {ROW_2.map((region, i) => {
+              const globalIndex = 4 + i;
+              const isHovered = effectiveHover === globalIndex;
+              const isDimmed = effectiveHover !== null && !isHovered;
+              return (
+                <div
+                  key={region.id}
+                  className="min-w-0"
+                  style={{
+                    flex: isHovered ? 2.6 : 1,
+                    opacity: isDimmed ? 0.35 : 1,
+                    transition: 'flex 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease',
+                    pointerEvents: isDimmed ? 'none' : 'auto',
+                  }}
+                >
+                  <MarketCard
+                    region={region}
+                    index={globalIndex}
+                    isHovered={isHovered}
+                    isDimmed={isDimmed}
+                    onHoverStart={() => handleCardHoverStart(globalIndex)}
+                    onHoverEnd={handleCardHoverEnd}
+                    onClick={() => handleCardClick(region.slug)}
+                  />
+                </div>
+              );
+            })}
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

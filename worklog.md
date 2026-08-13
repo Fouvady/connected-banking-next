@@ -934,3 +934,26 @@ Stage Summary:
 - Cursor tilt: refined to ~1.3° X / ~0.6° Z, slower lerp (0.003)
 - Camera drift: further reduced for more monumental feel
 - Single animation loop maintained, module-level rotation state preserved
+---
+Task ID: 1
+Agent: Main Orchestrator
+Task: Global Presence Market Cards — $100k Agency-Grade Redesign
+
+Work Log:
+- Created Zustand store for bidirectional globe↔card hover state (src/store/market-interaction.ts)
+- Added traveling border light CSS animation (conic-gradient spin, globals.css)
+- Created MarketCard component (src/components/ui/market-card.tsx) — matte dark surface, per-destination accent colors, editorial date block, traveling border, background image texture, explore arrow
+- Rewrote card section in GlobalPresence.tsx — removed BorderBeamPanel, added "WHERE WE OPERATE" section title, flex-based hover expansion, wave entrance (35ms stagger), grid on mobile / flex on desktop
+- Updated premium-globe.tsx — NodePoint highlights when corresponding region card is hovered, HoverTracker writes to shared state when globe marker is hovered (with source priority to prevent feedback loops)
+- Fixed invalid CSS calc(inherit - 1.5px) → fixed 14.5px value
+- Responsive: grid-cols-2 on mobile, flex expansion on lg+
+
+Stage Summary:
+- 8 unique per-destination accent colors (warm sand, muted green, cool blue, warm gold, steel blue, copper, deep cyan, cool violet)
+- Typography hierarchy: city (large uppercase) → country (accent, small) → tagline → date block → stats → explore arrow
+- Bidirectional interaction: hover card → globe marker illuminates; hover globe marker → corresponding card highlights
+- 4 of 8 regions have matching globe markers (Cairo, Nairobi, Johannesburg, Riyadh)
+- Traveling border light via CSS conic-gradient rotation (5s period)
+- Background image texture at 7% opacity on hover (desaturated, darkened)
+- No glassmorphism, no glow, no decorative light streaks — matte dark surfaces only
+- ESLint clean, zero runtime errors, HMR working

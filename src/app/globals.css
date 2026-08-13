@@ -1093,6 +1093,47 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ═══════════════════════════════════════════════════════════
+   MARKET CARD — Traveling border light
+   Uses a rotating conic-gradient pseudo-element masked to
+   create a thin illuminated segment that travels the border.
+   ═══════════════════════════════════════════════════════════ */
+@keyframes market-border-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.market-card-border-glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.market-card-border-glow::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 55%,
+    var(--market-accent, rgba(110, 231, 255, 0.55)) 72%,
+    transparent 85%
+  );
+  animation: market-border-spin 5s linear infinite;
+}
+
+.market-card-border-glow::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 14.5px;
+  background: #0a0c12;
+}
+
+/* ═══════════════════════════════════════════════════════════
    CONTENT VISIBILITY
    NOTE: `content-visibility: auto` on <section> BREAKS Framer Motion's
    whileInView IntersectionObserver (sections render as 0×0 until scrolled
